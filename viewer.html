@@ -58,6 +58,7 @@ td.n{text-align:left}tr.q{background:var(--ok)}
 .step{display:flex;align-items:center;gap:10px;margin-top:6px}.step b{width:26px;text-align:center}.step span{flex:1}
 @media print{header nav,.noprint,#dlg{display:none!important}body{background:#fff;color:#000;font-size:11px}.card{break-inside:avoid;border-color:#999}.scroll{overflow:visible}section{display:block!important}}
 #pdfbar{margin-bottom:10px}#pdfbar .row{margin:0}
+ .podium h2{margin:0 0 8px}.podium-row{display:grid;grid-template-columns:minmax(130px, 38%) 1fr;gap:10px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}.podium-rank{display:flex;align-items:center;gap:8px}.medal{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;color:#17202b;font-weight:800}.medal-1{background:#e8c35b}.medal-2{background:#d5dce4}.medal-3{background:#d9a078}.podium-names{font-size:17px;font-weight:700;overflow-wrap:anywhere}.podium-names>div+div{margin-top:8px}.podium .note{font-weight:400}@media(max-width:420px){.podium-row{grid-template-columns:1fr;gap:5px}.podium-names{padding-left:40px}}
 </style>
 <meta name="referrer" content="no-referrer"><style>
 .cloudpanel{max-width:1100px;margin:8px auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.cloudpanel input,.cloudpanel textarea{width:100%;margin:4px 0}.cloudpanel details{margin:8px 0}.cloudpanel summary{cursor:pointer}.cloudstatus{font-weight:700;padding:6px 0;overflow-wrap:anywhere}.cloudpanel .row button{flex:1}.cloudpanel a{color:var(--ai);overflow-wrap:anywhere}.cloudpanel [hidden]{display:none!important}#cloudqr img,#cloudqr canvas{max-width:180px;height:auto}#cloudqr{background:white;width:max-content;margin:8px 0;padding:8px}body.viewer #set,body.viewer [data-tab=set],body.viewer #pdfbar,body.viewer #dlg{display:none!important}body.viewer .match,body.viewer .box{cursor:default;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}body.viewer [data-edit],body.viewer [data-up],body.viewer [data-fix]{display:none!important}.cloudlock main,.cloudlock header nav{pointer-events:none;opacity:.55}@media print{.cloudpanel{display:none!important}}
@@ -67,7 +68,7 @@ td.n{text-align:left}tr.q{background:var(--ok)}
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用）</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v4</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -408,6 +409,21 @@ function box(m,label){
   const line=(e,side)=>`<div class="${m.w===side?'w':e.id==null?'p':''}"><span>${mark(side)}${e.id!=null?name(e.id):e.label}</span><span>${m.r?(team()?side==='a'?m.r.wa:m.r.wb:m.r[side].map(ml).join('')):''}</span></div>`;
   return`<button class="box" data-k="${m.key}"><small>${m.court?mno(m)+' · ':''}${label}${m.r?.dec?` (${team()?'Rep. bout':'Hantei'})`:''}</small>${line(m.x,'a')}${line(m.y,'b')}</button>`;
 }
+function podiumResults(br){
+  const n=br.all.length, final=br.all.at(-1)?.[0];
+  const valid=m=>m&&!m.skip&&(m.w==='a'||m.w==='b')&&m.x.id!=null&&m.y.id!=null;
+  const win=m=>valid(m)?(m.w==='a'?m.x.id:m.y.id):null;
+  const lose=m=>valid(m)?(m.w==='a'?m.y.id:m.x.id):null;
+  const semis=n>=2?br.all[n-2].filter(m=>!m.skip):[];
+  const bronze=br.third?[win(br.third)]:semis.map(lose);
+  return [{label:'Champion / 優勝',rank:1,ids:[win(final)]},
+    {label:'2nd place / 準優勝',rank:2,ids:[lose(final)]},
+    {label:'3rd place / 3位',rank:3,ids:bronze}];
+}
+function renderPodium(br){
+  const rows=podiumResults(br);
+  return `<div class="card podium"><h2>Final results / 大会結果</h2>${rows.map(r=>`<div class="podium-row"><div class="podium-rank"><span class="medal medal-${r.rank}">${r.rank}</span><b>${r.label}</b></div><div class="podium-names">${r.ids.length?r.ids.map(id=>`<div>${id==null?'<span class="note">Pending / 未確定</span>':name(id)}</div>`).join(''):'<span class="note">N/A / 該当なし</span>'}</div></div>`).join('')}<p class="note">${br.third?'3rd place is determined by the 3rd place match. / 3位決定戦で確定します。':'Semifinal losers share 3rd place. / 準決勝敗退者が3位となります。'}</p></div>`;
+}
 function renderKo(st){
   const br=bracket(st),n=br.all.length;S._br=br;
   const tree=(d,i)=>{
@@ -425,7 +441,7 @@ function renderKo(st){
   const same=[];
   if(!noPre&&n){const a=S.made.koSlots||slots(),h=a.length/2;
     S.pools.forEach((_,i)=>{const pos=a.flatMap((x,p)=>x&&x.pool===i&&x.rank<2?[p<h]:[]);if(pos.length===2&&pos[0]===pos[1])same.push(P(i))})}
-  $('#ko').innerHTML=`${same.length?`<div class="msg">Note: 1st and 2nd of group ${same.join(', ')} are in the same half.</div>`:''}${n?'<div class="row noprint" style="margin-bottom:10px"><button data-edit="ko">Edit knockout stage manually</button></div>':''}${n&&c.id!=null?`<div class="card" style="text-align:center;font-size:20px">🏆 Champion: <b>${name(c.id)}</b></div>`:''}
+  $('#ko').innerHTML=`${same.length?`<div class="msg">Note: 1st and 2nd of group ${same.join(', ')} are in the same half.</div>`:''}${n?'<div class="row noprint" style="margin-bottom:10px"><button data-edit="ko">Edit knockout stage manually</button></div>':''}${n?renderPodium(br):''}
   <div class="card"><div class="scroll">${n?tree(n-1,0):'Only one qualifier, so there is no knockout stage.'}</div>
   ${br.third?`<h2>3rd place match</h2>${box(br.third,'3rd place')}`:''}
   <p class="note">${noPre?'Results update automatically. / 結果は自動更新されます。':'Qualifiers appear when their group is finished. Results update automatically. / 結果は自動更新されます。 1st and 2nd of a group are in opposite halves and can only meet in the final.'}</p></div>`;
