@@ -69,7 +69,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Category / カテゴリー</div><div id="categorybuttons" role="group" aria-label="Category / カテゴリー"><button type="button" data-category="0" aria-pressed="false">Men’s Open<span>一般男子</span></button><button type="button" data-category="1" aria-pressed="false">Women’s Open<span>一般女子</span></button><button type="button" data-category="2" aria-pressed="false">JHS/HS Boys<span>中高生男子</span></button><button type="button" data-category="3" aria-pressed="false">JHS/HS Girls<span>中高生女子</span></button><button type="button" data-category="4" aria-pressed="false">Elementary<span>小学生</span></button></div><select id="category" hidden aria-label="Category"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v11</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v12</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -238,6 +238,31 @@ function poolCourts(sizes,c){
   const court=sizes.map(m=>{let k=0;for(let j=1;j<c;j++)if(load[j]<load[k]||(load[j]===load[k]&&num[j]<num[k]))k=j;load[k]+=m*(m-1)/2;num[k]++;return k});
   return new Set(sizes).size===1?court.sort():court;
 }
+/* v12: keep leagues together; minimize projected total match-count gap, then preliminary gap. */
+function balancedPoolCourts(sizes,c,adv,third){
+  const w=sizes.map(n=>n*(n-1)/2),q=sizes.length*adv;
+  const a=poolCourts(sizes,c);if(c<2)return a;
+  const merit=a=>{const load=Array(c).fill(0);a.forEach((k,i)=>load[k]+=w[i]);
+    const preGap=Math.max(...load)-Math.min(...load),preMax=Math.max(...load);
+    const x=[...load];if(q>1)x[0]++; // final remains Court 1
+    for(let j=0;j<Math.max(0,q-2)+(third==='1'&&q>=4?1:0);j++){
+      let k=0;for(let t=1;t<c;t++)if(x[t]<x[k])k=t;x[k]++;
+    }
+    return [Math.max(...x)-Math.min(...x),Math.max(...x),preGap,preMax,load.reduce((v,n)=>v+n*n,0)];
+  };
+  const better=(x,y)=>{for(let i=0;i<x.length;i++){if(x[i]!==y[i])return x[i]<y[i]}return false};
+  for(let step=0;step<100;step++){
+    let best=merit(a),next=null;
+    for(let i=0;i<a.length;i++)for(let k=0;k<c;k++)if(k!==a[i]){
+      const b=[...a];b[i]=k;const v=merit(b);if(better(v,best)){best=v;next=b;}
+    }
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]!==a[j]){
+      const b=[...a];[b[i],b[j]]=[b[j],b[i]];const v=merit(b);if(better(v,best)){best=v;next=b;}
+    }
+    if(!next)break;a.splice(0,a.length,...next);
+  }
+  return a;
+}
 /* 通過者の配置：同リーグの1位・2位は必ず別の山（最優先）、次に自コート内で完結 */
 function courtSlots(n,adv,c,pc){
   const q=n*adv,size=pow2(q),R=Math.log2(size),{width,map}=blocks(size,c,adv>1);
@@ -341,7 +366,12 @@ function bracket(st){
   const number=(m,k)=>{m.court=k+1;m.no=++used[k]};
   /* 選手が直前に試合をしたコートから選ぶ（両者が違う場合は試合数の少ない方） */
   const from=x=>x.court??(x.pool!=null?courtOfPool(x.pool):null);
-  const pick=(x,y,other)=>{const k=[from(x),from(y)].filter(v=>v!=null);return k.length?k.reduce((a,b)=>used[b]<used[a]?b:a):other};
+  const pick=(x,y,other)=>{const k=[from(x),from(y)].filter(v=>v!=null);
+    if(S.made.balanceVersion!==12)return k.length?k.reduce((a,b)=>used[b]<used[a]?b:a):other;
+    // Reserve the final for Court 1. Tie-break: fewer moves, original block, lower court number.
+    const projected=t=>used[t]+(t===0?1:0);
+    return Array.from({length:c},(_,t)=>t).sort((a,b)=>projected(a)-projected(b)||k.filter(t=>t===b).length-k.filter(t=>t===a).length||Number(b===other)-Number(a===other)||a-b)[0];
+  };
   const play=(x,y,key)=>{
     const m={x,y,key};
     if(x.id!=null&&y.id!=null){const k=S.ko[key];if(k&&k.a===x.id&&k.b===y.id){m.r=k.r;m.w=winner(k.r)}}
@@ -422,11 +452,14 @@ function renderOrder(st){
     slot.forEach((x,p)=>{if(!x)return;
       const k=br.all.map((ms,d)=>ms[p>>(d+1)]).find(m=>!m.skip).court-1;if(k!==courtOfPool(x.pool))moves.push(`Group ${P(x.pool)} ${ord(x.rank+1)}: Court ${courtOfPool(x.pool)+1} → Court ${k+1}`)});
   }
-  $('#ord').innerHTML=`<div class="card"><b>Red/White marker changes: ${br.changes} in total</b><div class="note">Counts matches already decided. In the knockout, colours are set once both competitors are known, to minimise changes.</div></div>`+(moves.length?`<div class="card"><b>Qualifiers who change court for the knockout</b><div class="note">${moves.sort().join('<br>')}</div></div>`:'')+
+  const counts=Array.from({length:S.made.courts},(_,k)=>{const ms=list.filter(m=>m.court===k+1),p=ms.filter(m=>m.kind.startsWith('Group ')).length;return [k+1,p,ms.length-p,ms.length]});
+  const gap=Math.max(...counts.map(x=>x[3]))-Math.min(...counts.map(x=>x[3]));
+  const balanceSummary=`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div><p class="note">Max–min gap / 最大試合数差: ${gap}　${S.made.balanceVersion===12?'Balanced allocation / 均等割当':'Existing allocation / 既存割当'}</p></div>`;
+  $('#ord').innerHTML=balanceSummary+`<div class="card"><b>Red/White marker changes: ${br.changes} in total</b><div class="note">Counts matches already decided. In the knockout, colours are set once both competitors are known, to minimise changes.</div></div>`+(moves.length?`<div class="card"><b>Qualifiers who change court for the knockout</b><div class="note">${moves.sort().join('<br>')}</div></div>`:'')+
   Array.from({length:S.made.courts},(_,k)=>{
     const rows=list.filter(m=>m.court===k+1).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?text(m.res,true):''}</td></tr>`).join('');
     return`<div class="card"><h2 style="margin-top:0">Court ${k+1}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('')+
-  '<p class="note">Courts are assigned to keep court changes low. Each court runs matches in number order. A match waiting for a winner from another court starts after that match ends.</p>';
+  '<p class="note">Courts run matches in number order. New v12 draws balance total match counts and preserve the final on Court 1. A match waiting for a winner from another court starts after that match ends.</p>';
 }
 function box(m,label){
   const mark=side=>m.painted?`<i class="mk ${(side==='a')!==m.swap?'aka':'shiro'}">${(side==='a')!==m.swap?'R':'W'}</i>`:'';
@@ -592,8 +625,8 @@ function make(){
   if(e){$('#err').textContent=e;return}
   if(S.made&&(Object.keys(S.res).length||Object.keys(S.ko).length)&&!armed){armed=true;$('#err').textContent='Entered results will be erased. Press the button again to redraw.';return}
   armed=false;$('#err').textContent='';undo=null;regNote='';
-  const drawn=pre?draw(entries,n):[],poolCourt=pre?poolCourts(drawn.map(x=>x.length),courts):[];
-  Object.assign(S,{entries,pools:drawn,res:{},fix:{},ord:{},ko:{},made:{type:S.cfg.type,adv,courts,third:S.cfg.third,pre,slots:pre?null:direct(entries),poolCourt,v:3,koSlots:pre?courtSlots(n,adv,courts,poolCourt):null},tab:pre?'pool':'ko'});
+  const drawn=pre?draw(entries,n):[],poolCourt=pre?balancedPoolCourts(drawn.map(x=>x.length),courts,adv,S.cfg.third):[];
+  Object.assign(S,{entries,pools:drawn,res:{},fix:{},ord:{},ko:{},made:{type:S.cfg.type,adv,courts,third:S.cfg.third,pre,slots:pre?null:direct(entries),poolCourt,v:3,balanceVersion:12,koSlots:pre?courtSlots(n,adv,courts,poolCourt):null},tab:pre?'pool':'ko'});
   ed=null;pick=null;
   save();render();scrollTo(0,0);
 }
@@ -897,7 +930,7 @@ Hantei|判定
 Rep. bout|代表戦
 Counts matches already decided. In the knockout, colours are set once both competitors are known, to minimise changes.|決まっている対戦の分。決勝Tの赤白は対戦者決定時に確定
 Qualifiers who change court for the knockout|決勝でコートを移動する通過者
-Courts are assigned to keep court changes low. Each court runs matches in number order. A match waiting for a winner from another court starts after that match ends.|コート移動が少ない割り当てです。番号順に進めてください
+Courts run matches in number order. New v12 draws balance total match counts and preserve the final on Court 1. A match waiting for a winner from another court starts after that match ends.|コート移動が少ない割り当てです。番号順に進めてください
 Results update automatically. / 結果は自動更新されます。|対戦の枠を押して結果を入力
 Qualifiers appear when their group is finished. Results update automatically. / 結果は自動更新されます。 1st and 2nd of a group are in opposite halves and can only meet in the final.|予選終了で通過者を表示。1位と2位は決勝まで当たりません
 Only one qualifier, so there is no knockout stage.|通過者が1名のためトーナメントなし
