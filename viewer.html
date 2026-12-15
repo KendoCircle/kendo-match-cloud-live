@@ -63,18 +63,18 @@ td.n{text-align:left}tr.q{background:var(--ok)}
 </style>
 <meta name="referrer" content="no-referrer"><style>
 .cloudpanel{max-width:1100px;margin:8px auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.cloudpanel input,.cloudpanel textarea{width:100%;margin:4px 0}.cloudpanel details{margin:8px 0}.cloudpanel summary{cursor:pointer}.cloudstatus{font-weight:700;padding:6px 0;overflow-wrap:anywhere}.cloudpanel .row button{flex:1}.cloudpanel a{color:var(--ai);overflow-wrap:anywhere}.cloudpanel [hidden]{display:none!important}#cloudqr img,#cloudqr canvas{max-width:180px;height:auto}#cloudqr{background:white;width:max-content;margin:8px 0;padding:8px}body.viewer #set,body.viewer [data-tab=set],body.viewer #pdfbar,body.viewer #dlg{display:none!important}body.viewer .match,body.viewer .box{cursor:default;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}body.viewer [data-edit],body.viewer [data-up],body.viewer [data-fix]{display:none!important}.cloudlock main,.cloudlock header nav{pointer-events:none;opacity:.55}@media print{.cloudpanel{display:none!important}}
-header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}.category-panel{margin:6px 0}.category-panel [hidden]{display:none!important}#categorybuttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#categorybuttons button{padding:7px 2px;min-width:0;font-size:12px;line-height:1.2;overflow-wrap:anywhere}#categorybuttons button span{display:block;font-size:10px;margin-top:3px}#categorybuttons button[aria-pressed=true]{background:var(--ai);color:var(--card);border-color:var(--ai);font-weight:700}.pbar{position:static}header h1{font-size:16px;overflow-wrap:anywhere}header nav button{padding:6px 3px;font-size:12px;min-width:0}@media(max-width:340px){#categorybuttons button{font-size:11px}}@media print{header{position:static}.category-panel{display:none!important}}</style></head>
+header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}.category-panel{margin:6px 0}.category-panel [hidden]{display:none!important}#categorybuttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#categorybuttons button{padding:7px 2px;min-width:0;font-size:12px;line-height:1.2;overflow-wrap:anywhere}#categorybuttons button span{display:block;font-size:10px;margin-top:3px}#categorybuttons button[aria-pressed=true]{background:var(--ai);color:var(--card);border-color:var(--ai);font-weight:700}.pbar{position:static}header h1{font-size:16px;overflow-wrap:anywhere}header nav button{padding:6px 3px;font-size:12px;min-width:0}@media(max-width:340px){#categorybuttons button{font-size:11px}}@media print{header{position:static}.category-panel{display:none!important}}.team-circle{display:inline-flex;border:1.5px solid currentColor;border-radius:50%;width:1.25em;height:1.25em;align-items:center;justify-content:center}.team-detail{font-size:12px;margin:6px 0}.team-detail td{white-space:normal}.team-detail summary{cursor:pointer}.side{min-width:0}</style></head>
 <body class="viewer">
 <header>
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Category / カテゴリー</div><div id="categorybuttons" role="group" aria-label="Category / カテゴリー"><button type="button" data-category="0" aria-pressed="false">Men’s Open<span>一般男子</span></button><button type="button" data-category="1" aria-pressed="false">Women’s Open<span>一般女子</span></button><button type="button" data-category="2" aria-pressed="false">JHS/HS Boys<span>中高生男子</span></button><button type="button" data-category="3" aria-pressed="false">JHS/HS Girls<span>中高生女子</span></button><button type="button" data-category="4" aria-pressed="false">Elementary<span>小学生</span></button></div><select id="category" hidden aria-label="Category"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v13.1</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v14</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
 <label>Tournament name<input id="title" placeholder="1st XYZ Kendo Tournament"></label>
-<label>Event<select id="type"><option value="ind">Individual</option><option value="team">Team</option></select></label>
+<label>Event<select id="type"><option value="ind">Individual</option><option value="team">Team</option></select></label><label id="teamSizeLabel" hidden>Team size / 人数<select id="teamSize"><option value="5">5 members / 5人制</option><option value="7">7 members / 7人制</option></select></label>
 <label>Format<select id="fmt"><option value="1">Group + knockout stage</option><option value="0">Knockout only</option></select></label>
 <label class="pre">Number of groups<input id="pools" type="number" min="1" max="16" value="4"></label>
 <label class="pre">Qualifiers per group<select id="adv"><option>1</option><option selected>2</option><option>3</option></select></label>
@@ -104,7 +104,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <script>
 const KEY='kendoCup1',$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const blank=()=>({cfg:{title:'',fmt:'1',type:'ind',pools:4,adv:2,courts:2,third:'0',list:''},entries:[],pools:[],res:{},fix:{},ord:{},ko:{},made:null,tab:'set'});
+const blank=()=>({cfg:{title:'',fmt:'1',type:'ind',teamSize:'5',pools:4,adv:2,courts:2,third:'0',list:''},entries:[],pools:[],res:{},fix:{},ord:{},ko:{},made:null,tab:'set'});
 let poolSel=0; /* 表示中の予選リーグ（'all'ですべて） */
 let S=blank(),armed=false;
 
@@ -149,6 +149,13 @@ function listError(entries){
   return dup?`Competitor No.${dup.no} is used more than once.`:'';
 }
 const team=()=>S.made.type==='team';
+
+const teamPositions=n=>n===7?['Senpo / 先鋒','Jiho / 次鋒','Goken / 五将','Chuken / 中堅','Sampo / 三将','Fukusho / 副将','Taisho / 大将']:['Senpo / 先鋒','Jiho / 次鋒','Chuken / 中堅','Fukusho / 副将','Taisho / 大将'];
+const boutWinner=b=>b.a.length>b.b.length?'a':b.b.length>b.a.length?'b':'draw';
+function teamTotals(bouts){return bouts.reduce((t,b)=>{const w=boutWinner(b);t.wa+=+(w==='a');t.wb+=+(w==='b');t.pa+=b.a.length;t.pb+=b.b.length;return t},{wa:0,wb:0,pa:0,pb:0});}
+function teamDetail(r,html=false){if(!r?.bouts)return '';const marks=html&&typeof sideMarksHTML==='function'?sideMarksHTML:sideMarks;const rows=r.bouts.map((b,i)=>[teamPositions(r.bouts.length)[i],marks(b,'a')||'−',marks(b,'b')||'−']);if(r.rep)rows.push(['Decider / 代表決定戦',marks(r.rep,'a')||'−',marks(r.rep,'b')||'−']);return html?`<details class="team-detail"><summary>Bout results / 個別結果</summary><table><tr><th>Position / 順</th><th>Red / 赤</th><th>White / 白</th></tr>${rows.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></details>`:rows;}
+function flipBout(r){const x={...r,a:r.b,b:r.a};if(r.fouls)x.fouls={a:r.fouls.b||0,b:r.fouls.a||0};if(r.first)x.first=r.first==='a'?'b':'a';if(r.ipponOrder)x.ipponOrder=r.ipponOrder.map(k=>k==='a'?'b':'a');return x;}
+
 
 /* ---- 抽選 ---- */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -291,7 +298,7 @@ const courtOfPool=i=>S.made.poolCourt?.[i]??i%S.made.courts;
 const mno=m=>`Court ${m.court} Match ${m.no}`;
 /* ---- 勝敗 ---- */
 function score(r){ // [勝者数A,勝者数B,本数A,本数B]
-  if(team())return[r.wa,r.wb,r.pa,r.pb];
+  if(team()){const t=r.bouts?teamTotals(r.bouts):r;return[t.wa,t.wb,t.pa,t.pb];}
   const x=r.a.length,y=r.b.length;return[+(x>y),+(y>x),x,y];
 }
 function winner(r){
@@ -458,7 +465,7 @@ function render(){
     const rows=s.rows.map((r,k)=>{
       const move=s.tie&&k>s.tie.from&&k<=s.tie.to?` <button data-up="${i},${k}">↑</button>`:'';
       return`<tr class="${s.ready&&k<S.made.adv?'q':''}"><td>${k+1}</td><td class="n">${name(r.id)}<div class="note">${esc(S.entries[r.id].aff)}</div>${move}</td><td>${r.w}-${r.l}-${r.d}</td><td>${r.pt}</td>${team()?`<td>${r.v}</td>`:''}<td>${r.f}</td><td>${r.g}</td></tr>`}).join('');
-    const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match" data-m="${m.key}"><span class="no">Court ${m.court}<br>Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>`).join('');
+    const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match" data-m="${m.key}"><span class="no">Court ${m.court}<br>Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>${team()?teamDetail(S.res[m.key],true):''}` ).join('');
     return`<div class="card pcard${poolSel==='all'||poolSel===i?'':' off'}"><h2 style="margin-top:0">Group ${P(i)} <span class="note">Court ${courtOfPool(i)+1} · ${s.done}/${s.total} matches</span></h2>
     <div class="scroll"><table><tr><th>Rank</th><th>${team()?'Team':'Name'}</th><th>W-L-D</th><th>Pts</th>${team()?'<th>Bouts</th>':''}<th>Ippon</th><th>Lost</th></tr>${rows}</table></div>
     ${s.tie?`<div class="msg">Places ${s.tie.from+1}-${s.tie.to+1} are tied. Awaiting confirmation / 順位確定待ち.<br><button class="pri" data-fix="${i}">Confirm this ranking</button></div>`:''}${ms}</div>`}).join('');
@@ -480,7 +487,7 @@ function renderOrder(st){
   const balanceSummary=`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
   $('#ord').innerHTML=balanceSummary+
   Array.from({length:S.made.courts},(_,k)=>{
-    const rows=list.filter(m=>m.court===k+1).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?text(m.res,true):''}</td></tr>`).join('');
+    const rows=list.filter(m=>m.court===k+1).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?text(m.res,true):''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
     return`<div class="card"><h2 style="margin-top:0">Court ${k+1}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('');
 }
 function box(m,label){
@@ -524,6 +531,7 @@ function renderKo(st){
   <div class="card"><div class="scroll">${n?tree(n-1,0):'Only one qualifier, so there is no knockout stage.'}</div>
   ${br.third?`<h2>3rd place match</h2>${box(br.third,'3rd place')}`:''}
 </div>`;
+  if(team())$('#ko').insertAdjacentHTML('beforeend',br.all.flat().concat(br.third?[br.third]:[]).filter(m=>m.r?.bouts).map(m=>`<div class="card"><b>${mno(m)} · ${name(m.swap?m.y.id:m.x.id)} — ${name(m.swap?m.x.id:m.y.id)}</b>${teamDetail(m.swap?flip(m.r):m.r,true)}</div>`).join(''));
 }
 /* ---- 手動変更 ---- */
 let ed=null,pick=null,edErr='',edKo=false;
@@ -564,6 +572,7 @@ function editAction(d){
 }
 function flip(r){
   const x=team()?{wa:r.wb,wb:r.wa,pa:r.pb,pb:r.pa}:{a:r.b,b:r.a};
+  if(r.bouts)x.bouts=r.bouts.map(flipBout);if(r.rep)x.rep=flipBout(r.rep);
   if(r.dec)x.dec=r.dec==='a'?'b':'a';
   if(r.fouls)x.fouls={a:r.fouls.b||0,b:r.fouls.a||0};
   if(r.first==='a'||r.first==='b')x.first=r.first==='a'?'b':'a';
