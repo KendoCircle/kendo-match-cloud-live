@@ -69,7 +69,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Category / カテゴリー</div><div id="categorybuttons" role="group" aria-label="Category / カテゴリー"><button type="button" data-category="0" aria-pressed="false">Men’s Open<span>一般男子</span></button><button type="button" data-category="1" aria-pressed="false">Women’s Open<span>一般女子</span></button><button type="button" data-category="2" aria-pressed="false">JHS/HS Boys<span>中高生男子</span></button><button type="button" data-category="3" aria-pressed="false">JHS/HS Girls<span>中高生女子</span></button><button type="button" data-category="4" aria-pressed="false">Elementary<span>小学生</span></button></div><select id="category" hidden aria-label="Category"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v12</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v13</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -354,6 +354,35 @@ function direct(entries){
     for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){[seed[i],seed[j]]=[seed[j],seed[i]];const c=cost();if(c<best){best=c;again=true}else[seed[i],seed[j]]=[seed[j],seed[i]]}}
   return order.map(s=>s<=n?seed[s-1]:null);
 }
+/* v13: assign contiguous knockout subtrees to courts; merge only into a child court. */
+const mountainCache=new Map();
+function mountainPlan(seed,c,pre,thirdFlag){
+  const sig=JSON.stringify([seed.map(x=>!x.bye),c,pre,thirdFlag]);
+  if(mountainCache.has(sig))return mountainCache.get(sig);
+  let row=seed.map(x=>x.bye?null:{count:0}),r=0;
+  while(row.length>1){const next=[];for(let i=0;i<row.length;i+=2){const a=row[i],b=row[i+1];next.push(!a?b:!b?a:{key:r+'_'+i/2,count:a.count+b.count+1,kids:[a,b]});}row=next;r++;}
+  const top=row[0];if(!top?.count)return {};
+  const real=n=>n.kids?.filter(x=>x.count)||[];
+  // Avoid exponential enumeration below the required depth: at most four blocks.
+  function fronts(n,budget){const out=[[n]],k=real(n);if(budget>1&&k.length===2)for(let l=1;l<budget;l++)for(const a of fronts(k[0],l))for(const b of fronts(k[1],budget-l))if(a.length+b.length<=budget)out.push([...a,...b]);return out;}
+  let best=null,bestScore=null;
+  const better=(a,b)=>!b||a.some((v,i)=>v!==b[i]&&a.slice(0,i).every((x,j)=>x===b[j])&&v<b[i]);
+  const assignAll=(n,k,m)=>{if(!n.count)return;m[n.key]=k;for(const x of n.kids)assignAll(x,k,m);};
+  for(const f of fronts(top,c)){
+    const choose=(i,labels)=>{if(i<f.length){for(let k=0;k<c;k++)if(!labels.includes(k))choose(i+1,[...labels,k]);return;}if(!labels.includes(0))return;
+      const fixed=new Map(f.map((n,j)=>[n,labels[j]]));
+      function variants(n){if(!n.count)return [{court:null,map:{},moves:0}];if(fixed.has(n)){const k=fixed.get(n),m={};assignAll(n,k,m);return [{court:k,map:m,moves:0}];}
+        const out=[];for(const a of variants(n.kids[0]))for(const b of variants(n.kids[1]))for(const k of new Set([a.court,b.court].filter(x=>x!==null))){
+          const m={...a.map,...b.map,[n.key]:k};out.push({court:k,map:m,moves:a.moves+b.moves+Number(a.court!==null&&a.court!==k)+Number(b.court!==null&&b.court!==k)});
+        }return out;}
+      for(const v of variants(top)){if(v.court!==0)continue;const load=[...pre];for(const k of Object.values(v.map))load[k]++;
+        const semi=real(top);const thirds=thirdFlag==='1'&&semi.length===2?[...new Set(semi.map(n=>v.map[n.key]))]:[null];
+        for(const t of thirds){const x=[...load],m={...v.map};if(t!==null){x[t]++;m.third=t;}const cost=[Math.max(...x)-Math.min(...x),Math.max(...x),v.moves,x.reduce((s,z)=>s+z*z,0)];if(better(cost,bestScore)){bestScore=cost;best=m;}}
+      }
+    };choose(0,[]);
+  }
+  if(mountainCache.size>100)mountainCache.clear();mountainCache.set(sig,best||{});return best||{};
+}
 function bracket(st){
   let level=S.made.pre===false?S.made.slots.map(id=>id==null?{bye:true}:{id}):(S.made.koSlots||slots()).map(s=>{
     if(!s)return{bye:true};
@@ -363,7 +392,8 @@ function bracket(st){
   const all=[];let r=0,third=null;
   const size=level.length,c=S.made.courts,{width,map}=blocks(size,c,S.made.pre!==false&&S.made.adv>1),used=Array(c).fill(0);
   schedule().forEach(m=>used[m.court-1]++);
-  const number=(m,k)=>{m.court=k+1;m.no=++used[k]};
+  const mountain=S.made.balanceVersion===13?mountainPlan(level,c,used,S.made.third):null;
+  const number=(m,k)=>{if(mountain&&Object.hasOwn(mountain,m.key))k=mountain[m.key];m.court=k+1;m.no=++used[k]};
   /* 選手が直前に試合をしたコートから選ぶ（両者が違う場合は試合数の少ない方） */
   const from=x=>x.court??(x.pool!=null?courtOfPool(x.pool):null);
   const pick=(x,y,other)=>{const k=[from(x),from(y)].filter(v=>v!=null);
@@ -459,7 +489,7 @@ function renderOrder(st){
   Array.from({length:S.made.courts},(_,k)=>{
     const rows=list.filter(m=>m.court===k+1).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?text(m.res,true):''}</td></tr>`).join('');
     return`<div class="card"><h2 style="margin-top:0">Court ${k+1}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('')+
-  '<p class="note">Courts run matches in number order. New v12 draws balance total match counts and preserve the final on Court 1. A match waiting for a winner from another court starts after that match ends.</p>';
+  '<p class="note">Courts run matches in number order. New v13 draws keep each knockout block on one court, with transfers only when blocks merge. The final remains on Court 1.</p>';
 }
 function box(m,label){
   const mark=side=>m.painted?`<i class="mk ${(side==='a')!==m.swap?'aka':'shiro'}">${(side==='a')!==m.swap?'R':'W'}</i>`:'';
@@ -626,7 +656,7 @@ function make(){
   if(S.made&&(Object.keys(S.res).length||Object.keys(S.ko).length)&&!armed){armed=true;$('#err').textContent='Entered results will be erased. Press the button again to redraw.';return}
   armed=false;$('#err').textContent='';undo=null;regNote='';
   const drawn=pre?draw(entries,n):[],poolCourt=pre?balancedPoolCourts(drawn.map(x=>x.length),courts,adv,S.cfg.third):[];
-  Object.assign(S,{entries,pools:drawn,res:{},fix:{},ord:{},ko:{},made:{type:S.cfg.type,adv,courts,third:S.cfg.third,pre,slots:pre?null:direct(entries),poolCourt,v:3,balanceVersion:12,koSlots:pre?courtSlots(n,adv,courts,poolCourt):null},tab:pre?'pool':'ko'});
+  Object.assign(S,{entries,pools:drawn,res:{},fix:{},ord:{},ko:{},made:{type:S.cfg.type,adv,courts,third:S.cfg.third,pre,slots:pre?null:direct(entries),poolCourt,v:3,balanceVersion:13,koSlots:pre?courtSlots(n,adv,courts,poolCourt):null},tab:pre?'pool':'ko'});
   ed=null;pick=null;
   save();render();scrollTo(0,0);
 }
@@ -930,7 +960,7 @@ Hantei|判定
 Rep. bout|代表戦
 Counts matches already decided. In the knockout, colours are set once both competitors are known, to minimise changes.|決まっている対戦の分。決勝Tの赤白は対戦者決定時に確定
 Qualifiers who change court for the knockout|決勝でコートを移動する通過者
-Courts run matches in number order. New v12 draws balance total match counts and preserve the final on Court 1. A match waiting for a winner from another court starts after that match ends.|コート移動が少ない割り当てです。番号順に進めてください
+Courts run matches in number order. New v13 draws keep each knockout block on one court, with transfers only when blocks merge. The final remains on Court 1.|山ごとにコートを固定し、山の合流時のみ移動します。決勝は第1コートです。番号順に進めてください
 Results update automatically. / 結果は自動更新されます。|対戦の枠を押して結果を入力
 Qualifiers appear when their group is finished. Results update automatically. / 結果は自動更新されます。 1st and 2nd of a group are in opposite halves and can only meet in the final.|予選終了で通過者を表示。1位と2位は決勝まで当たりません
 Only one qualifier, so there is no knockout stage.|通過者が1名のためトーナメントなし
