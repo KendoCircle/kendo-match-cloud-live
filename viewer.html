@@ -69,7 +69,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Category / カテゴリー</div><div id="categorybuttons" role="group" aria-label="Category / カテゴリー"><button type="button" data-category="0" aria-pressed="false">Men’s Open<span>一般男子</span></button><button type="button" data-category="1" aria-pressed="false">Women’s Open<span>一般女子</span></button><button type="button" data-category="2" aria-pressed="false">JHS/HS Boys<span>中高生男子</span></button><button type="button" data-category="3" aria-pressed="false">JHS/HS Girls<span>中高生女子</span></button><button type="button" data-category="4" aria-pressed="false">Elementary<span>小学生</span></button></div><select id="category" hidden aria-label="Category"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v13</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v13.1</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -461,7 +461,7 @@ function render(){
     const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match" data-m="${m.key}"><span class="no">Court ${m.court}<br>Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>`).join('');
     return`<div class="card pcard${poolSel==='all'||poolSel===i?'':' off'}"><h2 style="margin-top:0">Group ${P(i)} <span class="note">Court ${courtOfPool(i)+1} · ${s.done}/${s.total} matches</span></h2>
     <div class="scroll"><table><tr><th>Rank</th><th>${team()?'Team':'Name'}</th><th>W-L-D</th><th>Pts</th>${team()?'<th>Bouts</th>':''}<th>Ippon</th><th>Lost</th></tr>${rows}</table></div>
-    ${s.tie?`<div class="msg">Places ${s.tie.from+1}-${s.tie.to+1} are tied. Awaiting confirmation / 順位確定待ち.<br><button class="pri" data-fix="${i}">Confirm this ranking</button></div>`:''}${ms}</div>`}).join('')+'<p class="note">○囲み = First ippon / 先取 · 〇〇 = Walkover / 不戦勝（2本） · ▲ = Foul / 反則 · 反 = Penalty ippon / 反則による一本。<br>Left side is Red. Ranking: points (win 1, draw 0.5), then bouts won, ippon scored, fewest ippon lost, head-to-head.</p>';
+    ${s.tie?`<div class="msg">Places ${s.tie.from+1}-${s.tie.to+1} are tied. Awaiting confirmation / 順位確定待ち.<br><button class="pri" data-fix="${i}">Confirm this ranking</button></div>`:''}${ms}</div>`}).join('');
   renderKo(st);renderOrder(st);
 }
 function poolBar(st){
@@ -476,20 +476,12 @@ function renderOrder(st){
   const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r});
   br.all.forEach((ms,d)=>ms.forEach(m=>{if(!m.skip)list.push(row(m,roundName(d,n)))}));
   if(br.third)list.push(row(br.third,'3rd place'));
-  const moves=[];
-  if(S.made.pre!==false&&n){
-    const slot=S.made.koSlots||slots();
-    slot.forEach((x,p)=>{if(!x)return;
-      const k=br.all.map((ms,d)=>ms[p>>(d+1)]).find(m=>!m.skip).court-1;if(k!==courtOfPool(x.pool))moves.push(`Group ${P(x.pool)} ${ord(x.rank+1)}: Court ${courtOfPool(x.pool)+1} → Court ${k+1}`)});
-  }
   const counts=Array.from({length:S.made.courts},(_,k)=>{const ms=list.filter(m=>m.court===k+1),p=ms.filter(m=>m.kind.startsWith('Group ')).length;return [k+1,p,ms.length-p,ms.length]});
-  const gap=Math.max(...counts.map(x=>x[3]))-Math.min(...counts.map(x=>x[3]));
-  const balanceSummary=`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div><p class="note">Max–min gap / 最大試合数差: ${gap}　${S.made.balanceVersion===12?'Balanced allocation / 均等割当':'Existing allocation / 既存割当'}</p></div>`;
-  $('#ord').innerHTML=balanceSummary+`<div class="card"><b>Red/White marker changes: ${br.changes} in total</b><div class="note">Counts matches already decided. In the knockout, colours are set once both competitors are known, to minimise changes.</div></div>`+(moves.length?`<div class="card"><b>Qualifiers who change court for the knockout</b><div class="note">${moves.sort().join('<br>')}</div></div>`:'')+
+  const balanceSummary=`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+  $('#ord').innerHTML=balanceSummary+
   Array.from({length:S.made.courts},(_,k)=>{
     const rows=list.filter(m=>m.court===k+1).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?text(m.res,true):''}</td></tr>`).join('');
-    return`<div class="card"><h2 style="margin-top:0">Court ${k+1}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('')+
-  '<p class="note">Courts run matches in number order. New v13 draws keep each knockout block on one court, with transfers only when blocks merge. The final remains on Court 1.</p>';
+    return`<div class="card"><h2 style="margin-top:0">Court ${k+1}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('');
 }
 function box(m,label){
   const mark=side=>m.painted?`<i class="mk ${(side==='a')!==m.swap?'aka':'shiro'}">${(side==='a')!==m.swap?'R':'W'}</i>`:'';
@@ -509,7 +501,7 @@ function podiumResults(br){
 }
 function renderPodium(br){
   const rows=podiumResults(br);
-  return `<div class="card podium"><h2>Final results / 大会結果</h2>${rows.map(r=>`<div class="podium-row"><div class="podium-rank"><span class="medal medal-${r.rank}">${r.rank}</span><b>${r.label}</b></div><div class="podium-names">${r.ids.length?r.ids.map(id=>`<div>${id==null?'<span class="note">Pending / 未確定</span>':name(id)}</div>`).join(''):'<span class="note">N/A / 該当なし</span>'}</div></div>`).join('')}<p class="note">${br.third?'3rd place is determined by the 3rd place match. / 3位決定戦で確定します。':'Semifinal losers share 3rd place. / 準決勝敗退者が3位となります。'}</p></div>`;
+  return `<div class="card podium"><h2>Final results / 大会結果</h2>${rows.map(r=>`<div class="podium-row"><div class="podium-rank"><span class="medal medal-${r.rank}">${r.rank}</span><b>${r.label}</b></div><div class="podium-names">${r.ids.length?r.ids.map(id=>`<div>${id==null?'<span class="note">Pending / 未確定</span>':name(id)}</div>`).join(''):'<span class="note">N/A / 該当なし</span>'}</div></div>`).join('')}</div>`;
 }
 function renderKo(st){
   const br=bracket(st),n=br.all.length;S._br=br;
@@ -531,7 +523,7 @@ function renderKo(st){
   $('#ko').innerHTML=`${same.length?`<div class="msg">Note: 1st and 2nd of group ${same.join(', ')} are in the same half.</div>`:''}${n?'<div class="row noprint" style="margin-bottom:10px"><button data-edit="ko">Edit knockout stage manually</button></div>':''}${n?renderPodium(br):''}
   <div class="card"><div class="scroll">${n?tree(n-1,0):'Only one qualifier, so there is no knockout stage.'}</div>
   ${br.third?`<h2>3rd place match</h2>${box(br.third,'3rd place')}`:''}
-  <p class="note">${noPre?'Results update automatically. / 結果は自動更新されます。':'Qualifiers appear when their group is finished. Results update automatically. / 結果は自動更新されます。 1st and 2nd of a group are in opposite halves and can only meet in the final.'}</p></div>`;
+</div>`;
 }
 /* ---- 手動変更 ---- */
 let ed=null,pick=null,edErr='',edKo=false;
