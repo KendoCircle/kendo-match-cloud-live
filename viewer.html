@@ -63,13 +63,13 @@ td.n{text-align:left}tr.q{background:var(--ok)}
 </style>
 <meta name="referrer" content="no-referrer"><style>
 .cloudpanel{max-width:1100px;margin:8px auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.cloudpanel input,.cloudpanel textarea{width:100%;margin:4px 0}.cloudpanel details{margin:8px 0}.cloudpanel summary{cursor:pointer}.cloudstatus{font-weight:700;padding:6px 0;overflow-wrap:anywhere}.cloudpanel .row button{flex:1}.cloudpanel a{color:var(--ai);overflow-wrap:anywhere}.cloudpanel [hidden]{display:none!important}#cloudqr img,#cloudqr canvas{max-width:180px;height:auto}#cloudqr{background:white;width:max-content;margin:8px 0;padding:8px}body.viewer #set,body.viewer [data-tab=set],body.viewer #pdfbar,body.viewer #dlg{display:none!important}body.viewer .match,body.viewer .box{cursor:default;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}body.viewer [data-edit],body.viewer [data-up],body.viewer [data-fix]{display:none!important}.cloudlock main,.cloudlock header nav{pointer-events:none;opacity:.55}@media print{.cloudpanel{display:none!important}}
-header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}.category-panel{margin:6px 0}.category-panel [hidden]{display:none!important}#categorybuttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#categorybuttons button{padding:7px 2px;min-width:0;font-size:12px;line-height:1.2;overflow-wrap:anywhere}#categorybuttons button span{display:block;font-size:10px;margin-top:3px}#categorybuttons button[aria-pressed=true]{background:var(--ai);color:var(--card);border-color:var(--ai);font-weight:700}.pbar{position:static}header h1{font-size:16px;overflow-wrap:anywhere}header nav button{padding:6px 3px;font-size:12px;min-width:0}@media(max-width:340px){#categorybuttons button{font-size:11px}}@media print{header{position:static}.category-panel{display:none!important}}.team-circle{display:inline-flex;border:1.5px solid currentColor;border-radius:50%;width:1.25em;height:1.25em;align-items:center;justify-content:center}.team-detail{font-size:12px;margin:6px 0}.team-detail td{white-space:normal}.team-detail summary{cursor:pointer}.side{min-width:0}</style></head>
+header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}.category-panel{margin:6px 0}.category-panel [hidden]{display:none!important}#categorybuttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#categorybuttons button{padding:7px 2px;min-width:0;font-size:12px;line-height:1.2;overflow-wrap:anywhere}#categorybuttons button span{display:block;font-size:10px;margin-top:3px}#categorybuttons button[aria-pressed=true]{background:var(--ai);color:var(--card);border-color:var(--ai);font-weight:700}.pbar{position:static}header h1{font-size:16px;overflow-wrap:anywhere}header nav button{padding:6px 3px;font-size:12px;min-width:0}@media(max-width:340px){#categorybuttons button{font-size:11px}}@media print{header{position:static}.category-panel{display:none!important}}.team-circle{display:inline-flex;border:1.5px solid currentColor;border-radius:50%;width:1.25em;height:1.25em;align-items:center;justify-content:center}.team-detail{font-size:12px;margin:6px 0}.team-detail td{white-space:normal}.team-detail summary{cursor:pointer}.side{min-width:0}.team-bi{display:inline-block;line-height:1.2;vertical-align:middle}.team-bi small{display:block;font-size:.72em;font-weight:400;opacity:.78;margin-top:2px}.team-detail summary .team-bi{vertical-align:top}.team-detail td,.team-detail th{font-size:12px}.team-detail .team-bi{white-space:normal}.side .team-bi{white-space:normal}</style></head>
 <body class="viewer">
 <header>
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Category / カテゴリー</div><div id="categorybuttons" role="group" aria-label="Category / カテゴリー"><button type="button" data-category="0" aria-pressed="false">Men’s Open<span>一般男子</span></button><button type="button" data-category="1" aria-pressed="false">Women’s Open<span>一般女子</span></button><button type="button" data-category="2" aria-pressed="false">JHS/HS Boys<span>中高生男子</span></button><button type="button" data-category="3" aria-pressed="false">JHS/HS Girls<span>中高生女子</span></button><button type="button" data-category="4" aria-pressed="false">Elementary<span>小学生</span></button></div><select id="category" hidden aria-label="Category"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v14</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v15.6</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -126,10 +126,10 @@ function categoryUI(){const sel=$('#category');sel.value=String(categoryIndex);d
 S.tab='ord';categoryStates[0]=S;
 const save=()=>{};
 const P=i=>String.fromCharCode(65+i);
-const ml=m=>({'メ':'M','コ':'K','ド':'D','ツ':'T','反':'反','〇':'〇'})[m]||m; /* 保存値は変えず表示だけ英字 */
+const ml=m=>({'メ':'M','コ':'K','ド':'D','ツ':'T','反':'H','〇':'〇'})[m]||m; /* 保存値は変えず表示だけ英字 */
 const foulMarks=(r,k)=>'▲'.repeat(Math.max(0,Math.min(4,Number(r.fouls?.[k])||0)));
 const firstSide=r=>{if(!r.a?.length&&!r.b?.length)return null;if([...(r.a||[]),...(r.b||[])].includes('〇'))return null;if(r.first==='a'||r.first==='b')return r[r.first].length?r.first:null;if(r.a.length&&!r.b.length)return 'a';if(r.b.length&&!r.a.length)return 'b';return null;};
-const circled=m=>({'M':'Ⓜ','K':'Ⓚ','D':'Ⓓ','T':'Ⓣ'})[m]||m+'\u20dd';
+const circled=m=>({'M':'Ⓜ','K':'Ⓚ','D':'Ⓓ','T':'Ⓣ','H':'Ⓗ'})[m]||m+'\u20dd';
 const sideMarks=(r,k)=>r[k].map((m,i)=>i===0&&firstSide(r)===k?circled(ml(m)):ml(m)).join('')+(foulMarks(r,k)?' '+foulMarks(r,k):'');
 const sideMarksHTML=(r,k)=>{const first=firstSide(r);return r[k].map((m,i)=>i===0&&first===k?`<span class="first-ippon" aria-label="先取 ${esc(ml(m))}">${esc(ml(m))}</span>`:esc(ml(m))).join('')+(foulMarks(r,k)?' '+foulMarks(r,k):'');};
 const ord=n=>n+(['st','nd','rd'][n-1]||'th');
@@ -153,7 +153,8 @@ const team=()=>S.made.type==='team';
 const teamPositions=n=>n===7?['Senpo / 先鋒','Jiho / 次鋒','Goken / 五将','Chuken / 中堅','Sampo / 三将','Fukusho / 副将','Taisho / 大将']:['Senpo / 先鋒','Jiho / 次鋒','Chuken / 中堅','Fukusho / 副将','Taisho / 大将'];
 const boutWinner=b=>b.a.length>b.b.length?'a':b.b.length>b.a.length?'b':'draw';
 function teamTotals(bouts){return bouts.reduce((t,b)=>{const w=boutWinner(b);t.wa+=+(w==='a');t.wb+=+(w==='b');t.pa+=b.a.length;t.pb+=b.b.length;return t},{wa:0,wb:0,pa:0,pb:0});}
-function teamDetail(r,html=false){if(!r?.bouts)return '';const marks=html&&typeof sideMarksHTML==='function'?sideMarksHTML:sideMarks;const rows=r.bouts.map((b,i)=>[teamPositions(r.bouts.length)[i],marks(b,'a')||'−',marks(b,'b')||'−']);if(r.rep)rows.push(['Decider / 代表決定戦',marks(r.rep,'a')||'−',marks(r.rep,'b')||'−']);return html?`<details class="team-detail"><summary>Bout results / 個別結果</summary><table><tr><th>Position / 順</th><th>Red / 赤</th><th>White / 白</th></tr>${rows.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></details>`:rows;}
+function teamBi(label){const [en,...ja]=label.split(' / ');return `<span class="team-bi" data-raw>${esc(en)}${ja.length?`<small>${esc(ja.join(' / '))}</small>`:''}</span>`;}
+function teamDetail(r,html=false){if(!r?.bouts)return '';const marks=html&&typeof sideMarksHTML==='function'?sideMarksHTML:sideMarks;const rows=r.bouts.map((b,i)=>[teamPositions(r.bouts.length)[i],marks(b,'a')||'−',marks(b,'b')||'−']);if(r.rep)rows.push(['Decider / 代表決定戦',marks(r.rep,'a')||'−',marks(r.rep,'b')||'−']);return html?`<details class="team-detail"><summary>${teamBi('Bout results / 個別結果')}</summary><table><tr><th>${teamBi('Position / ポジション')}</th><th>${teamBi('Red / 赤')}</th><th>${teamBi('White / 白')}</th></tr>${rows.map(row=>`<tr>${row.map((v,i)=>`<td>${i===0?teamBi(v):v}</td>`).join('')}</tr>`).join('')}</table></details>`:rows;}
 function flipBout(r){const x={...r,a:r.b,b:r.a};if(r.fouls)x.fouls={a:r.fouls.b||0,b:r.fouls.a||0};if(r.first)x.first=r.first==='a'?'b':'a';if(r.ipponOrder)x.ipponOrder=r.ipponOrder.map(k=>k==='a'?'b':'a');return x;}
 
 
@@ -679,7 +680,7 @@ function pdfDoc(){
     if(max){while(z>size*.6&&g.measureText(s).width>max){z--;font()}
       if(g.measureText(s).width>max){while(s&&g.measureText(s+'…').width>max)s=s.slice(0,-1);s+='…'}}
     g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';
-    if(/[ⓂⓀⒹⓉ]|反\u20dd/.test(s)){const parts=s.match(/反\u20dd|[ⓂⓀⒹⓉ]|[\s\S]/gu),map={'Ⓜ':'M','Ⓚ':'K','Ⓓ':'D','Ⓣ':'T','反\u20dd':'反'};const widths=parts.map(p=>map[p]?Math.max(z*1.15,g.measureText(map[p]).width+4):g.measureText(p).width);const total=widths.reduce((a,b)=>a+b,0);let pos=x-(align==='center'?total/2:align==='right'?total:0);g.textAlign='center';parts.forEach((p,i)=>{const cx=pos+widths[i]/2;if(map[p]){g.save();g.strokeStyle=color;g.lineWidth=1.5;g.beginPath();g.arc(cx,ty,z*.54,0,Math.PI*2);g.stroke();g.restore();}g.fillText(map[p]||p,cx,ty);pos+=widths[i];});}else g.fillText(s,x,ty);
+    if(/[ⓂⓀⒹⓉⒽ]/.test(s)){const parts=s.match(/[ⓂⓀⒹⓉⒽ]|[\s\S]/gu),map={'Ⓜ':'M','Ⓚ':'K','Ⓓ':'D','Ⓣ':'T','Ⓗ':'H'};const widths=parts.map(p=>map[p]?Math.max(z*1.15,g.measureText(map[p]).width+4):g.measureText(p).width);const total=widths.reduce((a,b)=>a+b,0);let pos=x-(align==='center'?total/2:align==='right'?total:0);g.textAlign='center';parts.forEach((p,i)=>{const cx=pos+widths[i]/2;if(map[p]){g.save();g.strokeStyle=color;g.lineWidth=1.5;g.beginPath();g.arc(cx,ty,z*.54,0,Math.PI*2);g.stroke();g.restore();}g.fillText(map[p]||p,cx,ty);pos+=widths[i];});}else g.fillText(s,x,ty);
   };
   const line=(x1,y1,x2,y2,w=1.5,color='#444')=>{g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
   const page=(land=false,title=sec)=>{
@@ -945,7 +946,7 @@ Pts|勝点
 Bouts|勝者数
 Ippon|取本
 Lost|失本
-〇〇 = Walkover / 不戦勝（2本） · ▲ = Foul / 反則 · 反 = Penalty ippon / 反則による一本。<br>Left side is Red. Ranking: points (win 1, draw 0.5), then bouts won, ippon scored, fewest ippon lost, head-to-head.|左が赤。順位：勝点→勝者数→取得本数→失本の少なさ→直接対決
+〇〇 = Walkover / 不戦勝（2本） · ▲ = Foul / 反則 · H = Penalty ippon / 反則による一本。<br>Left side is Red. Ranking: points (win 1, draw 0.5), then bouts won, ippon scored, fewest ippon lost, head-to-head.|左が赤。順位：勝点→勝者数→取得本数→失本の少なさ→直接対決
 No.|順
 Stage|区分
 Red|赤
@@ -1025,7 +1026,7 @@ function ja(s){
   for(const[re,to]of R){const m=s.match(re);if(m)return typeof to==='function'?to(m):s.replace(re,to)}
   return null;
 }
-const MARK={M:'メ',K:'コ',D:'ド',T:'ツ',H:'反'},done=new WeakSet();
+const MARK={M:'メ',K:'コ',D:'ド',T:'ツ'},done=new WeakSet();
 function add(node){
   const el=node.parentElement,s=node.nodeValue.trim();
   if(!s||done.has(node)||!el||el.closest('.ja,.num,.mk,[data-raw],script,style,textarea'))return;
