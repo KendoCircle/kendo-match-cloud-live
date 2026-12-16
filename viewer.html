@@ -69,7 +69,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Category / カテゴリー</div><div id="categorybuttons" role="group" aria-label="Category / カテゴリー"><button type="button" data-category="0" aria-pressed="false">Men’s Open<span>一般男子</span></button><button type="button" data-category="1" aria-pressed="false">Women’s Open<span>一般女子</span></button><button type="button" data-category="2" aria-pressed="false">JHS/HS Boys<span>中高生男子</span></button><button type="button" data-category="3" aria-pressed="false">JHS/HS Girls<span>中高生女子</span></button><button type="button" data-category="4" aria-pressed="false">Elementary<span>小学生</span></button></div><select id="category" hidden aria-label="Category"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v15.6</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v16</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -317,28 +317,50 @@ function text(r,html=false){
   return`${marks(r,'a')||'-'} : ${marks(r,'b')||'-'}${tag?' '+tag+(r.dec==='a'?'Red':'White'):''}`;
 }
 function standings(i,matches){
-  const t={};S.pools[i].forEach(id=>t[id]={id,w:0,l:0,d:0,pt:0,v:0,f:0,g:0});
+  const t={};S.pools[i].forEach(id=>t[id]={id,w:0,l:0,d:0,v:0,f:0,g:0});
   const ms=matches.filter(m=>m.pool===i);let done=0;
   ms.forEach(m=>{
     const r=S.res[m.key];if(!r)return;done++;
     const[wa,wb,pa,pb]=score(r),res=winner(r),A=t[m.a],B=t[m.b];
     A.v+=wa;B.v+=wb;A.f+=pa;A.g+=pb;B.f+=pb;B.g+=pa;
-    if(res==='draw'){A.d++;B.d++;A.pt+=.5;B.pt+=.5}else{const[W,L]=res==='a'?[A,B]:[B,A];W.w++;W.pt++;L.l++}
+    if(res==='draw'){A.d++;B.d++}else{const[W,L]=res==='a'?[A,B]:[B,A];W.w++;L.l++}
   });
-  const cmp=(x,y)=>y.pt-x.pt||y.v-x.v||y.f-x.f||x.g-y.g;
-  const at=id=>(S.ord?.[i]||[]).indexOf(id);
-  let rows=Object.values(t).sort((x,y)=>cmp(x,y)||at(x.id)-at(y.id));
-  /* 2者が並んだ場合は直接対決 */
-  const h2h=(x,y)=>{const m=ms.find(m=>(m.a===x&&m.b===y)||(m.a===y&&m.b===x));const w=m&&winner(S.res[m.key]);return w==='a'?m.a:w==='b'?m.b:null};
-  const groups=[];rows.forEach(r=>{const g=groups.at(-1);g&&!cmp(g[0],r)?g.push(r):groups.push([r])});
-  groups.forEach(g=>{if(g.length===2){const w=h2h(g[0].id,g[1].id);if(w!==null){if(g[1].id===w)g.reverse();g.solved=true}}});
-  rows=groups.flat();
-  const complete=done===ms.length,sig=JSON.stringify(rows.map(r=>[r.id,r.pt,r.v,r.f,r.g]));
-  const fix=S.fix[i]&&S.fix[i].sig===sig?S.fix[i]:null;
-  if(fix)rows=fix.order.map(id=>t[id]);
-  let pos=0,tie=null;
-  groups.forEach(g=>{if(g.length>1&&!g.solved&&pos<S.made.adv&&!tie)tie={from:pos,to:pos+g.length-1};pos+=g.length});
-  return{rows,done,total:ms.length,complete,tie:complete&&!fix?tie:null,sig,ready:complete&&(!tie||!!fix)};
+  // Match wins, match draws, total ippon. No points, bout wins or ippon conceded as tiebreakers.
+  const cmp=(x,y)=>y.w-x.w||y.d-x.d||y.f-x.f;
+  const groups=[];Object.values(t).sort((x,y)=>cmp(x,y)||x.id-y.id).forEach(r=>{
+    const g=groups.at(-1);g&&!cmp(g[0],r)?g.push(r):groups.push([r]);
+  });
+  const complete=done===ms.length;
+  // Invalidate decisions after any relevant match result change, including head-to-head.
+  const sig=JSON.stringify(['wins-draws-ippon-v16',ms.map(m=>[m.key,S.res[m.key]?score(S.res[m.key]):null,winner(S.res[m.key])])]);
+  const fix=S.fix?.[i]?.sig===sig?S.fix[i].blocks||{}:{};
+  const draft=S.ord?.[i]?.sig===sig?S.ord[i].blocks||{}:{};
+  const sameIds=(a,b)=>Array.isArray(a)&&a.length===b.length&&new Set(a).size===b.length&&a.every(id=>b.includes(id));
+  const rows=[],ties=[],decisions=[];
+  for(let g of groups){
+    const ids=g.map(r=>r.id),key=ids.slice().sort((a,b)=>a-b).join('-'),from=rows.length,to=from+g.length-1;
+    let resolved=g.length===1;
+    if(g.length===2){
+      const m=ms.find(m=>(m.a===ids[0]&&m.b===ids[1])||(m.a===ids[1]&&m.b===ids[0]));
+      const w=m&&winner(S.res[m.key]);
+      if(w==='a'||w==='b'){const winning=w==='a'?m.a:m.b;if(g[1].id===winning)g.reverse();resolved=true}
+    }
+    if(!resolved&&complete&&sameIds(fix[key],ids)){
+      g=fix[key].map(id=>t[id]);resolved=true;decisions.push({key,from,to,ids:g.map(r=>r.id)});
+    }
+    if(!resolved&&complete){
+      if(sameIds(draft[key],ids))g=draft[key].map(id=>t[id]);
+      ties.push({key,from,to,ids:g.map(r=>r.id)});
+    }
+    g.forEach((r,k)=>{r.rank=resolved?from+k+1:from+1;r.tied=!resolved;rows.push(r)});
+  }
+  return{rows,done,total:ms.length,complete,ties,decisions,sig,ready:complete&&ties.length===0};
+}
+function leagueRank(r,s){return s.done?(r.tied?'='+r.rank:r.rank):'–';}
+function leagueTieUI(s,i){
+  const range=b=>b.from+1+'–'+(b.to+1);
+  return s.ties.map(b=>`<div class="msg" data-raw>Places ${range(b)} tied · 決定戦待ち：${b.ids.map(name).join(' / ')}</div>`)
+   .concat(s.decisions.map(b=>`<div class="note" data-raw>Playoff confirmed / 決定戦確定：${b.ids.map((id,k)=>`${b.from+k+1}. ${name(id)}`).join(' → ')}</div>`)).join('');
 }
 /* ---- トーナメント ---- */
 function slots(){
@@ -463,13 +485,11 @@ function render(){
   const sch=schedule(),st=S.pools.map((_,i)=>standings(i,sch));
   $('#pool').innerHTML='<div class="row noprint" style="margin-bottom:10px"><button data-edit="pool">Edit groups manually</button></div>'+poolBar(st)+S.pools.map((_,i)=>{
     const s=st[i];
-    const rows=s.rows.map((r,k)=>{
-      const move=s.tie&&k>s.tie.from&&k<=s.tie.to?` <button data-up="${i},${k}">↑</button>`:'';
-      return`<tr class="${s.ready&&k<S.made.adv?'q':''}"><td>${k+1}</td><td class="n">${name(r.id)}<div class="note">${esc(S.entries[r.id].aff)}</div>${move}</td><td>${r.w}-${r.l}-${r.d}</td><td>${r.pt}</td>${team()?`<td>${r.v}</td>`:''}<td>${r.f}</td><td>${r.g}</td></tr>`}).join('');
+    const rows=s.rows.map((r,k)=>`<tr class="${s.ready&&k<S.made.adv?'q':''}"><td>${leagueRank(r,s)}</td><td class="n">${name(r.id)}<div class="note">${esc(S.entries[r.id].aff)}</div></td><td>${r.w}-${r.d}-${r.l}</td>${team()?`<td>${r.v}</td>`:''}<td>${r.f}</td><td>${r.g}</td></tr>`).join('');
     const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match" data-m="${m.key}"><span class="no">Court ${m.court}<br>Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>${team()?teamDetail(S.res[m.key],true):''}` ).join('');
     return`<div class="card pcard${poolSel==='all'||poolSel===i?'':' off'}"><h2 style="margin-top:0">Group ${P(i)} <span class="note">Court ${courtOfPool(i)+1} · ${s.done}/${s.total} matches</span></h2>
-    <div class="scroll"><table><tr><th>Rank</th><th>${team()?'Team':'Name'}</th><th>W-L-D</th><th>Pts</th>${team()?'<th>Bouts</th>':''}<th>Ippon</th><th>Lost</th></tr>${rows}</table></div>
-    ${s.tie?`<div class="msg">Places ${s.tie.from+1}-${s.tie.to+1} are tied. Awaiting confirmation / 順位確定待ち.<br><button class="pri" data-fix="${i}">Confirm this ranking</button></div>`:''}${ms}</div>`}).join('');
+    <div class="scroll"><table><tr><th>Rank</th><th>${team()?'Team':'Name'}</th><th>W-D-L</th>${team()?'<th>Bouts</th>':''}<th>Ippon</th><th>Lost</th></tr>${rows}</table></div>
+    ${leagueTieUI(s,i)}${ms}</div>`}).join('');
   renderKo(st);renderOrder(st);
 }
 function poolBar(st){
@@ -745,10 +765,12 @@ function pdfPools(D){
   D.page(false,'Group stage');
   S.pools.forEach((_,i)=>{
     const s=st[i],head=`Group ${P(i)}  ${P(i)}リーグ　・　Court ${courtOfPool(i)+1} 第${courtOfPool(i)+1}コート`;
-    const cols=[{t:'Rank',j:'順位',w:6},{t:team()?'Team':'Name',j:team()?'チーム':'選手',w:24,al:'left'},{t:'Club',j:'所属',w:17,al:'left'},{t:'W-L-D',j:'勝敗分',w:9},{t:'Pts',j:'勝点',w:6},...(team()?[{t:'Bouts',j:'勝者数',w:7}]:[]),{t:'Ippon',j:'本数',w:7},{t:'Lost',j:'失本',w:6}];
-    const rows=s.rows.map((r,k)=>[s.done?k+1:'',pn(r.id),S.entries[r.id].aff,s.done?`${r.w}-${r.l}-${r.d}`:'',s.done?r.pt:'',...(team()?[s.done?r.v:'']:[]),s.done?r.f:'',s.done?r.g:'']);
+    const cols=[{t:'Rank',j:'順位',w:6},{t:team()?'Team':'Name',j:team()?'チーム':'選手',w:24,al:'left'},{t:'Club',j:'所属',w:17,al:'left'},{t:'W-D-L',j:'勝分敗',w:12},...(team()?[{t:'Bouts',j:'勝者数(参考)',w:7}]:[]),{t:'Ippon',j:'本数',w:7},{t:'Lost',j:'失本(参考)',w:6}];
+    const rows=s.rows.map((r,k)=>[s.done?leagueRank(r,s):'',pn(r.id),S.entries[r.id].aff,s.done?`${r.w}-${r.d}-${r.l}`:'',...(team()?[s.done?r.v:'']:[]),s.done?r.f:'',s.done?r.g:'']);
     D.keep((rows.length+1)*40+60+(sch.filter(m=>m.pool===i).length+1)*40+16);
     D.table(head,cols,rows);
+    if(s.ties.length||s.decisions.length)D.table('Playoff / 順位決定戦',[{t:'Places',j:'順位',w:15},{t:'Status',j:'状態',w:24},{t:'Competitors',j:'選手・チーム',w:61,al:'left'}],
+      [...s.ties.map(b=>[String(b.from+1)+'–'+(b.to+1),'Pending / 未確定',b.ids.map(pn).join(' / ')]),...s.decisions.map(b=>[String(b.from+1)+'–'+(b.to+1),'Confirmed / 確定',b.ids.map(pn).join(' → ')])]);
     D.table('',[{t:'Court-Match',j:'コート-試合',w:10},{t:'Red',j:'赤',w:28,al:'left'},{t:'Result',j:'結果',w:20},{t:'White',j:'白',w:28,al:'left'}],
       sch.filter(m=>m.pool===i).map(m=>[`${m.court}-${m.no}`,pn(m.a),plain(S.res[m.key]),pn(m.b)]));
     D.skip(20);
@@ -941,12 +963,11 @@ A pair has two byes.|不戦同士の組があります
 Confirm this ranking|この順位で確定
 Rank|順位
 Name|選手名
-W-L-D|勝-敗-分
-Pts|勝点
-Bouts|勝者数
+W-D-L|勝-分-敗
+Bouts|勝者数（参考）
 Ippon|取本
-Lost|失本
-〇〇 = Walkover / 不戦勝（2本） · ▲ = Foul / 反則 · H = Penalty ippon / 反則による一本。<br>Left side is Red. Ranking: points (win 1, draw 0.5), then bouts won, ippon scored, fewest ippon lost, head-to-head.|左が赤。順位：勝点→勝者数→取得本数→失本の少なさ→直接対決
+Lost|失本（参考）
+〇〇 = Walkover / 不戦勝（2本） · ▲ = Foul / 反則 · H = Penalty ippon / 反則による一本。<br>Left side is Red. Ranking: match wins → draws → total ippon → head-to-head (two tied) → one-ippon playoff.|左が赤。順位：勝ち数→引き分け数→取得本数→直接対決（2者）→一本勝負
 No.|順
 Stage|区分
 Red|赤
