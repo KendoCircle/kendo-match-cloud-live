@@ -63,13 +63,37 @@ td.n{text-align:left}tr.q{background:var(--ok)}
 </style>
 <meta name="referrer" content="no-referrer"><style>
 .cloudpanel{max-width:1100px;margin:8px auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.cloudpanel input,.cloudpanel textarea{width:100%;margin:4px 0}.cloudpanel details{margin:8px 0}.cloudpanel summary{cursor:pointer}.cloudstatus{font-weight:700;padding:6px 0;overflow-wrap:anywhere}.cloudpanel .row button{flex:1}.cloudpanel a{color:var(--ai);overflow-wrap:anywhere}.cloudpanel [hidden]{display:none!important}#cloudqr img,#cloudqr canvas{max-width:180px;height:auto}#cloudqr{background:white;width:max-content;margin:8px 0;padding:8px}body.viewer #set,body.viewer [data-tab=set],body.viewer #pdfbar,body.viewer #dlg{display:none!important}body.viewer .match,body.viewer .box{cursor:default;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}body.viewer [data-edit],body.viewer [data-up],body.viewer [data-fix]{display:none!important}.cloudlock main,.cloudlock header nav{pointer-events:none;opacity:.55}@media print{.cloudpanel{display:none!important}}
-header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}.category-panel{margin:6px 0}.category-panel [hidden]{display:none!important}#categorybuttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#categorybuttons button{padding:7px 2px;min-width:0;font-size:12px;line-height:1.2;overflow-wrap:anywhere}#categorybuttons button span{display:block;font-size:10px;margin-top:3px}#categorybuttons button[aria-pressed=true]{background:var(--ai);color:var(--card);border-color:var(--ai);font-weight:700}.pbar{position:static}header h1{font-size:16px;overflow-wrap:anywhere}header nav button{padding:6px 3px;font-size:12px;min-width:0}@media(max-width:340px){#categorybuttons button{font-size:11px}}@media print{header{position:static}.category-panel{display:none!important}}.team-circle{display:inline-flex;border:1.5px solid currentColor;border-radius:50%;width:1.25em;height:1.25em;align-items:center;justify-content:center}.team-detail{font-size:12px;margin:6px 0}.team-detail td{white-space:normal}.team-detail summary{cursor:pointer}.side{min-width:0}.team-bi{display:inline-block;line-height:1.2;vertical-align:middle}.team-bi small{display:block;font-size:.72em;font-weight:400;opacity:.78;margin-top:2px}.team-detail summary .team-bi{vertical-align:top}.team-detail td,.team-detail th{font-size:12px}.team-detail .team-bi{white-space:normal}.side .team-bi{white-space:normal}</style><style>.team-detail .player-name{display:block;font-size:12px;font-weight:600;overflow-wrap:anywhere}</style></head>
+header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}.category-panel{margin:6px 0}.category-panel [hidden]{display:none!important}#categorybuttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#categorybuttons button{padding:7px 2px;min-width:0;font-size:12px;line-height:1.2;overflow-wrap:anywhere}#categorybuttons button span{display:block;font-size:10px;margin-top:3px}#categorybuttons button[aria-pressed=true]{background:var(--ai);color:var(--card);border-color:var(--ai);font-weight:700}.pbar{position:static}header h1{font-size:16px;overflow-wrap:anywhere}header nav button{padding:6px 3px;font-size:12px;min-width:0}@media(max-width:340px){#categorybuttons button{font-size:11px}}@media print{header{position:static}.category-panel{display:none!important}}.team-circle{display:inline-flex;border:1.5px solid currentColor;border-radius:50%;width:1.25em;height:1.25em;align-items:center;justify-content:center}.team-detail{font-size:12px;margin:6px 0}.team-detail td{white-space:normal}.team-detail summary{cursor:pointer}.side{min-width:0}.team-bi{display:inline-block;line-height:1.2;vertical-align:middle}.team-bi small{display:block;font-size:.72em;font-weight:400;opacity:.78;margin-top:2px}.team-detail summary .team-bi{vertical-align:top}.team-detail td,.team-detail th{font-size:12px}.team-detail .team-bi{white-space:normal}.side .team-bi{white-space:normal}</style><style>.team-detail .player-name{display:block;font-size:12px;font-weight:600;overflow-wrap:anywhere}</style>
+<style>
+/* v19.4: distinguish individual bout winners from total ippon */
+.team-score{display:inline-grid;grid-template-columns:minmax(23px,1fr) minmax(48px,auto) minmax(23px,1fr);gap:3px 5px;align-items:center;vertical-align:middle;font-variant-numeric:tabular-nums;max-width:100%;line-height:1.15;text-align:center}
+.team-score .score-label{font-size:10px;font-weight:600;color:var(--sub);white-space:nowrap}
+.team-score .score-label small{display:block;font-size:9px;line-height:1.15}
+.team-score .score-num{display:block;font-weight:750;font-size:16px;border-radius:4px;padding:4px 3px;min-width:22px}
+.team-score .score-red{background:#fff0f0;color:#a32028}
+.team-score .score-white{background:#f1f2f4;color:#20252e}
+.team-score .score-dec{grid-column:1/-1;font-size:10px;font-weight:600}
+.team-score .score-side{font-size:11px;font-weight:700}
+.team-score .score-side.red{color:#a32028}
+.team-match{grid-template-columns:minmax(0,1fr) minmax(100px,auto) minmax(0,1fr)!important}
+.team-match>.no,.team-match>.record-match-head{grid-column:1/-1}
+.team-match>.a,.team-match>.b{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.team-match .sc{min-width:0}
+.team-bracket-score{display:inline-flex!important;flex-direction:column;align-items:flex-end;gap:2px;flex:none;font-size:11px;line-height:1.2;font-weight:700;white-space:nowrap}
+.team-dialog-score{display:flex;justify-content:center;margin:8px 0;padding:9px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+.team-dialog-score .team-score{grid-template-columns:minmax(60px,1fr) minmax(85px,auto) minmax(60px,1fr);width:100%;max-width:330px}
+.team-dialog-score .score-num{font-size:21px}
+.team-dialog-score .score-label{font-size:12px}
+.team-dialog-score .score-label small{font-size:10px}
+#entrystep .event-label{white-space:nowrap}
+</style>
+</head>
 <body class="viewer">
 <header>
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Category / カテゴリー</div><div id="categorybuttons" role="group" aria-label="Category / カテゴリー"><button type="button" data-category="0" aria-pressed="false">Men’s Open<span>一般男子</span></button><button type="button" data-category="1" aria-pressed="false">Women’s Open<span>一般女子</span></button><button type="button" data-category="2" aria-pressed="false">JHS/HS Boys<span>中高生男子</span></button><button type="button" data-category="3" aria-pressed="false">JHS/HS Girls<span>中高生女子</span></button><button type="button" data-category="4" aria-pressed="false">Elementary<span>小学生</span></button></div><select id="category" hidden aria-label="Category"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v19</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v19.4</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -302,6 +326,15 @@ function score(r){ // [勝者数A,勝者数B,本数A,本数B]
   if(team()){const t=r.bouts?teamTotals(r.bouts):r;return[t.wa,t.wb,t.pa,t.pb];}
   const x=r.a.length,y=r.b.length;return[+(x>y),+(y>x),x,y];
 }
+function teamScoreHTML(r,headers=false){
+  const [wa,wb,pa,pb]=score(r);
+  const row=(a,b,en,ja)=>`<span class="score-num score-red">${a}</span><span class="score-label">${ja}<small>${en}</small></span><span class="score-num score-white">${b}</span>`;
+  return `<span class="team-score" data-raw>${headers?'<span class="score-side red">Red / 赤</span><span></span><span class="score-side">White / 白</span>':''}${row(wa,wb,'Bouts won','勝者数')}${row(pa,pb,'Ippon','一本数')}${r.dec?`<span class="score-dec">Rep / 代表戦：${r.dec==='a'?'Red / 赤':'White / 白'}</span>`:''}</span>`;
+}
+function teamBracketScore(r,side){
+  const [wa,wb,pa,pb]=score(r);
+  return `<span class="team-bracket-score" data-raw><span>${side==='a'?wa:wb} 勝 / W</span><span>${side==='a'?pa:pb} 本 / I</span></span>`;
+}
 function winner(r){
   if(!r)return null;const[wa,wb,pa,pb]=score(r);
   if(wa!==wb)return wa>wb?'a':'b';
@@ -486,9 +519,9 @@ function render(){
   $('#pool').innerHTML='<div class="row noprint" style="margin-bottom:10px"><button data-edit="pool">Edit groups manually</button></div>'+poolBar(st)+S.pools.map((_,i)=>{
     const s=st[i];
     const rows=s.rows.map((r,k)=>`<tr class="${s.ready&&k<S.made.adv?'q':''}"><td>${leagueRank(r,s)}</td><td class="n">${name(r.id)}<div class="note">${esc(S.entries[r.id].aff)}</div></td><td>${r.w}-${r.d}-${r.l}</td>${team()?`<td>${r.v}</td>`:''}<td>${r.f}</td><td>${r.g}</td></tr>`).join('');
-    const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match" data-m="${m.key}"><span class="no">Court ${m.court}<br>Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>${team()?teamDetail(S.res[m.key],true):''}` ).join('');
+    const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match ${team()?'team-match':''}" data-m="${m.key}"><span class="no">Court ${m.court}${team()?' · ':'<br>'}Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${team()&&S.res[m.key]?teamScoreHTML(S.res[m.key]):text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>${team()?teamDetail(S.res[m.key],true):''}` ).join('');
     return`<div class="card pcard${poolSel==='all'||poolSel===i?'':' off'}"><h2 style="margin-top:0">Group ${P(i)} <span class="note">Court ${courtOfPool(i)+1} · ${s.done}/${s.total} matches</span></h2>
-    <div class="scroll"><table><tr><th>Rank</th><th>${team()?'Team':'Name'}</th><th>W-D-L</th>${team()?'<th>Bouts</th>':''}<th>Ippon</th><th>Lost</th></tr>${rows}</table></div>
+    <div class="scroll"><table><tr><th>Rank</th><th>${team()?'Team':'Name'}</th><th>W-D-L</th>${team()?'<th data-raw>Bouts won<span class="ja">勝者数</span></th>':''}<th data-raw>Ippon<span class="ja">取得一本数</span></th><th>Lost</th></tr>${rows}</table></div>
     ${leagueTieUI(s,i)}${ms}</div>`}).join('');
   renderKo(st);renderOrder(st);
 }
@@ -508,12 +541,12 @@ function renderOrder(st){
   const balanceSummary=`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
   $('#ord').innerHTML=balanceSummary+
   Array.from({length:S.made.courts},(_,k)=>{
-    const rows=list.filter(m=>m.court===k+1).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?text(m.res,true):''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
+    const rows=list.filter(m=>m.court===k+1).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?(team()?teamScoreHTML(m.res):text(m.res,true)):''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
     return`<div class="card"><h2 style="margin-top:0">Court ${k+1}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('');
 }
 function box(m,label){
   const mark=side=>m.painted?`<i class="mk ${(side==='a')!==m.swap?'aka':'shiro'}">${(side==='a')!==m.swap?'R':'W'}</i>`:'';
-  const line=(e,side)=>`<div class="${m.w===side?'w':e.id==null?'p':''}"><span>${mark(side)}${e.id!=null?name(e.id):e.label}</span><span class="score-marks">${m.r?(team()?side==='a'?m.r.wa:m.r.wb:sideMarksHTML(m.r,side)):''}</span></div>`;
+  const line=(e,side)=>`<div class="${m.w===side?'w':e.id==null?'p':''}"><span>${mark(side)}${e.id!=null?name(e.id):e.label}</span><span class="score-marks">${m.r?(team()?teamBracketScore(m.r,side):sideMarksHTML(m.r,side)):''}</span></div>`;
   return`<button class="box" data-k="${m.key}"><small>${m.court?mno(m)+' · ':''}${label}${m.r?.dec?` (${team()?'Rep. bout':'Hantei'})`:''}</small>${line(m.x,'a')}${line(m.y,'b')}</button>`;
 }
 function podiumResults(br){
