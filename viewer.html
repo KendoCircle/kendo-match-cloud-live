@@ -93,7 +93,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Event &amp; category / 種目・カテゴリー</div><div id="categorybuttons" style="display:block" data-raw><select id="category" aria-label="Event and category / 種目・カテゴリー" style="width:100%;min-height:44px;font-weight:700"><optgroup label="個人戦 / Individual"><option value="0">個人 / Ind. · 一般男子 / Men&#x27;s Open</option><option value="1">個人 / Ind. · 一般女子 / Women&#x27;s Open</option><option value="2">個人 / Ind. · 中高生男子 / JHS/HS Boys</option><option value="3">個人 / Ind. · 中高生女子 / JHS/HS Girls</option><option value="4">個人 / Ind. · 小学生 / Elementary</option><option value="5">個人 / Ind. · その他（混合可） / Other (Mixed/Open)</option></optgroup><optgroup label="団体戦 / Team"><option value="6">団体 / Team · 一般男子 / Men&#x27;s Open</option><option value="7">団体 / Team · 一般女子 / Women&#x27;s Open</option><option value="8">団体 / Team · 中高生男子 / JHS/HS Boys</option><option value="9">団体 / Team · 中高生女子 / JHS/HS Girls</option><option value="10">団体 / Team · 小学生 / Elementary</option><option value="11">団体 / Team · その他（混合可） / Other (Mixed/Open)</option></optgroup></select></div><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v23</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v24.2</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -102,7 +102,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <label>Format<select id="fmt"><option value="1">Group + knockout stage</option><option value="0">Knockout only</option></select></label>
 <label class="pre">Number of groups<input id="pools" type="number" min="1" max="16" value="4"></label>
 <label class="pre">Qualifiers per group<select id="adv"><option>1</option><option selected>2</option><option>3</option></select></label>
-<label>Courts<select id="courts"><option value="1">1 court</option><option value="2" selected>2 courts</option><option value="3">3 courts</option><option value="4">4 courts</option></select></label>
+<label>Courts<select id="courts"><option value="1">1 court</option><option value="2" selected>2 courts</option><option value="3">3 courts</option><option value="4">4 courts</option><option value="5">5 courts</option><option value="6">6 courts</option></select></label>
 <label>3rd place match<select id="third"><option value="0">No (two 3rd places)</option><option value="1">Yes</option></select></label>
 </div>
 <div class="card">
@@ -443,12 +443,41 @@ function mountainPlan(seed,c,pre,thirdFlag){
   while(row.length>1){const next=[];for(let i=0;i<row.length;i+=2){const a=row[i],b=row[i+1];next.push(!a?b:!b?a:{key:r+'_'+i/2,count:a.count+b.count+1,kids:[a,b]});}row=next;r++;}
   const top=row[0];if(!top?.count)return {};
   const real=n=>n.kids?.filter(x=>x.count)||[];
-  // Avoid exponential enumeration below the required depth: at most four blocks.
+  // Avoid exponential enumeration below the required depth: at most six blocks.
   function fronts(n,budget){const out=[[n]],k=real(n);if(budget>1&&k.length===2)for(let l=1;l<budget;l++)for(const a of fronts(k[0],l))for(const b of fronts(k[1],budget-l))if(a.length+b.length<=budget)out.push([...a,...b]);return out;}
   let best=null,bestScore=null;
   const better=(a,b)=>!b||a.some((v,i)=>v!==b[i]&&a.slice(0,i).every((x,j)=>x===b[j])&&v<b[i]);
   const assignAll=(n,k,m)=>{if(!n.count)return;m[n.key]=k;for(const x of n.kids)assignAll(x,k,m);};
+  const seenFronts=new Set();
   for(const f of fronts(top,c)){
+    const frontKey=f.map(n=>n.key).join(",");if(seenFronts.has(frontKey))continue;seenFronts.add(frontKey);
+    if(c>4){
+      // Enumerate merge patterns once using block indices, then evaluate court permutations.
+      const ids=new Map(f.map((n,j)=>[n,j]));
+      function patterns(n){
+        if(!n.count)return [{court:null,map:{},moves:0}];
+        if(ids.has(n))return [{court:ids.get(n),map:{},moves:0}];
+        const out=[];for(const a of patterns(n.kids[0]))for(const b of patterns(n.kids[1]))for(const k of new Set([a.court,b.court].filter(x=>x!==null))){
+          out.push({court:k,map:{...a.map,...b.map,[n.key]:k},moves:a.moves+b.moves+Number(a.court!==null&&a.court!==k)+Number(b.court!==null&&b.court!==k)});
+        }return out;
+      }
+      const semi=real(top),plans=patterns(top).map(v=>{
+        const counts=f.map(n=>n.count);for(const k of Object.values(v.map))counts[k]++;
+        const thirds=thirdFlag==='1'&&semi.length===2?[...new Set(semi.map(n=>v.map[n.key]??ids.get(top)??ids.get(n)))]:[null];
+        return {...v,counts,thirds};
+      });
+      function tryLabels(labels){
+        if(labels.length<f.length){for(let k=0;k<c;k++)if(!labels.includes(k))tryLabels([...labels,k]);return;}
+        if(!labels.includes(0))return;
+        for(const v of plans){if(labels[v.court]!==0)continue;
+          const load=[...pre];v.counts.forEach((n,j)=>load[labels[j]]+=n);
+          for(const t of v.thirds){const x=[...load];if(t!==null)x[labels[t]]++;
+            const cost=[Math.max(...x)-Math.min(...x),Math.max(...x),v.moves,x.reduce((sum,z)=>sum+z*z,0)];
+            if(better(cost,bestScore)){const m={};f.forEach((n,j)=>assignAll(n,labels[j],m));for(const [key,k] of Object.entries(v.map))m[key]=labels[k];if(t!==null)m.third=labels[t];bestScore=cost;best=m;}
+          }
+        }
+      }tryLabels([]);continue;
+    }
     const choose=(i,labels)=>{if(i<f.length){for(let k=0;k<c;k++)if(!labels.includes(k))choose(i+1,[...labels,k]);return;}if(!labels.includes(0))return;
       const fixed=new Map(f.map((n,j)=>[n,labels[j]]));
       function variants(n){if(!n.count)return [{court:null,map:{},moves:0}];if(fixed.has(n)){const k=fixed.get(n),m={};assignAll(n,k,m);return [{court:k,map:m,moves:0}];}
@@ -721,7 +750,7 @@ function make(){
   let e=listError(entries);
   if(e){$('#err').textContent=e;return}
   if(pre&&(!Number.isInteger(n)||n<1||n>16))e='Groups must be 1 to 16.';
-  else if(![1,2,3,4].includes(courts))e='Choose the number of courts.';
+  else if(![1,2,3,4,5,6].includes(courts))e='Choose the number of courts.';
   else if(!pre&&(entries.length<2||entries.length>128))e='Enter 2 to 128 competitors.';
   else if(pre&&entries.length<n*need)e=`${n} groups need at least ${n*need} entries. You have ${entries.length}.`;
   if(e){$('#err').textContent=e;return}
@@ -959,6 +988,8 @@ Courts|試合コート数
 2 courts|2コート
 3 courts|3コート
 4 courts|4コート
+5 courts|5コート
+6 courts|6コート
 3rd place match|3位決定戦
 3rd place|3位決定戦
 No (two 3rd places)|なし
