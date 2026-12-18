@@ -90,8 +90,7 @@ td.n{text-align:left}tr.q{background:var(--ok)}
 #guideopen{font-size:12px;padding:4px 9px;margin:0 0 8px;min-height:32px}
 #guideopen[hidden]{display:none!important}
 @media print{#guideopen,#guidepanel{display:none!important}.guide-target{outline:none!important;box-shadow:none!important}}
-[hidden]{display:none!important}.role-blocked main,.role-blocked #stepnav,.role-blocked #hqopen,.role-blocked #stationbar,.role-blocked #guidepanel,.role-blocked #guidesteps,.role-blocked #hqdashboard,.role-blocked #guidebacktop{display:none!important}
-.role-blocked #cloudpanel{display:block!important}.queue-warning{background:#fff1cc!important;color:#743e00!important;border-color:#bb7900!important}.queue-row{border-top:1px solid #ddd;padding:8px 0;overflow-wrap:anywhere}.queue-row button{margin:5px}.v21section{margin:10px 0;padding:10px;border:1px solid #c5ced7;border-radius:10px}.v21section button{margin:4px 0}.v21section summary{font-weight:bold}.v21section label{display:block}.v21section input,.v21section select{max-width:100%}#outboxquick{font-weight:bold} 
+#syncquick.sync-warn{background:#fff0cc;color:#754500;border-color:#ba7800}#syncquick{font-weight:700}.syncrow{padding:7px 0;border-top:1px solid #ddd;overflow-wrap:anywhere}.syncrow button{margin:5px}.syncbox{border:1px solid #b8c9d9;border-radius:10px;padding:10px;margin:10px 0}.syncbox summary{font-weight:bold}.syncbox button{margin:3px}.syncbox p{margin:5px 0}.pending-match{border-color:#ba7800!important;background:#fff5df!important}
 </style>
 <meta name="referrer" content="no-referrer"><style>
 .cloudpanel{max-width:1100px;margin:8px auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.cloudpanel input,.cloudpanel textarea{width:100%;margin:4px 0}.cloudpanel details{margin:8px 0}.cloudpanel summary{cursor:pointer}.cloudstatus{font-weight:700;padding:6px 0;overflow-wrap:anywhere}.cloudpanel .row button{flex:1}.cloudpanel a{color:var(--ai);overflow-wrap:anywhere}.cloudpanel [hidden]{display:none!important}#cloudqr img,#cloudqr canvas{max-width:180px;height:auto}#cloudqr{background:white;width:max-content;margin:8px 0;padding:8px}body.viewer #set,body.viewer [data-tab=set],body.viewer #pdfbar,body.viewer #dlg{display:none!important}body.viewer .match,body.viewer .box{cursor:default;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}body.viewer [data-edit],body.viewer [data-up],body.viewer [data-fix]{display:none!important}.cloudlock main,.cloudlock header nav{pointer-events:none;opacity:.55}@media print{.cloudpanel{display:none!important}}
@@ -286,7 +285,7 @@ body.court-mode #stationbar{border-color:var(--ai)}
 </div>
 <button type="button" id="hqopen" data-raw aria-pressed="false" class="noprint">HQ Dashboard / 本部ダッシュボード</button>
 <button type="button" id="cloudquick" class="noprint" data-raw>Cloud / 配信設定</button>
-<button type="button" id="outboxquick" data-raw class="noprint" hidden>通信・未同期 / Sync</button><div id="stationbar" class="noprint" data-raw hidden>
+<button type="button" id="syncquick" class="noprint" data-raw hidden>Online / 接続中</button><div id="stationbar" class="noprint" data-raw hidden>
  <label for="station">Recording station / 記録担当</label>
  <select id="station"><option value="0">HQ / 大会本部</option><option value="1">Court 1 / 第1コート</option><option value="2">Court 2 / 第2コート</option><option value="3">Court 3 / 第3コート</option><option value="4">Court 4 / 第4コート</option></select>
 </div>
@@ -398,7 +397,7 @@ body.court-mode #stationbar{border-color:var(--ai)}
 <section id="ko"></section>
 <section id="ord"></section>
 </main>
-<div class="cloudpanel noprint" id="cloudpanel"><b>Cloud live sharing / クラウド配信（管理者） v21</b><h2 id="publishheading" data-raw hidden>STEP 9 · Publish / ライブ配信設定</h2><div id="cloudstatus" class="cloudstatus" role="status">ローカルモード・未接続 / Offline mode</div><div class="v21section" data-raw><strong id="rolelabel">未ログイン / Signed out</strong><details id="v21ops" hidden><summary>通信・未同期記録 / Sync queue</summary><p id="outboxsummary"></p><p class="note">端末保存後、本部オンライン端末が自動確定します。未同期の記録は順位・速報に反映されません。</p><div id="outboxlist"></div><button id="exportqueue" type="button">未同期データ保存 / Export queue</button></details><details id="roleadmin" hidden><summary>権限管理 / Roles</summary><label>Firebase Authentication UID<input id="roleuid" placeholder="UID"></label><select id="roletype"><option value="1">Court 1 / 第1コート</option><option value="2">Court 2 / 第2コート</option><option value="3">Court 3 / 第3コート</option><option value="4">Court 4 / 第4コート</option><option value="hq">HQ / 本部</option><option value="none">Revoke / 権限取消</option></select><button id="assignrole" type="button">権限を設定 / Assign role</button><p id="rolemsg" role="status"></p></details><details id="cloudbackups"><summary>自動バックアップ / Auto backup</summary><p id="backupstatus" role="status">起動中に自動保存 / Automatic while open</p><button id="backupnow" type="button">今すぐ保存 / Back up now</button><button id="backuplistbtn" type="button">保存履歴・ダウンロード / Backups</button><div id="backuplist"></div><p class="note">復元はSTEP 1から。端末最大5件・クラウド最大20件。</p></details></div><div id="cloudhealth" class="note" data-raw role="status">速報：未配信 / Not published</div><details id="cloudsetup"><summary>Initial setup / 初期設定</summary><label>Firebase Web config（JSON または firebaseConfig のコード）<textarea id="cloudcfg" rows="4" placeholder='{"apiKey":"...","projectId":"...","databaseURL":"https://..."}'></textarea></label><button id="cloudconnect">Connect / 接続設定</button></details><div id="cloudlogin" hidden><label>Email / メール<input id="cloudemail" type="email" autocomplete="username"></label><label>Password / パスワード<input id="cloudpass" type="password" autocomplete="current-password"></label><button id="cloudsignin">Sign in / ログイン</button></div><div id="cloudcontrols" hidden><label><input type="checkbox" id="cloudnames" style="width:auto"> Publish names and clubs / 氏名・所属も公開（要同意）</label><div class="row"><button class="pri" id="cloudstart">Start sharing / 配信開始</button><button id="cloudstop">Stop sharing / 配信停止</button><button id="cloudretry">Retry / 再送</button></div><p class="note">公開URLは誰でも閲覧可能です。初期設定では選手番号のみ。本部1端末＋各コートで同時記録できます。同じ試合の競合は上書きしません。</p><div id="cloudlinkbox" hidden><label>Viewer URL / 閲覧専用URL<input id="cloudlink" readonly></label><div class="row"><button id="cloudcopy">Copy URL / コピー</button><button id="cloudshare">Share / 共有</button></div><a id="cloudopen" target="_blank" rel="noopener">Open viewer / 閲覧画面を開く</a><div id="cloudqr" hidden></div></div><button type="button" id="cloudrepublish" data-raw>最新結果を速報へ再送 / Refresh live results</button><details id="cloudadvanced" open><summary>Cloud management / クラウド管理・履歴</summary><div class="card" data-raw id="courtmode"><b>Recording history / 記録履歴</b><p class="note" id="stationnote"></p><button id="recordhistory">History / 記録履歴</button><div id="historybox" hidden></div></div><div class="row"><button id="cloudload">Load latest / クラウド最新版を取得</button><button id="cloudlogout">Sign out / ログアウト</button></div><div class="row"><button id="cloudrotate">New tournament URL / 新大会URL発行</button></div><p class="note">新大会の選手登録前に発行してください。バックアップ確認後、旧URLを無効化し、全カテゴリーの大会データを初期化します。</p></details></div><div id="publishfinish" class="workflow-next" data-raw hidden><button type="button" class="pri" id="publishrecord">STEP 10 試合記録へ / Start recording</button><p class="note" id="publishmsg" role="status"></p><button type="button" id="publishback">← STEP 8 全カテゴリー確認 / Back to review</button></div></div>
+<div class="cloudpanel noprint" id="cloudpanel"><b>Cloud live sharing / クラウド配信（管理者） v21</b><h2 id="publishheading" data-raw hidden>STEP 9 · Publish / ライブ配信設定</h2><div id="cloudstatus" class="cloudstatus" role="status">ローカルモード・未接続 / Offline mode</div><details class="syncbox" id="syncdetails" data-raw><summary>通信状態・未同期記録 / Sync queue</summary><p id="syncsummary"></p><p class="note">保存した試合は通信復旧後に自動送信します。未同期の結果は順位・速報に反映されません。</p><div id="synclist"></div><button type="button" id="syncretry">再送 / Retry</button><button type="button" id="syncexport">未同期データ保存 / Export</button></details><details class="syncbox" data-raw><summary>自動バックアップ / Auto backup</summary><p id="autobackupstatus">端末・クラウド自動保存 / Auto backup</p><button type="button" id="autobackupnow">今すぐ保存 / Back up now</button><button type="button" id="autobackuplist">保存履歴・ダウンロード / Backups</button><div id="autobackupfiles"></div><p class="note">端末最大5件・クラウド最大10件。復元はSTEP 1。未同期記録は別途書き出し。</p></details><div id="cloudhealth" class="note" data-raw role="status">速報：未配信 / Not published</div><details id="cloudsetup"><summary>Initial setup / 初期設定</summary><label>Firebase Web config（JSON または firebaseConfig のコード）<textarea id="cloudcfg" rows="4" placeholder='{"apiKey":"...","projectId":"...","databaseURL":"https://..."}'></textarea></label><button id="cloudconnect">Connect / 接続設定</button></details><div id="cloudlogin" hidden><label>Email / メール<input id="cloudemail" type="email" autocomplete="username"></label><label>Password / パスワード<input id="cloudpass" type="password" autocomplete="current-password"></label><button id="cloudsignin">Sign in / ログイン</button></div><div id="cloudcontrols" hidden><label><input type="checkbox" id="cloudnames" style="width:auto"> Publish names and clubs / 氏名・所属も公開（要同意）</label><div class="row"><button class="pri" id="cloudstart">Start sharing / 配信開始</button><button id="cloudstop">Stop sharing / 配信停止</button><button id="cloudretry">Retry / 再送</button></div><p class="note">公開URLは誰でも閲覧可能です。初期設定では選手番号のみ。本部1端末＋各コートで同時記録できます。同じ試合の競合は上書きしません。</p><div id="cloudlinkbox" hidden><label>Viewer URL / 閲覧専用URL<input id="cloudlink" readonly></label><div class="row"><button id="cloudcopy">Copy URL / コピー</button><button id="cloudshare">Share / 共有</button></div><a id="cloudopen" target="_blank" rel="noopener">Open viewer / 閲覧画面を開く</a><div id="cloudqr" hidden></div></div><button type="button" id="cloudrepublish" data-raw>最新結果を速報へ再送 / Refresh live results</button><details id="cloudadvanced" open><summary>Cloud management / クラウド管理・履歴</summary><div class="card" data-raw id="courtmode"><b>Recording history / 記録履歴</b><p class="note" id="stationnote"></p><button id="recordhistory">History / 記録履歴</button><div id="historybox" hidden></div></div><div class="row"><button id="cloudload">Load latest / クラウド最新版を取得</button><button id="cloudlogout">Sign out / ログアウト</button></div><div class="row"><button id="cloudrotate">New tournament URL / 新大会URL発行</button></div><p class="note">新大会の選手登録前に発行してください。バックアップ確認後、旧URLを無効化し、全カテゴリーの大会データを初期化します。</p></details></div><div id="publishfinish" class="workflow-next" data-raw hidden><button type="button" class="pri" id="publishrecord">STEP 10 試合記録へ / Start recording</button><p class="note" id="publishmsg" role="status"></p><button type="button" id="publishback">← STEP 8 全カテゴリー確認 / Back to review</button></div></div>
 <div id="dlg"><div id="dbox"></div></div>
 <script>
 const KEY='kendoCup1',$=s=>document.querySelector(s);
@@ -540,7 +539,7 @@ function downloadTournamentBackup(){
  const data=JSON.stringify(cleanState()),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');
  a.href=url;a.download='kendo_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);return data
 }
-function persist(){try{categoryStates[categoryIndex]=S;localStorage.setItem(CATKEY,JSON.stringify({...cleanState(),selected:categoryIndex}));}catch(e){console.error(e);}}
+function persist(){try{categoryStates[categoryIndex]=S;localStorage.setItem(CATKEY,JSON.stringify({...cleanState(),selected:categoryIndex}));window.kendoLocalBackup?.();}catch(e){console.error(e);}}
 const save=()=>{persist();categoryUI();window.cloudSave?.()};
 const P=i=>String.fromCharCode(65+i);
 const ml=m=>({'メ':'M','コ':'K','ド':'D','ツ':'T','反':'H','〇':'〇'})[m]||m; /* 保存値は変えず表示だけ英字 */
@@ -966,7 +965,7 @@ function renderHQ(){
  const c=window.kendoGuideCloudState||{},sync=c.user?(c.online&&!c.blocked&&c.ready&&!c.dirty&&!c.busy?'Online / 同期済':'Check sync / 同期確認'):'Local / 端末内';
  $('#hqevent').textContent=(commonInfo().title||'Kendo Tournament')+' · '+sync;
  const metric=(l,n,w=false)=>`<div class="hq-metric ${w?'warn':''}"><span>${l}</span><strong>${n}</strong></div>`;
- $('#hqsummary').innerHTML='<div class="hq-metrics">'+metric('Total / 全試合',rows.length)+metric('Recorded / 完了',done)+metric('Pending / 未実施',rows.length-done-held.length)+metric('Hold / 保留',held.length,held.length>0)+metric('Sync queue / 未同期',c.pendingRecords||0,!!c.pendingRecords)+'</div>';
+ $('#hqsummary').innerHTML='<div class="hq-metrics">'+metric('Total / 全試合',rows.length)+metric('Recorded / 完了',done)+metric('Pending / 未実施',rows.length-done-held.length)+metric('Hold / 保留',held.length,held.length>0)+metric('Local pending / 端末未同期',c.pendingRecords||0,!!c.pendingRecords)+'</div>';
  const jump=x=>`<button type="button" data-hq-cat="${x.i}" data-hq-kind="${x.kind}" data-hq-key="${esc(x.key)}">Go / 表示</button>`;
  const detail=x=>`<div><b>${esc(CATEGORY_LABELS[x.i])} · ${x.kind==='res'?'Group / 予選':'KO / 決勝'} · #${x.no}</b><div>${esc(x.a)} — ${esc(x.b)}</div></div>`;
  $('#hqholds').innerHTML=(held.length?`<div class="card hq-hold-list"><h2>Held matches / 保留試合 (${held.length})</h2>${held.slice().sort((a,b)=>a.court-b.court||a.i-b.i||a.no-b.no).map(x=>`<div class="hq-line"><div><b>Court ${x.court} / 第${x.court}コート</b>${detail(x)}<div class="hold-reason">${esc(x.held.reason||'理由未入力 / No reason')}</div></div>${jump(x)}</div>`).join('')}</div>`:'')+(ties.length?`<div class="card hq-hold-list"><b>Playoffs pending / 順位決定戦待ち</b><p class="note">${ties.map(esc).join(' / ')}</p></div>`:'');
@@ -1010,7 +1009,7 @@ function recordCourtList(matches,kind){
       const shown=r&&swap?flip(r):r,upcoming=m===next;
       const savedOrder=team()&&S.matchLineups?.[matchOrderKey(kind,m.key)],pair=ready&&savedOrder&&savedOrder.aId===(ko?m.x.id:m.a)&&savedOrder.bId===(ko?m.y.id:m.b);
       const status=(pending?'未同期 / Pending':r?'✓ Recorded / 記録済':!ready?'Waiting / 対戦者未確定':held?'ON HOLD / 保留中':upcoming?'Next / 次の試合':'Not recorded / 未記録')+(pair&&!r?' · Order saved / オーダー保存済':'');
-      return `<button type="button" class="match ${team()?'team-match':''} ${r?'recorded':held?'held-match':upcoming?'next-match':''}" data-${ko?'k':'m'}="${m.key}" ${ready&&!held&&!pending?'':'disabled'}><span class="record-match-head"><strong>Match ${m.no} / 第${m.no}試合</strong><span>${label}</span><span class="record-status">${status}</span></span><span class="a">${display(left)}</span><span class="sc">${shown?(team()?teamScoreHTML(shown):text(shown)):'—'}</span><span class="b">${display(right)}</span></button>${team()?teamDetail(shown,true):''}${ready&&!r&&!pending?`<div class="hold-controls" data-raw>${held?`<span class="hold-reason">${esc(held.reason||'理由未入力 / No reason')}</span>`:''}<button type="button" data-hold-kind="${kind}" data-hold-key="${m.key}" data-hold-action="${held?'resume':'hold'}">${held?'Resume / 保留解除':'Hold / 保留'}</button></div>`:''}`;
+      return `<button type="button" class="match ${team()?'team-match':''} ${pending?'pending-match':r?'recorded':held?'held-match':upcoming?'next-match':''}" data-${ko?'k':'m'}="${m.key}" ${ready&&!held&&!pending?'':'disabled'}><span class="record-match-head"><strong>Match ${m.no} / 第${m.no}試合</strong><span>${label}</span><span class="record-status">${status}</span></span><span class="a">${display(left)}</span><span class="sc">${shown?(team()?teamScoreHTML(shown):text(shown)):'—'}</span><span class="b">${display(right)}</span></button>${team()?teamDetail(shown,true):''}${ready&&!r&&!pending?`<div class="hold-controls" data-raw>${held?`<span class="hold-reason">${esc(held.reason||'理由未入力 / No reason')}</span>`:''}<button type="button" data-hold-kind="${kind}" data-hold-key="${m.key}" data-hold-action="${held?'resume':'hold'}">${held?'Resume / 保留解除':'Hold / 保留'}</button></div>`:''}`;
     }).join('');
     return `<div class="card record-list" data-court="${court}"><h2 style="margin-top:0">Court ${court} / 第${court}コート</h2><p class="record-summary">${ms.filter(result).length}/${ms.length} Recorded / 記録済 · Hold / 保留 ${heldCount}${next?' · Next Match '+next.no+' / 次は第'+next.no+'試合':ms.length&&ms.every(result)?' · Complete / 完了':ms.length?' · Pending / 未完了':''}</p>${rows||'<p class="note">No matches / 試合なし</p>'}</div>`;
   }).join('');
@@ -1172,7 +1171,7 @@ function openTeamDlg(a,b,cur,ko,done,swap){
  if(d.lineupAction){
   if(d.lineupAction==='up'){const i=+d.lineupIndex,k=d.lineupSide;if((k==='a'||k==='b')&&i>0&&i<n){[lineup[k][i-1],lineup[k][i]]=[lineup[k][i],lineup[k][i-1]];lineupNote='変更後に保存してください / Save changes';draw()}return}
   if(d.lineupAction==='defaults'){if(!confirm('事前登録のオーダーに戻しますか？ / Use default order?'))return;lineup=defaultLineup();lineupNote='変更後に保存してください / Save changes';draw();return}
-  if(d.lineupAction==='save'){if(!done.saveLineup)return;if(done.queued&&!confirm('オーダーのみ保存して画面を閉じます。入力途中の得点は保存されません。よろしいですか？'))return;if(cur&&!confirm('記録済みの得点は変更せず、選手名のみ修正しますか？ / Change names without changing the score?'))return;lineup=orderPair(lineup,n);const inputs=[...$('#dbox').querySelectorAll('input')];inputs.forEach(e=>e.disabled=true);const ok=await commitDialog(done.saveLineup,lineup);inputs.forEach(e=>e.disabled=false);if(ok){if(done.queued){$('#dlg').style.display='none';render();alert('端末保存済。本部確定後に試合を開き直してください。');return}lineupNote='✓ この試合のオーダーを保存 / Match lineup saved';draw()}return}
+  if(d.lineupAction==='save'){if(!done.saveLineup)return;if(done.queued&&!confirm('オーダーのみ保存して画面を閉じます。入力途中の得点は保存されません。よろしいですか？'))return;if(cur&&!confirm('記録済みの得点は変更せず、選手名のみ修正しますか？ / Change names without changing the score?'))return;lineup=orderPair(lineup,n);const inputs=[...$('#dbox').querySelectorAll('input')];inputs.forEach(e=>e.disabled=true);const ok=await commitDialog(done.saveLineup,lineup);inputs.forEach(e=>e.disabled=false);if(ok){if(done.queued){$('#dlg').style.display='none';render();window.cloudRefresh?.();return}lineupNote='✓ この試合のオーダーを保存 / Match lineup saved';draw()}return}
  }
  if(d.teamSave){if(d.teamSave==='1'){const t=teamTotals(bouts),tie=t.wa===t.wb&&t.pa===t.pb;if(!bouts.every(b=>b.finished)){const missing=bouts.flatMap((b,i)=>b.finished?[]:[i]);err='Unconfirmed / 未確定：'+missing.map(i=>positions[i]).join('、');draw();document.getElementById('team-bout-'+missing[0])?.scrollIntoView({block:'start'});return;}if(tie&&useRep&&boutWinner(rep)==='draw'){err='代表決定戦の一本を入力してください';draw();return;}if(!await commitDialog(done,{...t,bouts,lineup:orderPair(lineup,n), ...(tie&&useRep?{rep,dec:boutWinner(rep)}:{})}))return;}else if(d.teamSave==='x'){if(!confirm('Clear result? / 結果を削除しますか？'))return;if(!await commitDialog(done,null))return;}$('#dlg').style.display='none';window.cloudRefresh?.();render();return;}
  if(d.bout===undefined)return;const isRep=d.bout==='rep',i=+d.bout,b=isRep?rep:bouts[i],k=d.side,act=d.act,limit=isRep?1:2;
@@ -1815,113 +1814,105 @@ function publicFrom(data,showNames){const d=structuredClone(data);d.categories=d
  const pendingKey='kendoCloudPendingV2';
  let token='',lastToken='',rotationTarget='',rotationSerial=0; const validToken=t=>typeof t==='string'&&/^[a-f0-9]{64}$/.test(t); const newToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
  let retryDelay=1000, watchCallback=null, watchError=null, cloudSnapshot=null,recordBusy=false;
- let role=null,roleReady=false,roleRef=null,roleCb=null,roleErr=null,processing=false,outboxBusy=false,backupBusy=false,lastBackup='',lastBackupAt=0,lastLocalBackup='',lastLocalAt=0,serverPending=0;
- const isHQ=()=>role?.role==='hq', validRole=r=>r&&(r.role==='hq'&&r.court===0||r.role==='court'&&Number.isInteger(r.court)&&r.court>=1&&r.court<=4);
- const boxKey=()=> 'kendoOutbox21:'+config?.databaseURL+':'+user?.uid;
- function outbox(){if(!user)return [];let a=JSON.parse(localStorage.getItem(boxKey())||'[]');if(!Array.isArray(a))throw Error('端末の送信待ちデータが破損しています');return a}
- function writeBox(a){localStorage.setItem(boxKey(),JSON.stringify(a))}
- function editBox(id,fn){const a=outbox(),i=a.findIndex(x=>x.id===id);if(i>=0){const y=fn(a[i]);if(y)a[i]=y;else a.splice(i,1);writeBox(a)}}
- function boxSafe(){try{return outbox()}catch(e){return []}}
- window.kendoPendingMatch=(cat,kind,key)=>boxSafe().some(x=>x.event===token&&x.category===cat&&x.kind===kind&&x.key===key);
- function roleUI(){
-  document.body.classList.toggle('role-blocked',!!user&&(!roleReady||!validRole(role)));
-  el('station').disabled=!!user&&!isHQ();
-  el('rolelabel').textContent=!user?'未ログイン / Signed out':!roleReady?'権限確認中 / Checking role':!validRole(role)?'権限未設定 / Access not assigned':isHQ()?'大会本部 / HQ':'第'+role.court+'コート / Court '+role.court;
-  el('roleadmin').hidden=!isHQ();el('hqopen').hidden=!!user&&!isHQ();el('cloudbackups').hidden=!!user&&!isHQ();el('v21ops').hidden=!user;
-  const a=boxSafe(),bad=a.filter(x=>x.failure).length;
-  el('outboxsummary').textContent='未同期 / Pending '+(a.length-bad)+' · 要確認 / Review '+bad+(isHQ()?' · 本部受信待ち / HQ inbox '+serverPending:'');
-  el('outboxquick').hidden=!user;el('outboxquick').textContent=(online?'Online / 接続中':'Offline / 切断中')+' · 未同期 '+a.length+(bad?' ⚠ 要確認 '+bad:'');
-  el('outboxquick').classList.toggle('queue-warning',!online||a.length>0);
-  const list=el('outboxlist');if(!list)return;const mark=JSON.stringify(a.map(x=>[x.id,x.failure,x.acked]));
-  if(list.dataset.mark===mark)return;list.dataset.mark=mark;list.replaceChildren();
-  for(const x of a){const row=document.createElement('div');row.className='queue-row';row.textContent='Court '+x.match[2]+' / Match '+(x.no||x.key)+' · '+(x.failure|| (x.acked?'確定済・結果同期待ち':'端末保存済・本部確定待ち'));if(x.failure){const b=document.createElement('button');b.textContent='確認して解除 / Dismiss';b.onclick=()=>{if(confirm('この未反映記録を解除しますか？ 先に未同期データを保存してください。')){try{editBox(x.id,()=>null);roleUI();render()}catch(e){alert(e.message)}}};row.append(b)}list.append(row)}
+ // Persistent, per-operation outbox. Every successful Save is durable before network I/O.
+ let epoch='',backupBusy=false,lastLocalPayload='',lastLocalAt=0,localBackupError='',cloudBackupError='',cloudBackupAt=0,cloudBackupTry=0,boxError='',boxSignature='',retryAt=0;
+ const outPrefix=()=> 'kendo21:out:'+encodeURIComponent(config?.databaseURL||'')+':'+(user?.uid||'')+':';
+ function outbox(){if(!user)return [];const prefix=outPrefix(),rows=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key?.startsWith(prefix)){const x=JSON.parse(localStorage.getItem(key));if(!x||key!==prefix+x.id)throw Error('未同期データの形式を確認してください');rows.push(x)}}return rows.sort((a,b)=>a.time-b.time)}
+ function safeBox(){try{const a=outbox();boxError='';return a}catch(e){boxError=e.message;return []}}
+ const hasPending=()=>safeBox().length>0||!!boxError;
+ function storeOp(x){localStorage.setItem(outPrefix()+x.id,JSON.stringify(x))}
+ function removeOp(x){localStorage.removeItem(outPrefix()+x.id)}
+ window.kendoPendingMatch=(cat,kind,key)=>safeBox().some(x=>x.event===token&&x.epoch===epoch&&x.category===cat&&x.kind===kind&&x.key===key);
+ function downloadJSON21(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ function queueUI(){
+  const a=safeBox(),bad=a.filter(x=>x.failure).length;
+  el('syncquick').hidden=!user;el('syncquick').classList.toggle('sync-warn',!online||a.length>0||!!boxError);
+  el('syncquick').textContent=(online?'Online / 接続中':'Offline / 切断中')+' · 未同期 '+(a.length-bad)+(bad?' · 要確認 '+bad:'')+(boxError?' ⚠':'');
+  el('syncsummary').textContent='未同期 / Pending '+(a.length-bad)+' · 要確認 / Review '+bad+(boxError?' · '+boxError:'');
+  const sig=JSON.stringify(a.map(x=>[x.id,x.failure]));if(sig===boxSignature)return;boxSignature=sig;
+  const list=el('synclist');list.replaceChildren();for(const x of a){const row=document.createElement('div');row.className='syncrow';row.textContent='Court '+x.match[2]+' · Match '+x.no+' · '+(x.failure||'端末保存済 / Awaiting sync');
+   if(x.failure){const b=document.createElement('button');b.type='button';b.textContent='確認して解除 / Dismiss';b.onclick=()=>{if(confirm('先に未同期データを書き出し、本部と確認しましたか？ この記録を送信待ちから削除します。')){try{removeOp(x);queueUI();render()}catch(e){alert(e.message)}}};row.append(b)}list.append(row)}
  }
- function download21(name,obj){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
- el('outboxquick').onclick=()=>{el('cloudpanel').hidden=false;el('cloudpanel').style.display='block';el('v21ops').open=true;el('v21ops').scrollIntoView({block:'start',behavior:'smooth'})};
- el('exportqueue').onclick=()=>{try{download21('kendo-unsynced-'+Date.now()+'.json',outbox())}catch(e){alert(e.message)}};
- el('assignrole').onclick=async()=>{try{if(!isHQ()||!online)throw Error('本部・オンラインのみ');const uid=el('roleuid').value.trim(),type=el('roletype').value;if(!uid||/[.#$\[\]\/]/.test(uid)||uid===user.uid)throw Error('他のユーザーのUIDを入力してください');if(!confirm('このUIDの権限を変更しますか？'))return;await db.ref('roles/'+uid).set(type==='none'?null:{role:type==='hq'?'hq':'court',court:type==='hq'?0:Number(type)});el('rolemsg').textContent='✓ 権限更新済 / Updated'}catch(e){el('rolemsg').textContent=e.message}};
+ el('syncquick').onclick=()=>{el('syncdetails').open=true;el('syncdetails').scrollIntoView({block:'start',behavior:'smooth'})};
+ el('syncexport').onclick=()=>{try{downloadJSON21('kendo-unsynced-'+Date.now()+'.json',outbox())}catch(e){alert(e.message)}};
+ el('syncretry').onclick=()=>{retryAt=0;drainOutbox()};
+ const localKey=()=> 'kendo21:backup:'+encodeURIComponent(config?.databaseURL||'local');
+ function backupStatus(){el('autobackupstatus').textContent='端末 / Local: '+(localBackupError?'⚠ '+localBackupError:lastLocalAt?new Date(lastLocalAt).toLocaleString():'—')+' · クラウド / Cloud: '+(cloudBackupError?'⚠ '+cloudBackupError:cloudBackupAt?new Date(cloudBackupAt).toLocaleString():'—')}
  function localBackup(force=false){
-  if(user&&!isHQ())return;try{const payload=JSON.stringify(cleanState());if(!hasData(categoryStates)||payload===lastLocalBackup&&!force||!force&&Date.now()-lastLocalAt<60000)return;
-   const k='kendoAutoBackups21',a=JSON.parse(localStorage.getItem(k)||'[]');a.unshift({at:Date.now(),payload});
-   while(a.length>5)a.pop();while(a.length){try{localStorage.setItem(k,JSON.stringify(a));break}catch(e){if(a.length===1)throw e;a.pop()}}
-   lastLocalBackup=payload;lastLocalAt=Date.now();el('backupstatus').textContent='端末自動保存 / Local backup '+new Date(lastLocalAt).toLocaleString();
-  }catch(e){el('backupstatus').textContent='⚠ 端末バックアップ失敗: '+e.message}
+  if(!hasData(categoryStates))return;try{const payload=JSON.stringify(cleanState());if(!force&&(payload===lastLocalPayload||Date.now()-lastLocalAt<60000))return;
+   const key=localKey(),rows=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(rows))throw Error('バックアップ形式不正');
+   if(rows[0]?.payload!==payload)rows.unshift({at:Date.now(),payload});rows.splice(5);
+   while(rows.length){try{localStorage.setItem(key,JSON.stringify(rows));break}catch(e){if(rows.length===1)throw e;rows.pop()}}
+   lastLocalAt=rows[0].at;lastLocalPayload=payload;localBackupError='';backupStatus()
+  }catch(e){localBackupError='保存失敗: '+e.message;backupStatus()}
  }
+ // Use the existing private tournament node; no separate database paths or roles.
+ function addBackup(priv,old=priv,force=false,at=Date.now()){
+  const rows=Object.values(old?.autoBackups||{}).filter(x=>x&&typeof x.payload==='string'&&Number.isFinite(x.at)).sort((a,b)=>b.at-a.at);
+  const source=force?old:priv, payload=source?.payload;
+  if(payload&&rows[0]?.payload!==payload&&(force||!rows.length||at-rows[0].at>=300000)){
+   let nonempty=false;try{nonempty=hasData(decodeState(payload))}catch(e){}
+   if(nonempty)rows.unshift({at,payload,revision:source.revision||0,event:source.event||''})
+  }
+  // RTDB arrays can deserialize as objects. Use stable ordered numeric keys.
+  const backups=Object.fromEntries(rows.slice(0,10).map((x,i)=>['b'+i,x]));
+  if(Object.keys(backups).length)priv.autoBackups=backups;else delete priv.autoBackups;
+  return priv
+ }
+ window.kendoLocalBackup=()=>localBackup();
+ function updateBackupInfo(v){const a=Object.values(v?.private?.autoBackups||{});cloudBackupAt=Math.max(0,...a.map(x=>Number(x.at)||0));backupStatus()}
  async function cloudBackup(force=false){
-  if(!isHQ()||!online||!ready||blocked||backupBusy||!lastPayload||(!force&&(lastPayload===lastBackup||Date.now()-lastBackupAt<300000)))return;
-  backupBusy=true;try{const v=lastPayload,rev=revision,ev=token||'unpublished';const base=db.ref('backups');await base.child(ev+'_'+rev).set({at:firebase.database.ServerValue.TIMESTAMP,revision:rev,event:ev,payload:v});lastBackup=v;lastBackupAt=Date.now();el('backupstatus').textContent='クラウド自動保存 / Cloud backup '+new Date(lastBackupAt).toLocaleString();const snap=await base.once('value'),rows=Object.entries(snap.val()||{}).sort((a,b)=>b[1].at-a[1].at);for(const [k] of rows.slice(20))await base.child(k).remove()}catch(e){el('backupstatus').textContent='⚠ クラウドバックアップ失敗: '+e.message}finally{backupBusy=false}
+  if(!user||!ready||!online||blocked||busy||dirty||recordBusy||backupBusy||!lastPayload||!force&&station)return;
+  if(!force&&(Date.now()-cloudBackupTry<60000||Date.now()-cloudBackupAt<300000))return;
+  backupBusy=true;cloudBackupTry=Date.now();const session=active,now=Date.now();
+  try{await ref.once('value');if(session!==active||!online)return;
+   const txn=await ref.transaction(current=>{if(!current?.private?.payload)return;const next=addBackup({...current.private},current.private,force,now);if(JSON.stringify(next.autoBackups||{})===JSON.stringify(current.private.autoBackups||{}))return;return {...current,private:next}},undefined,false);
+   if(session===active){const v=txn.snapshot?.val();updateBackupInfo(v);cloudBackupError='';backupStatus()}
+  }catch(e){cloudBackupError='保存失敗: '+e.message;backupStatus()}finally{backupBusy=false}
  }
- el('backupnow').onclick=()=>{localBackup(true);cloudBackup(true)};
- el('backuplistbtn').onclick=async()=>{const target=el('backuplist');target.replaceChildren();try{const local=JSON.parse(localStorage.getItem('kendoAutoBackups21')||'[]').map(x=>({...x,source:'端末'}));let cloud=[];if(isHQ()&&online){try{cloud=Object.values((await db.ref('backups').once('value')).val()||{}).map(x=>({...x,source:'クラウド'}))}catch(e){target.textContent='クラウド読込失敗: '+e.message}}for(const x of [...local,...cloud].sort((a,b)=>b.at-a.at)){const b=document.createElement('button');b.textContent=x.source+' '+new Date(x.at).toLocaleString()+(x.revision!=null?' · Rev '+x.revision:'');b.onclick=()=>download21('kendo-backup-'+x.at+'.json',JSON.parse(x.payload));target.append(b)}}catch(e){target.textContent=e.message}};
- function sanitizePatch(op,c){
-  const assert=(ok,msg='Invalid record / 記録形式不正')=>{if(!ok)throw Error(msg)};
-  assert(['res','ko'].includes(op.kind)&&typeof op.key==='string'&&/^(?:[0-9_-]+|third)$/.test(op.key)&&op.key.length<=80&&Number.isInteger(op.category)&&op.category>=0&&op.category<5&&Array.isArray(op.match)&&op.match.length===4&&typeof op.shape==='string'&&typeof op.before==='string'&&typeof op.version==='string'&&typeof op.lineupBefore==='string'&&!(op.holdOnly&&op.lineupOnly));
-  const n=Number(c.made?.teamSize)||5;
-  function order(v){assert(v&&['a','b'].every(k=>Array.isArray(v[k])&&v[k].length===n&&v[k].every(x=>typeof x==='string'&&x.length<=100)));return {a:v.a,b:v.b}}
-  function bout(v,limit=2,finish=false){assert(v&&['a','b'].every(k=>Array.isArray(v[k])&&v[k].length<=limit&&v[k].every(x=>['メ','コ','ド','ツ','反','〇'].includes(x))));const r={a:v.a,b:v.b};if(finish){assert(v.finished===true);r.finished=true}if(v.fouls){assert(['a','b'].every(k=>Number.isInteger(v.fouls[k])&&v.fouls[k]>=0&&v.fouls[k]<=4));r.fouls={a:v.fouls.a,b:v.fouls.b}}if(v.first){assert(['a','b'].includes(v.first));r.first=v.first}if(v.ipponOrder){assert(Array.isArray(v.ipponOrder)&&v.ipponOrder.length<=4&&v.ipponOrder.every(k=>['a','b'].includes(k)));r.ipponOrder=v.ipponOrder}return r}
-  if(op.holdOnly){assert(op.result===null||typeof op.result==='string'&&op.result.length<=100);return}
-  if(op.lineupOnly){op.result=order(op.result);return}
-  if(op.result===null)return;
-  if(c.made.type==='team'){const v=op.result;assert(Array.isArray(v.bouts)&&v.bouts.length===n);const bouts=v.bouts.map(b=>bout(b,2,true)),t=teamTotals(bouts),r={...t,bouts,lineup:order(v.lineup)};if(t.wa===t.wb&&t.pa===t.pb&&v.rep){r.rep=bout(v.rep,1);r.dec=boutWinner(r.rep);assert(r.dec!=='draw')}if(op.kind==='ko'&&t.wa===t.wb&&t.pa===t.pb)assert(r.dec);op.result=r}
-  else{const v=op.result,r=bout(v);if(r.a.length===r.b.length&&op.kind==='ko'){assert(['a','b'].includes(v.dec));r.dec=v.dec}op.result=r}
+ el('autobackupnow').onclick=()=>{localBackup(true);if(!user||!online||!ready||blocked||busy||dirty||recordBusy){cloudBackupError='同期・接続完了後に保存できます';backupStatus()}else cloudBackup(true)};
+ el('autobackuplist').onclick=async()=>{const list=el('autobackupfiles');list.replaceChildren();try{const rows=JSON.parse(localStorage.getItem(localKey())||'[]').map(x=>({...x,source:'端末 / Local'}));if(user&&online){try{const snap=await ref.once('value');rows.push(...Object.values(snap.val()?.private?.autoBackups||{}).map(x=>({...x,source:'クラウド / Cloud'})))}catch(e){const p=document.createElement('p');p.textContent='クラウド取得エラー: '+e.message;list.append(p)}}for(const x of rows.sort((a,b)=>b.at-a.at)){const b=document.createElement('button');b.type='button';b.textContent=x.source+' '+new Date(x.at).toLocaleString();b.onclick=()=>downloadJSON21('kendo-backup-'+x.at+'.json',JSON.parse(x.payload));list.append(b)}if(!rows.length)list.append('保存履歴なし / No backup')}catch(e){list.append('読込失敗: '+e.message)}};
+ function receiptMap(old,id,rev){const rows=Object.entries(old||{}).filter(([k,v])=>typeof v==='number');rows.push([id,rev]);return Object.fromEntries(rows.sort((a,b)=>b[1]-a[1]).slice(0,2000))}
+ // Merge only the recorded match into the latest cloud state; never overwrite the whole stale dataset.
+ function mergeQueuedRecord(current,op,stamp){
+  if(!current?.private?.payload)throw Error('大会データなし / No tournament');
+  if((current.private.event||'')!==op.event||(current.private.recordEpoch||'')!==op.epoch)throw Error('大会が変更されました / Event changed');
+  if(current.private.recordReceipts?.[op.id])return current;
+  const data={schema:8,categories:decodeState(current.private.payload).map(singleClean)};
+  applyRecordPatch(data,structuredClone(op));
+  const pub=validToken(op.event)&&!!current.public?.[op.event]?.payload,rev=(current.private.revision||0)+1;
+  const priv=addBackup({...current.private,revision:rev,payload:JSON.stringify(data),recordReceipts:receiptMap(current.private.recordReceipts,op.id,rev),updatedAt:stamp},current.private,false,op.syncAt||Date.now());
+  return {private:priv,...(pub?{public:{[op.event]:{payload:JSON.stringify(publicFrom(data,!!priv.showNames)),updatedAt:stamp}}}:{})}
  }
- async function processRequests(){
-  if(!isHQ()||!online||!ready||blocked||busy||dirty||recordBusy||processing||ed||pdfBusy||el('dlg').style.display==='flex')return;
-  processing=true;const session=active;
-  try{const snap=await db.ref('recordRequests').once('value');const rows=[];snap.forEach(u=>{u.forEach(s=>{if(s.val()?.status==='pending')rows.push([u.key,s.key,s.val()])})});serverPending=rows.length;roleUI();
-   for(const [uid,id,req] of rows.sort((a,b)=>a[2].time-b[2].time).slice(0,8)){
-    if(session!==active||!isHQ()||!online||busy||dirty||recordBusy||ed||el('dlg').style.display==='flex')break;
-    let rejection='',rev=0;recordBusy=true;display();
-    try{
-     const assigned=(await db.ref('roles/'+uid).once('value')).val();
-     if(!validRole(assigned)||assigned.role==='court'&&assigned.court!==req.station)throw Error('権限が変更されました / Permission changed');
-     const op=JSON.parse(req.payload);if(!validToken(id)||op.id!==id||op.event!==req.event||op.station!==req.station||op.uid!==uid)throw Error('Invalid request envelope');
-     op.station=assigned.role==='court'?assigned.court:req.station;op.time=Date.now();
-     await ref.once('value');
-     const txn=await ref.transaction(current=>{
-      rejection='';try{
-       if(!current?.private?.payload||String(current.private.event||'')!==op.event)throw Error('大会が変更されました / Event changed');
-       const old=current.private.receipts?.[id];if(old){rev=old;return current}
-       const data={schema:8,categories:decodeState(current.private.payload).map(singleClean)},c=data.categories[op.category];
-       if(!c?.made)throw Error('大会設定なし / No draw');
-       const patch=structuredClone(op);sanitizePatch(patch,c);applyRecordPatch(data,patch);
-       rev=(current.private.revision||0)+1;const receipts={...current.private.receipts,[id]:rev};
-       const priv={...current.private,revision:rev,payload:JSON.stringify(data),receipts,updatedAt:firebase.database.ServerValue.TIMESTAMP};
-       const pub=validToken(op.event)&&!!current.public?.[op.event]?.payload;
-       return {private:priv,...(pub?{public:{[op.event]:{payload:JSON.stringify(publicFrom(data,!!priv.showNames)),updatedAt:firebase.database.ServerValue.TIMESTAMP}}}:{})}
-      }catch(e){rejection=e.message;return}
-     },undefined,false);
-     if(!txn.committed){if(!rejection)break;throw Error(rejection)}
-     await db.ref('recordRequests/'+uid+'/'+id).update({status:'approved',revision:rev,handledAt:firebase.database.ServerValue.TIMESTAMP});
-     const v=txn.snapshot.val();if((cloudSnapshot?.val()?.private?.revision||0)<=(v.private.revision||0))cloudSnapshot=txn.snapshot;
-     serverPending--;
-    }catch(e){if(!online||session!==active)break;if(e.code||!rejection&&/permission_denied|network|disconnected/i.test(e.message)){status('本部受付エラー / Inbox: '+e.message);break}await db.ref('recordRequests/'+uid+'/'+id).update({status:'rejected',reason:String(e.message).slice(0,500),handledAt:firebase.database.ServerValue.TIMESTAMP});serverPending--}
-    finally{recordBusy=false;receiveLatest();display()}
-   }
-  }catch(e){status('本部受付エラー / Inbox: '+e.message)}finally{processing=false;roleUI()}
+ async function drainOutbox(){
+  if(!user||!online||!ready||blocked||dirty||busy||recordBusy||ed||pdfBusy||el('dlg').style.display==='flex'||Date.now()<retryAt)return;
+  const op=safeBox().find(x=>!x.failure);if(!op)return;
+  const session=active;recordBusy=true;display();let rejection='';
+  try{await ref.once('value');if(session!==active||!online)return;
+   const patch={...op,syncAt:Date.now()};
+   const txn=await ref.transaction(current=>{rejection='';try{return mergeQueuedRecord(current,patch,firebase.database.ServerValue.TIMESTAMP)}catch(e){rejection=e.message;return}},undefined,false);
+   if(session!==active)return;
+   if(!txn.committed){if(!rejection)throw Error('同期未完了 / Retry');storeOp({...op,failure:rejection});status('要確認 / Review: '+rejection);return}
+   const v=txn.snapshot.val();if(!v?.private?.recordReceipts?.[op.id])throw Error('保存確認待ち / Receipt missing');
+   if((cloudSnapshot?.val()?.private?.revision||0)<=(v.private.revision||0))cloudSnapshot=txn.snapshot;
+   // Keep the item until server confirmation. Independent records can continue during a disconnection.
+   if(el('dlg').style.display!=='flex'&&!ed&&!pdfBusy)removeOp(op);retryAt=0;status('✓ SYNCED / 試合記録をクラウド保存しました');
+  }catch(e){retryAt=Date.now()+5000;if(session===active&&/permission.denied/i.test(e.code||e.message)){try{storeOp({...op,failure:'アクセス拒否 / '+e.message})}catch(_){} }status('未同期保持 / Retry: '+e.message)}
+  finally{recordBusy=false;receiveLatest();display();if(el('dlg').style.display!=='flex'&&!ed&&!pdfBusy)render()}
  }
- async function sendOutbox(){
-  if(!user||!validRole(role)||!online||!ready||blocked||outboxBusy)return;outboxBusy=true;const session=active;
-  try{for(const x of outbox()){if(session!==active||!online)break;if(x.failure)continue;
-    if(x.event!==token){editBox(x.id,z=>({...z,failure:'旧大会 / Event changed'}));continue}
-    const r=db.ref('recordRequests/'+user.uid+'/'+x.id);let req=(await r.once('value')).val();if(session!==active)break;
-    if(!req){await r.set({status:'pending',event:x.event,station:x.station,time:x.time,payload:JSON.stringify(x)});continue}
-    if(req.status==='rejected'){editBox(x.id,z=>({...z,failure:req.reason||'Rejected / 本部確認'}));continue}
-    if(req.status==='approved'){if(revision>=req.revision){editBox(x.id,()=>null);if(el('dlg').style.display!=='flex')render()}else{editBox(x.id,z=>({...z,acked:true}));receiveLatest()}}
-   }}catch(e){status('送信待ち / Retry: '+e.message)}finally{outboxBusy=false;roleUI()}
- }
- setInterval(()=>{localBackup();cloudBackup();sendOutbox();processRequests()},2500);
+ setInterval(()=>{localBackup();cloudBackup();drainOutbox();queueUI()},2000);
+ window.addEventListener('storage',e=>{if(e.key?.startsWith('kendo21:out:')){queueUI();if(el('dlg').style.display!=='flex'&&!ed&&!pdfBusy)render()}});
 
  function stopWatch(){if(watchCallback)ref.off('value',watchCallback);watchCallback=null;watchError=null;cloudSnapshot=null;}
  function startWatch(){stopWatch();return new Promise((resolve,reject)=>{watchCallback=s=>{cloudSnapshot=s;resolve(s);receiveLatest()};watchError=e=>{reject(e);status('クラウド読込エラー: '+e.message)};ref.on('value',watchCallback,watchError);});}
 
- function adopt(v,force=false){if(!v?.private?.payload)return false;const rev=v.private.revision||0;if(!force&&rev<=revision)return false;const incoming=decodeState(v.private.payload),tab=S.tab;const eventChanged=!!lastToken&&lastToken!==v.private.event;if(eventChanged){el('historybox').replaceChildren();el('historybox').hidden=true;el('io').value='';el('iomsg').textContent='';}categoryStates=incoming;S=categoryStates[categoryIndex];S.tab=station?(tab==='ord'?'ord':S.made?.pre===false?'ko':tab==='ko'?'ko':'pool'):tab||'set';ed=null;pick=null;undo=null;revision=rev;lastPayload=v.private.payload;token=lastToken=validToken(v.private.event)?v.private.event:'';lastPublic=token?v.public?.[token]?.payload||'':'';enabled=!!lastPublic;showNames=lastPrivacy=!!v.private.showNames;el('cloudnames').checked=showNames;fill();persist();render();link();remember();display();return true}
+ function adopt(v,force=false){if(!v?.private?.payload)return false;const rev=v.private.revision||0;if(!force&&rev<=revision)return false;const incoming=decodeState(v.private.payload),tab=S.tab;const eventChanged=!!lastToken&&lastToken!==v.private.event;if(eventChanged){el('historybox').replaceChildren();el('historybox').hidden=true;el('io').value='';el('iomsg').textContent='';}categoryStates=incoming;S=categoryStates[categoryIndex];S.tab=station?(tab==='ord'?'ord':S.made?.pre===false?'ko':tab==='ko'?'ko':'pool'):tab||'set';ed=null;pick=null;undo=null;revision=rev;epoch=v.private.recordEpoch||'';updateBackupInfo(v);lastPayload=v.private.payload;token=lastToken=validToken(v.private.event)?v.private.event:'';lastPublic=token?v.public?.[token]?.payload||'':'';enabled=!!lastPublic;showNames=lastPrivacy=!!v.private.showNames;el('cloudnames').checked=showNames;fill();persist();render();link();remember();display();return true}
  function receiveLatest(){if(!ready||blocked||busy||recordBusy||dirty||ed||pdfBusy||el('dlg').style.display==='flex')return;try{if(adopt(cloudSnapshot?.val()))status(enabled?'LIVE / 最新結果を同期済':'READY / 最新結果を同期済')}catch(e){status('同期エラー: '+e.message)}}
  window.cloudRefresh=receiveLatest;document.addEventListener('click',()=>queueMicrotask(receiveLatest));
- function stationDisplay(){document.body.classList.toggle('court-mode',!!station);el('station').value=String(station);el('stationnote').textContent=station?'担当コートのみ記録。切断時は端末保存し、再接続後に本部が確定します。 / Offline queue enabled.':'本部：大会設定・抽選・決定戦順位・全コートの管理。 / Tournament control.';}
+ function stationDisplay(){document.body.classList.toggle('court-mode',!!station);el('station').value=String(station);el('stationnote').textContent=station?'担当コートのみ記録。通信切断時は端末保存し、復旧後に自動送信。 / Offline queue enabled.':'本部：大会設定・抽選・決定戦順位・全コートの管理。 / Tournament control.';}
  stationDisplay();
  el('station').onchange=()=>{
-  const next=Number(el('station').value);if(user&&!isHQ()){el('station').value=String(station);return}
+  const next=Number(el('station').value);
   if(!Number.isInteger(next)||next<0||next>4||busy||dirty||recordBusy||ed||pdfBusy||rotationTarget||el('dlg').style.display==='flex'){el('station').value=String(station);alert('同期・編集終了後に変更してください / Finish syncing or editing first');return}
   if(next&&!user){el('station').value=String(station);alert('管理者ログイン後に担当コートを選択してください / Sign in before choosing a court');return}
   if(next===station)return;
@@ -1933,7 +1924,7 @@ function publicFrom(data,showNames){const d=structuredClone(data);d.categories=d
   window.kendoStationChanged?.();render();display();receiveLatest();window.scrollTo({top:0,behavior:'auto'});
  };
  el('recordhistory').onclick=()=>{const box=el('historybox');box.hidden=!box.hidden;if(!box.hidden){const rows=(S.recordHistory||[]).slice(-50).reverse();box.replaceChildren(...rows.map(x=>{const d=document.createElement('div');d.textContent=new Date(x.time).toLocaleString()+' | Court '+x.court+' Match '+x.no+' | '+x.action;return d}));if(!rows.length)box.textContent='No history / 記録なし'}};
- function remember(){if(user&&!isHQ())return;try{localStorage.setItem(pendingKey,JSON.stringify({project:config?.databaseURL,revision,enabled,showNames,token,pending:dirty||busy,syncedPayload:lastPayload}));}catch(e){}}
+ function remember(){try{localStorage.setItem(pendingKey,JSON.stringify({project:config?.databaseURL,revision,enabled,showNames,token,pending:dirty||busy,syncedPayload:lastPayload}));}catch(e){}}
  function pending(){try{return JSON.parse(localStorage.getItem(pendingKey)||'null')}catch(e){return null}}
  function countResults(payload){try{const d=JSON.parse(payload);return d.categories.reduce((sum,c)=>sum+Object.values(c.res||{}).filter(Boolean).length+Object.values(c.ko||{}).filter(x=>x?.r).length,0)}catch(e){return 0}}
  function liveHealth(){
@@ -1943,54 +1934,48 @@ function publicFrom(data,showNames){const d=structuredClone(data);d.categories=d
   if(!user){label='未ログイン / Offline';message='クラウドにログインしていません。端末内に記録されても速報には反映されません。 / Sign in to publish.'}
   else if(blocked){label='同期エラー / Sync error';message='クラウド同期に問題があります。バックアップを保存し、同期状態を確認してください。 / Back up and check sync.'}
   else if(!online){label='通信切断 / Offline';message='インターネット接続が切れています。速報が最新とは限りません。 / Check connection.'}
-  else if(!ready||busy||dirty||recordBusy||rotationTarget||boxSafe().length){label='同期中 / Syncing';message='同期中です。公開済み '+n+' 試合 / '+n+' matches published.'}
+  else if(safeBox().some(x=>x.failure)||boxError){label='要確認 / Review';message='未同期記録を確認してください / Review pending records.'}
+  else if(!ready||busy||dirty||recordBusy||rotationTarget||hasPending()){label='同期中 / Syncing';message='同期中です。公開済み '+n+' 試合 / '+n+' matches published.'}
   else if(enabled&&synced){label='LIVE '+n+'試合 / Live';message='公開済み '+n+'試合 / クラウド保存 '+m+'試合 · Published / Saved';if(n!==m)message+=' · 試合数が一致しません。再送してください。 / Refresh live results.'}
   badge.textContent=label;health.textContent=message;retry.disabled=!!station||!user||!online||!ready||blocked||busy||dirty||recordBusy||!enabled||!synced||!!rotationTarget;
  }
- function display(){roleUI();liveHealth();el('stationbar').hidden=!user&&!station;el('cloudlogin').hidden=!app||!!user;el('cloudcontrols').hidden=!user;el('cloudstart').disabled=!!station||!ready||blocked||busy||recordBusy||!!rotationTarget;el('cloudstop').disabled=!!station||!ready||blocked||busy||recordBusy;el('cloudretry').disabled=!!station||!ready||blocked||busy||recordBusy;el('cloudnames').disabled=!isHQ()||!ready||blocked||busy;el('cloudload').disabled=busy||recordBusy;el('cloudlogout').disabled=busy||recordBusy;el('cloudrotate').disabled=!!station||recordBusy||!ready||blocked||busy||dirty||!online||!!rotationTarget;el('cloudlinkbox').hidden=!user||!ready||blocked||!token||token!==lastToken||!enabled||!lastPublic||busy||dirty;window.kendoGuideCloudState={configured:!!app,user:!!user,role:role?.role,pendingRecords:Math.max(serverPending,boxSafe().length),ready,online,blocked,busy,dirty,rotationPending:!!rotationTarget,rotationSerial,enabled};const swap=el('order-edit'),note=el('order-edit-reason');if(swap&&note){const reason=orderSwapReason(false);swap.disabled=!!reason;note.hidden=!reason;note.textContent=reason}window.refreshSetupGuide?.();}
+ function display(){queueUI();liveHealth();el('stationbar').hidden=!user&&!station;el('cloudlogin').hidden=!app||!!user;el('cloudcontrols').hidden=!user;el('cloudstart').disabled=!!station||!ready||blocked||busy||recordBusy||!!rotationTarget;el('cloudstop').disabled=!!station||!ready||blocked||busy||recordBusy;el('cloudretry').disabled=!!station||!ready||blocked||busy||recordBusy;el('cloudnames').disabled=!ready||blocked||busy;el('cloudload').disabled=busy||recordBusy;el('cloudlogout').disabled=busy||recordBusy;el('cloudrotate').disabled=!!station||recordBusy||!ready||blocked||busy||dirty||!online||!!rotationTarget;el('cloudlinkbox').hidden=!user||!ready||blocked||!token||token!==lastToken||!enabled||!lastPublic||busy||dirty;window.kendoGuideCloudState={configured:!!app,user:!!user,pendingRecords:safeBox().length,ready,online,blocked,busy,dirty,rotationPending:!!rotationTarget,rotationSerial,enabled};const swap=el('order-edit'),note=el('order-edit-reason');if(swap&&note){const reason=orderSwapReason(false);swap.disabled=!!reason;note.hidden=!reason;note.textContent=reason}window.refreshSetupGuide?.();}
  function link(){if(!validToken(token)){el('cloudlinkbox').hidden=true;return}if(location.protocol!=='https:'&&location.protocol!=='http:')return;const u=new URL('viewer.html',location.href);u.search='';u.hash='';u.searchParams.set('config',JSON.stringify(config));u.searchParams.set('event',token);el('cloudlink').value=u.href;el('cloudopen').href=u.href;el('cloudlinkbox').hidden=false;try{if(window.QRCode){el('cloudqr').innerHTML='';new QRCode(el('cloudqr'),{text:u.href,width:176,height:176,correctLevel:QRCode.CorrectLevel.L});el('cloudqr').hidden=false}}catch(e){el('cloudqr').hidden=true}}
- async function setup(){
- if(app){status('設定変更はページを開き直してください');return}
- try{config=parseCloudConfig(el('cloudcfg').value);localStorage.setItem(cfgkey,JSON.stringify(config));app=firebase.initializeApp(config,'kendo-cloud');auth=app.auth();db=app.database();ref=db.ref('tournament');link();el('cloudsetup').open=false;el('cloudconnect').disabled=true;
- db.ref('.info/connected').on('value',s=>{online=s.val()===true;display();if(!online&&user)status('OFFLINE / 通信切断・端末に保存中');else if(user&&ready&&!blocked){if(dirty)queue();sendOutbox();processRequests()}});
- auth.onAuthStateChanged(u=>{active++;stopWatch();if(roleRef)roleRef.off('value',roleCb);user=u;role=null;roleReady=false;ready=false;blocked=false;dirty=false;enabled=false;rotationTarget='';revision=0;lastPayload='';lastPublic='';lastToken=token='';station=0;stationDisplay();display();if(!u){status('管理者・記録係ログインが必要です');render();return}
-  const session=active;roleRef=db.ref('roles/'+u.uid);roleCb=async s=>{if(session!==active)return;const r=s.val(),changed=JSON.stringify(r)!==JSON.stringify(role);roleReady=true;role=r;if(!validRole(r)){ready=false;blocked=true;el('dlg').style.display='none';stopWatch();status('権限未設定 / FirebaseでUIDに権限を設定してください');display();return}
-   if(changed||!ready){ready=false;blocked=false;station=r.role==='court'?r.court:0;stationDisplay();display();try{await startWatch();if(session===active)await load(false)}catch(e){status('クラウド読込エラー: '+e.message)}}};roleRef.on('value',roleCb,e=>{roleReady=true;role=null;ready=false;blocked=true;status('権限確認失敗: '+e.message);display()})
- });display()}catch(e){status('設定エラー: '+e.message)}
- }
- async function load(ask=true){if(!user||!validRole(role)||busy)return;if(ask&&!confirm('クラウド版で端末データを置き換えますか？ 先にバックアップしてください。'))return;const session=active;try{const snap=await ref.once('value');if(session!==active)return;const v=snap.val(), incoming=v?.private?.payload?decodeState(v.private.payload):null, local=JSON.stringify(cleanState(S)), saved=pending();
- revision=v?.private?.revision||0;lastToken=validToken(v?.private?.event)?v.private.event:'';token=lastToken;lastPublic=lastToken?v?.public?.[lastToken]?.payload||'':'';enabled=!!lastPublic;showNames=!!v?.private?.showNames;lastPayload=v?.private?.payload||'';lastPrivacy=showNames;
+ async function setup(){if(app){status('設定変更はページを開き直してください');return}try{config=parseCloudConfig(el('cloudcfg').value);localStorage.setItem(cfgkey,JSON.stringify(config));app=firebase.initializeApp(config,'kendo-cloud');auth=app.auth();db=app.database();ref=db.ref('tournament');link();el('cloudsetup').open=false;el('cloudconnect').disabled=true;db.ref('.info/connected').on('value',s=>{online=s.val()===true;if(window.kendoGuideCloudState)window.kendoGuideCloudState.online=online;window.refreshSetupGuide?.();if(!online&&user)status('OFFLINE / 通信切断・端末に保存中');else if(user&&ready&&!blocked){status(dirty?'再接続・未反映あり':'ONLINE / 接続中');if(dirty)queue();retryAt=0;drainOutbox()}});auth.onAuthStateChanged(async u=>{active++;stopWatch();user=u;epoch='';ready=false;blocked=false;dirty=false;enabled=false;rotationTarget='';display();if(u){status('ログイン済み・クラウド最新版を取得してください');try{await startWatch();await load(false)}catch(e){status('クラウド読込エラー: '+e.message)}}else status('接続設定済み・管理者ログインが必要です')});display()}catch(e){status('設定エラー: '+e.message)}}
+ async function load(ask=true){if(!user||busy)return;if(ask&&!confirm('クラウド版で端末データを置き換えますか？ 先にバックアップしてください。'))return;const session=active;try{const snap=await ref.once('value');if(session!==active)return;const v=snap.val(), incoming=v?.private?.payload?decodeState(v.private.payload):null, local=JSON.stringify(cleanState(S)), saved=pending();
+ revision=v?.private?.revision||0;epoch=v?.private?.recordEpoch||'';updateBackupInfo(v);lastToken=validToken(v?.private?.event)?v.private.event:'';token=lastToken;lastPublic=lastToken?v?.public?.[lastToken]?.payload||'':'';enabled=!!lastPublic;showNames=!!v?.private?.showNames;lastPayload=v?.private?.payload||'';lastPrivacy=showNames;
  const equal=incoming&&local===canonical(incoming);
- if(incoming&&(!isHQ()||ask||!hasData(categoryStates)||(!saved?.pending&&saved?.project===config.databaseURL&&saved?.syncedPayload===local))){if(isHQ()&&!ask&&saved?.pending&&saved.project===config.databaseURL){blocked=true;status('未送信データあり。バックアップを確認してください');display();return}categoryStates=incoming;S=categoryStates[categoryIndex];S.tab=station?(S.made?.pre===false?'ko':'pool'):'set';poolSel=station?'all':0;ed=null;pick=null;undo=null;fill();render();persist();}
- else if(isHQ()&&!ask&&saved?.pending&&saved.project===config.databaseURL&&saved.revision!==revision&&!equal){blocked=true;status('CONFLICT / 端末データ保持中。バックアップ後にクラウド最新版を取得してください');display();return}
- else if(isHQ()&&!ask&&incoming&&!equal&&hasData(categoryStates)&&!(saved?.pending&&saved.project===config.databaseURL&&saved.revision===revision)){blocked=true;status('CONFLICT / 端末とクラウドに異なる大会があります。端末データを保持しました。');display();return}
- if(isHQ()&&!ask&&saved?.pending&&saved.project===config.databaseURL&&saved.revision===revision){enabled=saved.enabled&&validToken(saved.token);showNames=saved.showNames;if(validToken(saved.token))token=saved.token;}
- if(ask)rotationTarget='';el('cloudnames').checked=showNames;link();dirty=false;blocked=false;ready=true;status(enabled?'LIVE / 配信中':'READY / 配信停止中');display();if(isHQ()&&!ask&&saved?.pending&&saved.project===config.databaseURL&&saved.revision===revision)queue();else if(isHQ())remember();}catch(e){ready=false;blocked=true;status('取得失敗: '+e.message);display()}}
- function queue(){if(!isHQ()||station||!ready||blocked||!user)return;dirty=true;remember();display();clearTimeout(timer);timer=setTimeout(flush,150)}
+ if(incoming&&(ask||!hasData(categoryStates)||(!saved?.pending&&saved?.project===config.databaseURL&&saved?.syncedPayload===local))){if(!ask&&saved?.pending&&saved.project===config.databaseURL){blocked=true;status('未送信データあり。バックアップを確認してください');display();return}categoryStates=incoming;S=categoryStates[categoryIndex];S.tab=station?(S.made?.pre===false?'ko':'pool'):'set';poolSel=station?'all':0;ed=null;pick=null;undo=null;fill();render();persist();}
+ else if(!ask&&saved?.pending&&saved.project===config.databaseURL&&saved.revision!==revision&&!equal){blocked=true;status('CONFLICT / 端末データ保持中。バックアップ後にクラウド最新版を取得してください');display();return}
+ else if(!ask&&incoming&&!equal&&hasData(categoryStates)&&!(saved?.pending&&saved.project===config.databaseURL&&saved.revision===revision)){blocked=true;status('CONFLICT / 端末とクラウドに異なる大会があります。端末データを保持しました。');display();return}
+ if(!ask&&saved?.pending&&saved.project===config.databaseURL&&saved.revision===revision){enabled=saved.enabled&&validToken(saved.token);showNames=saved.showNames;if(validToken(saved.token))token=saved.token;}
+ if(ask)rotationTarget='';el('cloudnames').checked=showNames;link();dirty=false;blocked=false;ready=true;status(enabled?'LIVE / 配信中':'READY / 配信停止中');display();if(!ask&&saved?.pending&&saved.project===config.databaseURL&&saved.revision===revision)queue();else remember();}catch(e){ready=false;blocked=true;status('取得失敗: '+e.message);display()}}
+ function queue(){if(station||!ready||blocked||!user)return;dirty=true;remember();display();clearTimeout(timer);timer=setTimeout(flush,150)}
  window.cloudSave=queue;
  window.cloudRecord=(kind,key,m)=>{
- if(!user||!validRole(role)||!ready||blocked||busy||dirty||!lastPayload||window.kendoPendingMatch(categoryIndex,kind,key)){alert('同期・権限または未同期記録を確認してください / Check sync and role');return null}
- const op={category:categoryIndex,kind,key,shape:recordShape(S),before:recordAt(S,kind,key),version:S.recordMeta?.[kind+':'+key]?.id||'',lineupBefore:matchOrderAt(S,kind,key),match:identity(kind,m),station:isHQ()?station:role.court,uid:user.uid,event:token,session:active,no:m.no};
- const commit=async(r,lineupOnly=false,holdOnly=false)=>{
-  if(op.session!==active||!validRole(role)||!ready||blocked||busy||dirty||window.kendoPendingMatch(op.category,kind,key))throw Error('未同期・権限を確認してください');
-  const patch={...op,lineupOnly,holdOnly,result:r===null?null:structuredClone(r),time:Date.now(),id:newToken()};
-  const a=outbox();a.push(patch);try{writeBox(a)}catch(e){throw Error('端末保存失敗。空き容量を確認してください。入力内容は保持しています。')}
-  status('✓ 端末保存済 / Saved on device · 本部確定待ち');roleUI();sendOutbox();
+  if((cloudSnapshot?.val()?.private?.revision||0)>revision&&!recordBusy&&!dirty&&!busy){receiveLatest();alert('最新版に更新しました。試合を開き直してください / Select the match again');return null}
+  if(!user||!ready||blocked||busy||dirty||!lastPayload||boxError||window.kendoPendingMatch(categoryIndex,kind,key)){alert('最新情報・未同期記録を確認してください / Check sync and pending record');return null}
+  const op={category:categoryIndex,kind,key,shape:recordShape(S),before:recordAt(S,kind,key),version:S.recordMeta?.[kind+':'+key]?.id||'',lineupBefore:matchOrderAt(S,kind,key),match:identity(kind,m),station,uid:user.uid,event:token,epoch,session:active,no:m.no};
+  const commit=async(r,lineupOnly=false,holdOnly=false)=>{
+   if(!user||!ready||blocked||busy||dirty||op.session!==active||op.event!==token||op.epoch!==epoch||boxError||window.kendoPendingMatch(op.category,kind,key))throw Error('同期状態を確認してください / Check sync');
+   const patch={...op,lineupOnly,holdOnly,result:r===null?null:structuredClone(r),time:Date.now(),id:newToken()};
+   try{storeOp(patch)}catch(e){throw Error('端末保存失敗。空き容量を確認して再保存してください。入力内容は保持しています。')}
+   status('✓ 端末保存済 / Saved on device · 未同期');queueUI();setTimeout(drainOutbox,100);
+  };
+  const done=r=>commit(r);done.setHold=reason=>commit(reason,false,true);done.queued=true;
+  if(team()){const [a,b]=op.match,n=Number(S.made.teamSize)||5;done.lineup=matchOrderFor(S,kind,key,a,b,n,kind==='ko'?m.r:S.res[key]);done.saveLineup=value=>commit(value,true)}
+  return done;
  };
- const done=r=>commit(r);done.setHold=reason=>commit(reason,false,true);done.queued=true;
- if(team()){const [a,b]=op.match,n=Number(S.made.teamSize)||5;done.lineup=matchOrderFor(S,kind,key,a,b,n,kind==='ko'?m.r:S.res[key]);done.saveLineup=value=>commit(value,true)}
- return done;
- };
- async function flush(){if(!isHQ()||!ready||blocked||!user||busy||recordBusy||!dirty)return;if(!online){status('OFFLINE / 未反映の変更あり');return}busy=true;dirty=false;remember();display();const session=active,expected=revision,payload=JSON.stringify(cleanState(S)),pub=enabled&&anyDraw()?JSON.stringify(publicState(S,showNames)):'',mode=enabled,privacy=showNames,event=token;
- try{if(payload===lastPayload&&pub===lastPublic&&mode===!!lastPublic&&privacy===lastPrivacy&&event===lastToken){status(pub?'LIVE / 変更なし':'READY / 配信停止中');return}status('SYNC / 同期中');const fresh=await ref.once('value');if(session!==active)return;const actual=fresh.val()?.private?.revision||0;if(actual!==expected){blocked=true;dirty=true;status('CONFLICT / クラウド版 '+actual+' / 端末版 '+expected+'。バックアップ後に最新版を取得してください。');return}const result=await ref.transaction(current=>{if((current?.private?.revision||0)!==expected)return;return {private:{revision:expected+1,payload,event:event||null,receipts:(current?.private?.event||'')===event?current?.private?.receipts||{}:{},showNames:privacy,updatedAt:firebase.database.ServerValue.TIMESTAMP},...(pub?{public:{[event]:{payload:pub,updatedAt:firebase.database.ServerValue.TIMESTAMP}}}:{})}},undefined,false);if(session!==active)return;if(!result.committed){blocked=true;dirty=true;const server=await ref.once('value');const actual=server.val()?.private?.revision||0; if(actual===expected){blocked=false;status('SYNC ERROR / 同期初期化失敗。同じ版を保持して再送します。')}else{status('CONFLICT / クラウド版 '+actual+' / 端末版 '+expected+'。上書きしていません。')}return}revision=expected+1;lastPayload=payload;lastPublic=pub;lastPrivacy=privacy;lastToken=event;if(rotationTarget===event&&!pub){rotationTarget='';rotationSerial++;}link();retryDelay=1000;status(pub?'LIVE / 配信済 '+new Date().toLocaleTimeString():'READY / 配信停止済・非公開')}catch(e){dirty=true;status('ERROR / 未反映: '+e.message)}finally{busy=false;display();remember();receiveLatest();if(dirty&&!blocked&&online&&session===active){clearTimeout(timer);timer=setTimeout(flush,retryDelay);retryDelay=Math.min(30000,retryDelay*2)}}}
+ async function flush(){if(!ready||blocked||!user||busy||recordBusy||!dirty)return;if(!online){status('OFFLINE / 未反映の変更あり');return}busy=true;dirty=false;remember();display();const session=active,expected=revision,payload=JSON.stringify(cleanState(S)),pub=enabled&&anyDraw()?JSON.stringify(publicState(S,showNames)):'',mode=enabled,privacy=showNames,event=token;
+ try{if(payload===lastPayload&&pub===lastPublic&&mode===!!lastPublic&&privacy===lastPrivacy&&event===lastToken){status(pub?'LIVE / 変更なし':'READY / 配信停止中');return}status('SYNC / 同期中');const fresh=await ref.once('value');if(session!==active)return;const actual=fresh.val()?.private?.revision||0;if(actual!==expected){blocked=true;dirty=true;status('CONFLICT / クラウド版 '+actual+' / 端末版 '+expected+'。バックアップ後に最新版を取得してください。');return}const result=await ref.transaction(current=>{if((current?.private?.revision||0)!==expected)return;return {private:addBackup({revision:expected+1,payload,event:event||null,recordEpoch:current?.private?.recordEpoch||'',recordReceipts:current?.private?.recordReceipts||{},showNames:privacy,updatedAt:firebase.database.ServerValue.TIMESTAMP},current?.private,false),...(pub?{public:{[event]:{payload:pub,updatedAt:firebase.database.ServerValue.TIMESTAMP}}}:{})}},undefined,false);if(session!==active)return;if(!result.committed){blocked=true;dirty=true;const server=await ref.once('value');const actual=server.val()?.private?.revision||0; if(actual===expected){blocked=false;status('SYNC ERROR / 同期初期化失敗。同じ版を保持して再送します。')}else{status('CONFLICT / クラウド版 '+actual+' / 端末版 '+expected+'。上書きしていません。')}return}revision=expected+1;lastPayload=payload;lastPublic=pub;lastPrivacy=privacy;lastToken=event;if(rotationTarget===event&&!pub){rotationTarget='';rotationSerial++;}link();retryDelay=1000;status(pub?'LIVE / 配信済 '+new Date().toLocaleTimeString():'READY / 配信停止済・非公開')}catch(e){dirty=true;status('ERROR / 未反映: '+e.message)}finally{busy=false;display();remember();receiveLatest();if(dirty&&!blocked&&online&&session===active){clearTimeout(timer);timer=setTimeout(flush,retryDelay);retryDelay=Math.min(30000,retryDelay*2)}}}
  // A reset is committed to the cloud before local data is discarded.
  window.kendoResetNewEvent=async fingerprint=>{
-  if(user&&!isHQ()||station||ed||pdfBusy||el('dlg').style.display==='flex')throw Error('編集中の操作を終了してください / Finish current edit');
+  if(station||ed||pdfBusy||el('dlg').style.display==='flex')throw Error('編集中の操作を終了してください / Finish current edit');
   const configured=!!app||!!localStorage.getItem(cfgkey);
-  if(!configured){if(fingerprint!==JSON.stringify(cleanState()))throw Error('データ変更あり / Download backup again');resetTournamentData();return}
+  if(!configured){localBackup(true);if(fingerprint!==JSON.stringify(cleanState()))throw Error('データ変更あり / Download backup again');resetTournamentData();return}
   if(!ready||!user||!online||blocked||busy||dirty||recordBusy||rotationTarget)throw Error('オンライン同期完了後に再試行してください / Wait for online sync');
   if(fingerprint!==JSON.stringify(cleanState()))throw Error('データ変更あり / Download backup again');
-  if(boxSafe().length||serverPending)throw Error('先に未同期記録を解決してください');localBackup(true);await cloudBackup(true);if(fingerprint!==JSON.stringify(cleanState())||dirty||busy||recordBusy)throw Error('バックアップ中に大会が変更されました。再試行してください');
+  if(hasPending())throw Error('未同期記録をすべて解決してください / Resolve pending records');localBackup(true);
   busy=true;display();status('SYNC / 新大会へ切替中');
   const session=active,expected=revision,event=newToken(),payload=JSON.stringify({schema:8,categories:CATEGORY_LABELS.map(()=>singleClean(blank()))});
   try{
@@ -2000,36 +1985,36 @@ function publicFrom(data,showNames){const d=structuredClone(data);d.categories=d
     if((current?.private?.revision||0)!==expected)return;
     // Do not delete a newer, unbacked-up tournament.
     if(current?.private?.payload&&canonical(decodeState(current.private.payload))!==fingerprint)return;
-    return {private:{revision:expected+1,payload,event,showNames:false,updatedAt:firebase.database.ServerValue.TIMESTAMP}};
+    return {private:addBackup({revision:expected+1,payload,event,recordEpoch:event,showNames:false,updatedAt:firebase.database.ServerValue.TIMESTAMP},current?.private,true)};
    },undefined,false);
    if(session!==active)throw Error('ログイン状態が変更されました');
    if(!result.committed)throw Error('クラウドに新しいデータがあります。最新版を取得して再バックアップしてください / Back up the latest cloud data');
-   revision=expected+1;token=lastToken=event;lastPayload=payload;lastPublic='';enabled=false;showNames=lastPrivacy=false;rotationSerial++;cloudSnapshot=result.snapshot;el('cloudnames').checked=false;el('cloudlink').value='';el('cloudopen').removeAttribute('href');el('cloudqr').replaceChildren();el('cloudqr').hidden=true;
+   revision=expected+1;epoch=event;token=lastToken=event;lastPayload=payload;updateBackupInfo(result.snapshot.val());lastPublic='';enabled=false;showNames=lastPrivacy=false;rotationSerial++;cloudSnapshot=result.snapshot;el('cloudnames').checked=false;el('cloudlink').value='';el('cloudopen').removeAttribute('href');el('cloudqr').replaceChildren();el('cloudqr').hidden=true;
    // Remember the committed revision so the old state cannot be re-uploaded on reload.
    resetTournamentData();remember();link();status('READY / 新大会・旧URL無効・配信停止');
   }catch(e){status('新大会切替エラー: '+e.message);throw e}
   finally{busy=false;display();remember();receiveLatest()}
  };
- // Restore only against the current, synchronized, stopped event. Rotate its token and never publish on restore.
+ // Restore only against the current, synchronized, stopped event. Preserve its token and never publish on restore.
  window.kendoRestoreData=async(plan,fingerprint)=>{
-  if(user&&!isHQ()||station||ed||pdfBusy||el('dlg').style.display==='flex')throw Error('大会本部で編集中の操作を終了してください / Finish current edit at HQ');
+  if(station||ed||pdfBusy||el('dlg').style.display==='flex')throw Error('大会本部で編集中の操作を終了してください / Finish current edit at HQ');
   if(fingerprint!==JSON.stringify(cleanState()))throw Error('データが変更されました。再試行してください / Data changed, retry');
   const configured=!!app||!!localStorage.getItem(cfgkey);
-  if(!configured)return installRestored(plan);
+  if(!configured){localBackup(true);return installRestored(plan)}
   if(!ready||!user||!online||blocked||busy||dirty||recordBusy||rotationTarget)throw Error('管理者ログイン・オンライン同期完了後に復元してください / Wait for admin sign-in and sync');
-  if(enabled||lastPublic)throw Error('配信を停止し、同期完了後に復元してください / Stop sharing before restoring');if(boxSafe().length||serverPending)throw Error('先に未同期記録を解決してください');localBackup(true);await cloudBackup(true);if(fingerprint!==JSON.stringify(cleanState())||dirty||busy||recordBusy)throw Error('バックアップ中に大会が変更されました。再試行してください');
+  if(enabled||lastPublic)throw Error('配信を停止し、同期完了後に復元してください / Stop sharing before restoring');if(hasPending())throw Error('未同期記録を解決してください / Resolve pending records');localBackup(true);
   busy=true;display();status('SYNC / バックアップ復元中');
-  const session=active,expected=revision,oldEvent=token,event=newToken(),payload=JSON.stringify({schema:8,categories:plan.categories.map(singleClean)});
+  const session=active,expected=revision,event=token,restoreEpoch=newToken(),payload=JSON.stringify({schema:8,categories:plan.categories.map(singleClean)});
   try{
    await ref.once('value');if(session!==active)throw Error('ログイン状態が変更されました / Login changed');
    const result=await ref.transaction(current=>{
-    if((current?.private?.revision||0)!==expected||(current?.private?.event||'')!==oldEvent||Object.keys(current?.public||{}).length)return;
+    if((current?.private?.revision||0)!==expected||(current?.private?.event||'')!==event||Object.keys(current?.public||{}).length)return;
     if(current?.private?.payload&&canonical(decodeState(current.private.payload))!==fingerprint)return;
-    return {private:{revision:expected+1,payload,event:event||null,showNames:false,updatedAt:firebase.database.ServerValue.TIMESTAMP}};
+    return {private:addBackup({revision:expected+1,payload,event:event||null,recordEpoch:restoreEpoch,showNames:false,updatedAt:firebase.database.ServerValue.TIMESTAMP},current?.private,true)};
    },undefined,false);
    if(session!==active)throw Error('ログイン状態が変更されました / Login changed');
    if(!result.committed)throw Error('クラウドデータが変更されました。最新版を確認して再試行してください / Cloud changed; reload latest and retry');
-   revision=expected+1;lastToken=token=event;lastPayload=payload;lastPublic='';enabled=false;showNames=lastPrivacy=false;cloudSnapshot=result.snapshot;el('cloudnames').checked=false;
+   revision=expected+1;epoch=restoreEpoch;lastToken=token=event;lastPayload=payload;updateBackupInfo(result.snapshot.val());lastPublic='';enabled=false;showNames=lastPrivacy=false;cloudSnapshot=result.snapshot;el('cloudnames').checked=false;
    const warning=installRestored(plan,true);remember();link();status('READY / 復元済・配信停止'+warning);return warning
   }catch(e){status('復元エラー: '+e.message);throw e}
   finally{busy=false;display();remember();receiveLatest()}
@@ -2053,8 +2038,8 @@ function publicFrom(data,showNames){const d=structuredClone(data);d.categories=d
  }
  el('cloudrepublish').onclick=republish;
  el('cloudconnect').onclick=setup;el('cloudsignin').onclick=async()=>{try{await auth.signInWithEmailAndPassword(el('cloudemail').value.trim(),el('cloudpass').value);el('cloudpass').value=''}catch(e){status('ログイン失敗: '+e.message)}};
- el('cloudload').onclick=()=>load(true);el('cloudlogout').onclick=async()=>{if((dirty||boxSafe().length)&&!confirm('未反映の変更があります。端末に保持してログアウトしますか？'))return;clearTimeout(timer);await auth.signOut()};
- el('cloudstart').onclick=()=>{if(station||!isHQ())return;if(boxSafe().length||serverPending){status('未同期記録を確認してください / Resolve pending records');return}if(ed){status('先に選手入替を確定または取消してください / Finish draw adjustment first');return}if(rotationTarget)return status('新大会URLの発行完了を待ってください');if(!anyDraw()){status('先に抽選してください');return}if(!enabled&&!allReady()){status('ERROR / 全カテゴリーの共通設定・抽選・試合順を確認してください');return}if(!enabled&&!confirm('全カテゴリーの選手・抽選・試合順を確認しましたか？ 前大会の不要なカテゴリーが残っていないことを確認してください。 / Confirm all categories before starting live sharing.'))return;if(!validToken(token))token=newToken();enabled=true;queue()};el('cloudrotate').onclick=()=>{if(!station&&!recordBusy)window.kendoOpenNewEvent?.()};el('cloudstop').onclick=()=>{if(station)return;enabled=false;queue()};el('cloudretry').onclick=()=>{if(station||recordBusy)return;dirty=true;flush()};el('cloudnames').onchange=()=>{if(station)return;if(el('cloudnames').checked&&!confirm('氏名と所属をインターネット上で一般公開します。本人・保護者の同意を確認しましたか？'))el('cloudnames').checked=false;showNames=el('cloudnames').checked;queue()};
+ el('cloudload').onclick=()=>load(true);el('cloudlogout').onclick=async()=>{if((dirty||hasPending())&&!confirm('未反映の記録があります。端末に保持してログアウトしますか？'))return;clearTimeout(timer);await auth.signOut()};
+ el('cloudstart').onclick=()=>{if(station)return;if(hasPending()){status('先に未同期記録を解決してください / Resolve pending records');return}if(ed){status('先に選手入替を確定または取消してください / Finish draw adjustment first');return}if(rotationTarget)return status('新大会URLの発行完了を待ってください');if(!anyDraw()){status('先に抽選してください');return}if(!enabled&&!allReady()){status('ERROR / 全カテゴリーの共通設定・抽選・試合順を確認してください');return}if(!enabled&&!confirm('全カテゴリーの選手・抽選・試合順を確認しましたか？ 前大会の不要なカテゴリーが残っていないことを確認してください。 / Confirm all categories before starting live sharing.'))return;if(!validToken(token))token=newToken();enabled=true;queue()};el('cloudrotate').onclick=()=>{if(!station&&!recordBusy)window.kendoOpenNewEvent?.()};el('cloudstop').onclick=()=>{if(station)return;enabled=false;queue()};el('cloudretry').onclick=()=>{if(station||recordBusy)return;dirty=true;flush()};el('cloudnames').onchange=()=>{if(station)return;if(el('cloudnames').checked&&!confirm('氏名と所属をインターネット上で一般公開します。本人・保護者の同意を確認しましたか？'))el('cloudnames').checked=false;showNames=el('cloudnames').checked;queue()};
  el('cloudcopy').onclick=async()=>{try{await navigator.clipboard.writeText(el('cloudlink').value);status('閲覧URLをコピーしました')}catch(e){el('cloudlink').select();status('URLを手動でコピーしてください')}};el('cloudshare').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Kendo Tournament Live',url:el('cloudlink').value});else el('cloudcopy').click()}catch(e){}};
  window.addEventListener('beforeunload',e=>{if(dirty||busy||recordBusy){e.preventDefault();e.returnValue=''}});
  try{const saved=localStorage.getItem(cfgkey);if(saved){el('cloudcfg').value=saved;setup()}else el('cloudsetup').open=true}catch(e){}display();
@@ -2462,7 +2447,7 @@ function publicFrom(data,showNames){const d=structuredClone(data);d.categories=d
   const titles=[...new Set(plan.categories.map(c=>c.cfg.title).filter(Boolean))].join(' / ')||'名称未設定';
   const entries=plan.categories.reduce((n,c)=>n+parseList(c.cfg.list).length,0),matches=plan.categories.reduce((n,c)=>n+Object.keys(c.res).length+Object.keys(c.ko).length,0);
   const fingerprint=JSON.stringify(cleanState());
-  if(!confirm('バックアップ：'+titles+'\n登録 '+entries+' 名・組、記録 '+matches+' 件\n'+(plan.all?'全5カテゴリー':'選択中カテゴリー')+'を上書きします。現在の大会のバックアップを保存し、配信と全コートの記録を停止しましたか？\n復元時は旧URLを無効にし、配信停止のまま復元します。\nRestore and overwrite saved tournament data?'))return;
+  if(!confirm('バックアップ：'+titles+'\n登録 '+entries+' 名・組、記録 '+matches+' 件\n'+(plan.all?'全5カテゴリー':'選択中カテゴリー')+'を上書きします。現在の大会のバックアップを保存し、配信と全コートの記録を停止しましたか？\n閲覧URLは変更せず、配信停止のまま復元します。\nRestore and overwrite saved tournament data?'))return;
   restoringLock(true);
   try{
    const warning=await window.kendoRestoreData(plan,fingerprint);
