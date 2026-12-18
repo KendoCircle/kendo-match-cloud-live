@@ -93,7 +93,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Event &amp; category / 種目・カテゴリー</div><div id="categorybuttons" style="display:block" data-raw><select id="category" aria-label="Event and category / 種目・カテゴリー" style="width:100%;min-height:44px;font-weight:700"><optgroup label="個人戦 / Individual"><option value="0">個人 / Ind. · 一般男子 / Men&#x27;s Open</option><option value="1">個人 / Ind. · 一般女子 / Women&#x27;s Open</option><option value="2">個人 / Ind. · 中高生男子 / JHS/HS Boys</option><option value="3">個人 / Ind. · 中高生女子 / JHS/HS Girls</option><option value="4">個人 / Ind. · 小学生 / Elementary</option><option value="5">個人 / Ind. · その他（混合可） / Other (Mixed/Open)</option></optgroup><optgroup label="団体戦 / Team"><option value="6">団体 / Team · 一般男子 / Men&#x27;s Open</option><option value="7">団体 / Team · 一般女子 / Women&#x27;s Open</option><option value="8">団体 / Team · 中高生男子 / JHS/HS Boys</option><option value="9">団体 / Team · 中高生女子 / JHS/HS Girls</option><option value="10">団体 / Team · 小学生 / Elementary</option><option value="11">団体 / Team · その他（混合可） / Other (Mixed/Open)</option></optgroup></select></div><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v24.2</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v26.1</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -770,6 +770,20 @@ const tbd=l=>{const m=l.match(/^(Winner|Loser) of Court (\d+) Match (\d+)$/);ret
 const pn=id=>{const e=S.entries[id];return(e.no?e.no+'  ':'')+e.name};
 const FONT='"Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans JP","Noto Sans CJK JP",sans-serif';
 const M=70;
+const PDF_BODY_TOP=M+135;
+function pdfEventInfo(){
+  const common=S.eventCommon||categoryStates.find(c=>c.eventCommon)?.eventCommon||{};
+  const title=String(common.title||S.cfg.title||'Kendo Tournament').trim()||'Kendo Tournament';
+  const raw=String(common.date||categoryStates.find(c=>c.eventCommon?.date)?.eventCommon.date||'').trim();
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw:'';
+  return {title,date,displayDate:date?date.replace(/-/g,'/'):'未設定 / Not set'};
+}
+function pdfFilename(what,i=categoryIndex){
+  const e=pdfEventInfo(),safe=s=>Array.from(String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().replace(/[. ]+$/g,'')).slice(0,70).join('')||'Kendo';
+  const category=(i>=6?'Team':'Ind')+'_'+(['MO','WO','JB','JG','ES','Other'][i%6]||String(i+1));
+  const suffix=what==='categories'?'all_categories':category+'_'+({pool:'groups',ko:'knockout',ord:'order',all:'all'}[what]||'results');
+  return safe(e.title)+'_'+(e.date||'date-not-set')+'_'+suffix+'.pdf';
+}
 function pdfDoc(){
   const pages=[];
   let g,W,H,y,sec='';
@@ -786,15 +800,18 @@ function pdfDoc(){
     sec=title;W=land?1754:1240;H=land?1240:1754;
     const c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');
     g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push({c,g});
-    txt(categoryTitle(),M,M,{size:36,bold:true,max:W-2*M});
-    txt(both(sec),M,M+46,{size:24,color:'#1f3a68',bold:true,max:W-2*M});
-    line(M,M+70,W-M,M+70,3,'#1f3a68');y=M+100;
+    const event=pdfEventInfo(),dateWidth=350;
+    txt(event.title,M,M,{size:36,bold:true,max:W-2*M});
+    txt(CATEGORY_LABELS[categoryIndex],M,M+44,{size:24,bold:true,max:W-2*M-dateWidth-16});
+    txt('開催日 / Date: '+event.displayDate,W-M,M+44,{size:23,align:'right',max:dateWidth});
+    txt(both(sec),M,M+78,{size:24,color:'#1f3a68',bold:true,max:W-2*M});
+    line(M,M+104,W-M,M+104,3,'#1f3a68');y=PDF_BODY_TOP;
   };
   /* cols:[{t:見出し,w:幅の比,al}]、rows:[[値,...]] */
   const table=(head,cols,rows,rh=40)=>{
     const total=cols.reduce((a,c)=>a+c.w,0),xs=[M];cols.forEach(c=>xs.push(xs.at(-1)+c.w/total*(W-2*M)));
     const need=(Math.min(rows.length,30)+1)*rh+(head?44:0)+16;
-    if(y+need>H-M&&y>M+100)page(W>H);
+    if(y+need>H-M&&y>PDF_BODY_TOP)page(W>H);
     const header=cont=>{
       if(head){txt(head+(cont?' (cont. 続き)':''),M,y+18,{size:25,bold:true,max:W-2*M});y+=44}
       g.fillStyle='#e8ecf4';g.fillRect(M,y,W-2*M,rh);
@@ -835,7 +852,7 @@ function pdfDoc(){
     return new Blob(parts,{type:'application/pdf'});
   };
   /* 高さhのまとまりが次のページなら収まる場合は改ページ */
-  const keep=h=>{if(y+h>H-M&&h<=H-M-(M+100)&&y>M+100)page(W>H)};
+  const keep=h=>{if(y+h>H-M&&h<=H-M-PDF_BODY_TOP&&y>PDF_BODY_TOP)page(W>H)};
   return{page,table,txt,line,toBlob,keep,size:()=>({W,H}),ctx:()=>g,y:()=>y,skip:h=>y+=h};
 }
 const plain=r=>r?text(r).replace('Hantei','Hantei 判定 ').replace('Rep','Rep 代表戦 '):'';
@@ -898,7 +915,7 @@ function pdfKo(D){
     const count=t=>t.leaf?1:count(t.kids[0])+count(t.kids[1]),depth=t=>t.leaf?0:1+Math.max(depth(t.kids[0]),depth(t.kids[1]));
     const L=count(v),dep=depth(v),land=L<=16;
     D.page(land,title);
-    const{W,H}=D.size(),g=D.ctx(),top=M+110,third=br.third&&root.d===n-1,bottom=H-M-(third?180:20);
+    const{W,H}=D.size(),g=D.ctx(),top=PDF_BODY_TOP+10,third=br.third&&root.d===n-1,bottom=H-M-(third?180:20);
     const lw=land?430:390,step=(W-2*M-lw-200)/Math.max(1,dep),gap=Math.min((bottom-top)/L,130);
     let at=top+((bottom-top)-gap*L)/2+gap/2;
     const who=e=>e.id!=null?pn(e.id):tbd(e.label);
@@ -949,7 +966,7 @@ async function savePdf(what){
     if((what==='pool'||what==='all')&&pre)pdfPools(D);
     if(what==='ko'||what==='all')pdfKo(D);
     if(what==='ord'||what==='all')pdfOrder(D);
-    const blob=await D.toBlob(),filename=`kendo_${{pool:'groups',ko:'knockout',ord:'order',all:'all'}[what]}.pdf`;
+    const blob=await D.toBlob(),filename=pdfFilename(what);
     const dl=window.claude?.use?await claude.use('downloads'):null;
     if(dl){await dl.save({filename,data:blob});say('PDF saved.')}
     else if(window.claude){say('This view cannot save files.')}
