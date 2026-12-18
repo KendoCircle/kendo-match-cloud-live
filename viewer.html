@@ -87,13 +87,13 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 .team-dialog-score .score-label small{font-size:10px}
 #entrystep .event-label{white-space:nowrap}
 </style>
-</head>
+<style>.on-hold{color:#985800;font-weight:700;background:#fff6e4;border-radius:5px;padding:3px 5px}</style></head>
 <body class="viewer">
 <header>
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Category / カテゴリー</div><div id="categorybuttons" role="group" aria-label="Category / カテゴリー"><button type="button" data-category="0" aria-pressed="false">Men’s Open<span>一般男子</span></button><button type="button" data-category="1" aria-pressed="false">Women’s Open<span>一般女子</span></button><button type="button" data-category="2" aria-pressed="false">JHS/HS Boys<span>中高生男子</span></button><button type="button" data-category="3" aria-pressed="false">JHS/HS Girls<span>中高生女子</span></button><button type="button" data-category="4" aria-pressed="false">Elementary<span>小学生</span></button></div><select id="category" hidden aria-label="Category"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v19.4</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v21</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -322,6 +322,9 @@ function courtSlots(n,adv,c,pc){
 const courtOfPool=i=>S.made.poolCourt?.[i]??i%S.made.courts;
 const mno=m=>`Court ${m.court} Match ${m.no}`;
 /* ---- 勝敗 ---- */
+function matchReady(kind,m){return kind==='res'||(!m.skip&&m.x?.id!=null&&m.y?.id!=null)}
+function matchIdentity(kind,m){return kind==='res'?[m.a,m.b,m.court,false]:[m.x?.id??null,m.y?.id??null,m.court,!!m.swap]}
+function holdFor(c,kind,m){const h=c.matchHolds?.[kind+':'+m.key];return h&&matchReady(kind,m)&&!(kind==='res'?c.res[m.key]:m.r)&&JSON.stringify(h.match)===JSON.stringify(matchIdentity(kind,m))?h:null}
 function score(r){ // [勝者数A,勝者数B,本数A,本数B]
   if(team()){const t=r.bouts?teamTotals(r.bouts):r;return[t.wa,t.wb,t.pa,t.pb];}
   const x=r.a.length,y=r.b.length;return[+(x>y),+(y>x),x,y];
@@ -519,7 +522,7 @@ function render(){
   $('#pool').innerHTML='<div class="row noprint" style="margin-bottom:10px"><button data-edit="pool">Edit groups manually</button></div>'+poolBar(st)+S.pools.map((_,i)=>{
     const s=st[i];
     const rows=s.rows.map((r,k)=>`<tr class="${s.ready&&k<S.made.adv?'q':''}"><td>${leagueRank(r,s)}</td><td class="n">${name(r.id)}<div class="note">${esc(S.entries[r.id].aff)}</div></td><td>${r.w}-${r.d}-${r.l}</td>${team()?`<td>${r.v}</td>`:''}<td>${r.f}</td><td>${r.g}</td></tr>`).join('');
-    const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match ${team()?'team-match':''}" data-m="${m.key}"><span class="no">Court ${m.court}${team()?' · ':'<br>'}Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${team()&&S.res[m.key]?teamScoreHTML(S.res[m.key]):text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>${team()?teamDetail(S.res[m.key],true):''}` ).join('');
+    const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match ${team()?'team-match':''}" data-m="${m.key}"><span class="no">Court ${m.court}${team()?' · ':'<br>'}Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${holdFor(S,'res',m)?'<span class="on-hold" data-raw>Hold / 保留</span>':team()&&S.res[m.key]?teamScoreHTML(S.res[m.key]):text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>${team()?teamDetail(S.res[m.key],true):''}` ).join('');
     return`<div class="card pcard${poolSel==='all'||poolSel===i?'':' off'}"><h2 style="margin-top:0">Group ${P(i)} <span class="note">Court ${courtOfPool(i)+1} · ${s.done}/${s.total} matches</span></h2>
     <div class="scroll"><table><tr><th>Rank</th><th>${team()?'Team':'Name'}</th><th>W-D-L</th>${team()?'<th data-raw>Bouts won<span class="ja">勝者数</span></th>':''}<th data-raw>Ippon<span class="ja">取得一本数</span></th><th>Lost</th></tr>${rows}</table></div>
     ${leagueTieUI(s,i)}${ms}</div>`}).join('');
@@ -532,22 +535,22 @@ function poolBar(st){
 }
 function renderOrder(st){
   const br=bracket(st),n=br.all.length,list=[];
-  schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:'Group '+P(m.pool),a:name(m.a),b:name(m.b),res:S.res[m.key]}));
+  schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:'Group '+P(m.pool),a:name(m.a),b:name(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m)}));
   const e=x=>x.id!=null?name(x.id):x.label;
-  const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r});
+  const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r,held:!!holdFor(S,'ko',m)});
   br.all.forEach((ms,d)=>ms.forEach(m=>{if(!m.skip)list.push(row(m,roundName(d,n)))}));
   if(br.third)list.push(row(br.third,'3rd place'));
   const counts=Array.from({length:S.made.courts},(_,k)=>{const ms=list.filter(m=>m.court===k+1),p=ms.filter(m=>m.kind.startsWith('Group ')).length;return [k+1,p,ms.length-p,ms.length]});
   const balanceSummary=`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
   $('#ord').innerHTML=balanceSummary+
   Array.from({length:S.made.courts},(_,k)=>{
-    const rows=list.filter(m=>m.court===k+1).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?(team()?teamScoreHTML(m.res):text(m.res,true)):''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
+    const rows=list.filter(m=>m.court===k+1).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?(team()?teamScoreHTML(m.res):text(m.res,true)):m.held?'<span class="on-hold" data-raw>Hold / 保留</span>':''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
     return`<div class="card"><h2 style="margin-top:0">Court ${k+1}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('');
 }
 function box(m,label){
   const mark=side=>m.painted?`<i class="mk ${(side==='a')!==m.swap?'aka':'shiro'}">${(side==='a')!==m.swap?'R':'W'}</i>`:'';
   const line=(e,side)=>`<div class="${m.w===side?'w':e.id==null?'p':''}"><span>${mark(side)}${e.id!=null?name(e.id):e.label}</span><span class="score-marks">${m.r?(team()?teamBracketScore(m.r,side):sideMarksHTML(m.r,side)):''}</span></div>`;
-  return`<button class="box" data-k="${m.key}"><small>${m.court?mno(m)+' · ':''}${label}${m.r?.dec?` (${team()?'Rep. bout':'Hantei'})`:''}</small>${line(m.x,'a')}${line(m.y,'b')}</button>`;
+  return`<button class="box" data-k="${m.key}"><small>${m.court?mno(m)+' · ':''}${label}${holdFor(S,'ko',m)?' · Hold / 保留':''}${m.r?.dec?` (${team()?'Rep. bout':'Hantei'})`:''}</small>${line(m.x,'a')}${line(m.y,'b')}</button>`;
 }
 function podiumResults(br){
   const n=br.all.length, final=br.all.at(-1)?.[0];
@@ -805,21 +808,21 @@ function pdfPools(D){
     if(s.ties.length||s.decisions.length)D.table('Playoff / 順位決定戦',[{t:'Places',j:'順位',w:15},{t:'Status',j:'状態',w:24},{t:'Competitors',j:'選手・チーム',w:61,al:'left'}],
       [...s.ties.map(b=>[String(b.from+1)+'–'+(b.to+1),'Pending / 未確定',b.ids.map(pn).join(' / ')]),...s.decisions.map(b=>[String(b.from+1)+'–'+(b.to+1),'Confirmed / 確定',b.ids.map(pn).join(' → ')])]);
     D.table('',[{t:'Court-Match',j:'コート-試合',w:10},{t:'Red',j:'赤',w:28,al:'left'},{t:'Result',j:'結果',w:20},{t:'White',j:'白',w:28,al:'left'}],
-      sch.filter(m=>m.pool===i).map(m=>[`${m.court}-${m.no}`,pn(m.a),plain(S.res[m.key]),pn(m.b)]));
+      sch.filter(m=>m.pool===i).map(m=>[`${m.court}-${m.no}`,pn(m.a),holdFor(S,'res',m)?'Hold / 保留':plain(S.res[m.key]),pn(m.b)]));
     D.skip(20);
   });
 }
 function pdfOrder(D){
   const pre=S.made.pre!==false,br=bracket(pre?S.pools.map((_,i)=>standings(i,schedule())):[]),n=br.all.length,list=[];
-  if(pre)schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:`Group ${P(m.pool)}`,a:pn(m.a),b:pn(m.b),res:S.res[m.key]}));
+  if(pre)schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:`Group ${P(m.pool)}`,a:pn(m.a),b:pn(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m)}));
   const e=x=>x.id!=null?pn(x.id):tbd(x.label);
-  const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r});
+  const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r,held:!!holdFor(S,'ko',m)});
   br.all.forEach((ms,d)=>ms.forEach(m=>{if(!m.skip)list.push(row(m,roundName(d,n)))}));
   if(br.third)list.push(row(br.third,'3rd place'));
   for(let k=1;k<=S.made.courts;k++){
     D.page(false,`Order - Court ${k}`);
     D.table(`Court ${k}  第${k}コート　試合順`,[{t:'No.',j:'試合',w:6},{t:'Stage',j:'区分',w:15},{t:'Red',j:'赤',w:30,al:'left'},{t:'White',j:'白',w:30,al:'left'},{t:'Result',j:'結果',w:19}],
-      list.filter(m=>m.court===k).sort((x,y)=>x.no-y.no).map(m=>[m.no,jp(m.kind)||m.kind,m.a,m.b,plain(m.res)]),48);
+      list.filter(m=>m.court===k).sort((x,y)=>x.no-y.no).map(m=>[m.no,jp(m.kind)||m.kind,m.a,m.b,m.held?'Hold / 保留':plain(m.res)]),48);
   }
 }
 function pdfKo(D){
@@ -875,7 +878,7 @@ function pdfKo(D){
         /* 下の階層から来た選手名（勝者）を線上に表示 */
         if(p.decided)D.txt(pn(p.id),p.x+8,p.y+14,{size:17,max:x-p.x-70});
       });
-      D.txt(`${m.court}-${m.no}`,x+6,yy-14,{size:18,bold:true,color:'#1f3a68'});
+      D.txt(`${m.court}-${m.no}${holdFor(S,'ko',m)?' 保留':''}`,x+6,yy-14,{size:18,bold:true,color:'#1f3a68'});
       const winner=m.w?(m.w==='a'?m.x:m.y):null;
       return{x,y:yy,decided:!!winner,id:winner?.id};
     };
