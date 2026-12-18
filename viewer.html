@@ -91,9 +91,9 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <body class="viewer">
 <header>
 <h1 id="ttl">Kendo Tournament Manager</h1>
-<div class="category-panel noprint"><div class="note">Category / カテゴリー</div><div id="categorybuttons" role="group" aria-label="Category / カテゴリー"><button type="button" data-category="0" aria-pressed="false">Men’s Open<span>一般男子</span></button><button type="button" data-category="1" aria-pressed="false">Women’s Open<span>一般女子</span></button><button type="button" data-category="2" aria-pressed="false">JHS/HS Boys<span>中高生男子</span></button><button type="button" data-category="3" aria-pressed="false">JHS/HS Girls<span>中高生女子</span></button><button type="button" data-category="4" aria-pressed="false">Elementary<span>小学生</span></button></div><select id="category" hidden aria-label="Category"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
+<div class="category-panel noprint"><div class="note">Event &amp; category / 種目・カテゴリー</div><div id="categorybuttons" style="display:block" data-raw><select id="category" aria-label="Event and category / 種目・カテゴリー" style="width:100%;min-height:44px;font-weight:700"><optgroup label="個人戦 / Individual"><option value="0">個人 / Ind. · 一般男子 / Men&#x27;s Open</option><option value="1">個人 / Ind. · 一般女子 / Women&#x27;s Open</option><option value="2">個人 / Ind. · 中高生男子 / JHS/HS Boys</option><option value="3">個人 / Ind. · 中高生女子 / JHS/HS Girls</option><option value="4">個人 / Ind. · 小学生 / Elementary</option><option value="5">個人 / Ind. · その他（混合可） / Other (Mixed/Open)</option></optgroup><optgroup label="団体戦 / Team"><option value="6">団体 / Team · 一般男子 / Men&#x27;s Open</option><option value="7">団体 / Team · 一般女子 / Women&#x27;s Open</option><option value="8">団体 / Team · 中高生男子 / JHS/HS Boys</option><option value="9">団体 / Team · 中高生女子 / JHS/HS Girls</option><option value="10">団体 / Team · 小学生 / Elementary</option><option value="11">団体 / Team · その他（混合可） / Other (Mixed/Open)</option></optgroup></select></div><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v21</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v23</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -132,20 +132,34 @@ const blank=()=>({cfg:{title:'',fmt:'1',type:'ind',teamSize:'5',pools:4,adv:2,co
 let poolSel=0; /* 表示中の予選リーグ（'all'ですべて） */
 let S=blank(),armed=false;
 
-const CATEGORY_LABELS=["一般男子 / Men's Open","一般女子 / Women's Open",'中高生男子 / JHS/HS Boys','中高生女子 / JHS/HS Girls','小学生 / Elementary'];
-let categoryIndex=0, categoryStates=CATEGORY_LABELS.map(()=>blank());
+const BASE_CATEGORIES=["一般男子 / Men's Open", "一般女子 / Women's Open", "中高生男子 / JHS/HS Boys", "中高生女子 / JHS/HS Girls", "小学生 / Elementary", "その他（混合可） / Other (Mixed/Open)"];
+const CATEGORY_LABELS=[...BASE_CATEGORIES.map(x=>x+' · 個人 / Ind.'),...BASE_CATEGORIES.map(x=>x+' · 団体 / Team')];
+const eventType=i=>i>=BASE_CATEGORIES.length?'team':'ind';
+const blankCategory=i=>{const c=blank();c.cfg.type=eventType(i);return c};
+const emptyCategories=()=>CATEGORY_LABELS.map((_,i)=>blankCategory(i));
+const legacyCategoryIndex=(i,c)=>i+( (c?.made?.type||c?.cfg?.type)==='team'?BASE_CATEGORIES.length:0);
+let categoryIndex=0, categoryStates=emptyCategories();
 function singleClean(s){const d=JSON.parse(JSON.stringify(s));delete d._br;delete d.share;delete d.base;delete d.tab;return d;}
 function validateSingle(d){if(!d||!d.cfg||!Array.isArray(d.entries)||!Array.isArray(d.pools)||!d.res||!d.ko||!d.fix||!d.ord)throw Error('Invalid tournament data');return {...d,cfg:{...blank().cfg,...d.cfg}};}
-function unpack(d,legacyIndex=0){if(d?.schema===8){if(!Array.isArray(d.categories)||d.categories.length!==5)throw Error('Invalid categories');return d.categories.map(validateSingle)}const a=CATEGORY_LABELS.map(()=>blank());a[legacyIndex]=validateSingle(d);return a;}
+function unpack(d,legacyIndex=0){
+ if(d?.schema===8){
+  if(!Array.isArray(d.categories)||![5,CATEGORY_LABELS.length].includes(d.categories.length))throw Error('Invalid categories');
+  if(d.categories.length===CATEGORY_LABELS.length)return d.categories.map((x,i)=>{const c=validateSingle(x);if(c.cfg.type!==eventType(i)||(c.made&&(c.made.type||'ind')!==eventType(i)))throw Error('Invalid event type');return c});
+  const a=emptyCategories(),old=d.categories.map(validateSingle),common=old.find(c=>c.eventCommon)?.eventCommon;
+  if(common)for(const c of a){c.eventCommon={...common};c.cfg.title=common.title;c.cfg.courts=Math.min(+c.cfg.courts,+common.courts)}
+  old.forEach((c,i)=>{const idx=legacyCategoryIndex(i,c);c.cfg.type=eventType(idx);a[idx]=c});return a;
+ }
+ const a=emptyCategories(),c=validateSingle(d),idx=legacyCategoryIndex(legacyIndex%BASE_CATEGORIES.length,c);c.cfg.type=eventType(idx);a[idx]=c;return a;
+}
 function anyDraw(){return categoryStates.some(s=>!!s.made);}
 function hasData(a){return a.some(s=>s.made||s.cfg.list||s.cfg.title||s.entries.length);}
 function cleanState(){categoryStates[categoryIndex]=S;return {schema:8,categories:categoryStates.map(singleClean)};}
-function publicState(s,showNames){const d=cleanState();d.categories=d.categories.map(c=>{if(!c.made)return singleClean(blank());c.cfg.list='';c.entries=c.entries.map(e=>({id:e.id,no:String(e.no??''),name:showNames?String(e.name??''):'',aff:showNames?String(e.aff??''):''}));return c});return d;}
+function publicState(s,showNames){const d=cleanState();d.categories=d.categories.map((c,i)=>{if(!c.made)return singleClean(blankCategory(i));c.cfg.list='';c.entries=c.entries.map(e=>({id:e.id,no:String(e.no??''),name:showNames?String(e.name??''):'',aff:showNames?String(e.aff??''):''}));return c});return d;}
 function decodeState(payload){return unpack(JSON.parse(payload));}
 function canonical(a){return JSON.stringify({schema:8,categories:a.map(singleClean)});}
 document.getElementById('categorybuttons').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;const sel=$('#category');sel.value=b.dataset.category;sel.dispatchEvent(new Event('change'));});
 function categoryTitle(){return (S.cfg.title||'Kendo Tournament')+' — '+CATEGORY_LABELS[categoryIndex];}
-function categoryUI(){const sel=$('#category');sel.value=String(categoryIndex);document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.category===categoryIndex)));const c=categoryStates.map((s,i)=>i===categoryIndex?S:s);$('#categorynote').textContent=c.map((s,i)=>CATEGORY_LABELS[i].split(' / ')[0]+': '+(s.made?s.entries.length+' ✓':s.cfg.list.trim()?s.cfg.list.trim().split(/\n/).filter(x=>x.trim()).length+' 登録':'—')).join(' ｜ ');}
+function categoryUI(){const sel=$('#category'),available=categoryStates.some(c=>c.made);for(const o of sel.options){o.hidden=available&&!categoryStates[+o.value].made;o.disabled=o.hidden}for(const g of sel.querySelectorAll('optgroup'))g.hidden=available&&[...g.querySelectorAll('option')].every(o=>o.hidden);sel.value=String(categoryIndex);const c=categoryStates.map((s,i)=>i===categoryIndex?S:s);$('#categorynote').textContent=c.map((s,i)=>CATEGORY_LABELS[i].split(' / ')[0]+': '+(s.made?s.entries.length+' ✓':s.cfg.list.trim()?s.cfg.list.trim().split(/\n/).filter(x=>x.trim()).length+' 登録':'—')).join(' ｜ ');}
 
 S.tab='ord';categoryStates[0]=S;
 const save=()=>{};
@@ -1119,17 +1133,17 @@ function parseCloudConfig(raw){
 
 (()=>{const status=t=>document.getElementById('cloudstatus').textContent=t;let connected=false,received=false,updated=null,fault='',first=true,ref=null,db=null;
  const params=new URL(location.href).searchParams,event=params.get('event'),selectionKey='kendoViewerCategory:'+event;
- let preferred=null;try{const value=sessionStorage.getItem(selectionKey);if(value!==null&&/^[0-4]$/.test(value))preferred=Number(value)}catch(e){}
+ let preferred=null;try{const value=sessionStorage.getItem(selectionKey);if(value!==null&&/^(?:[0-9]|1[01])$/.test(value))preferred=Number(value)}catch(e){}
  function progress(){const n=c=>Object.values(c?.res||{}).filter(Boolean).length+Object.values(c?.ko||{}).filter(x=>x?.r).length;$('#viewerprogress').textContent=received?CATEGORY_LABELS[categoryIndex]+'：'+n(S)+' 試合記録済 / '+n(S)+' recorded · 全カテゴリー '+categoryStates.reduce((a,c)=>a+n(c),0)+' 試合 / total':''}
  function choose(i,tab){if(!categoryStates[i])return;categoryIndex=i;S=categoryStates[i];S.tab=S.made?.pre===false&&tab==='pool'?'ord':tab==='set'?'ord':tab;poolSel=0;fill();render();progress();}
  $('#category').onchange=()=>{choose(+$('#category').value,S.tab);preferred=categoryIndex;try{sessionStorage.setItem(selectionKey,String(categoryIndex))}catch(e){}};
  $('#viewerrefresh').onclick=()=>location.reload();
- function clear(){const tab=S.tab;categoryStates=CATEGORY_LABELS.map(()=>blank());choose(categoryIndex,tab);}
+ function clear(){const tab=S.tab;categoryStates=emptyCategories();choose(categoryIndex,tab);}
  function say(){status(fault||(!connected?'OFFLINE / 接続切断・表示内容は最新とは限りません':!received?'大会の公開待ち・終了 / Not available':'● LIVE / 最終更新 '+new Date(updated).toLocaleString()));progress()}
  function dataChanged(s){try{
   const v=s.val();if(!v?.payload){received=false;updated=null;fault='';first=true;clear();say();return}
   const d=decodeState(v.payload),tab=S.tab,old=categoryIndex;
-  if(first){const active=d.findIndex(c=>!!c.made);categoryIndex=preferred!==null&&d[preferred]?.made?preferred:d[categoryIndex]?.made?categoryIndex:active>=0?active:categoryIndex;first=false}
+  if(first||!d[categoryIndex]?.made){const active=d.findIndex(c=>!!c.made),alternate=categoryIndex<6?categoryIndex+6:categoryIndex-6;categoryIndex=first&&preferred!==null&&d[preferred]?.made?preferred:d[categoryIndex]?.made?categoryIndex:d[alternate]?.made?alternate:active>=0?active:categoryIndex;first=false}
   categoryStates=d;S=categoryStates[categoryIndex];S.tab=S.made?.pre===false&&tab==='pool'?'ord':tab==='set'?'ord':tab;
   if(old!==categoryIndex)poolSel=0;fill();render();received=true;updated=v.updatedAt||Date.now();fault='';say()
  }catch(e){received=false;fault='表示エラー / Invalid data: '+e.message;clear();say()}}
