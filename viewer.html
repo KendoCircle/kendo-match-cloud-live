@@ -93,7 +93,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Event &amp; category / 種目・カテゴリー</div><div id="categorybuttons" style="display:block" data-raw><select id="category" aria-label="Event and category / 種目・カテゴリー" style="width:100%;min-height:44px;font-weight:700"><optgroup label="個人戦 / Individual"><option value="0">個人 / Ind. · 一般男子 / Men&#x27;s Open</option><option value="1">個人 / Ind. · 一般女子 / Women&#x27;s Open</option><option value="2">個人 / Ind. · 中高生男子 A / JHS/HS Men A</option><option value="12">個人 / Ind. · 中高生男子 B / JHS/HS Men B</option><option value="18">個人 / Ind. · 中高生男子 C / JHS/HS Men C</option><option value="3">個人 / Ind. · 中高生女子 A / JHS/HS Women A</option><option value="13">個人 / Ind. · 中高生女子 B / JHS/HS Women B</option><option value="19">個人 / Ind. · 中高生女子 C / JHS/HS Women C</option><option value="4">個人 / Ind. · 小学生 A / Elementary A</option><option value="14">個人 / Ind. · 小学生 B / Elementary B</option><option value="20">個人 / Ind. · 小学生 C / Elementary C</option><option value="5">個人 / Ind. · その他（混合可） / Other (Mixed/Open)</option></optgroup><optgroup label="団体戦 / Team"><option value="6">団体 / Team · 一般男子 / Men&#x27;s Open</option><option value="7">団体 / Team · 一般女子 / Women&#x27;s Open</option><option value="8">団体 / Team · 中高生男子 A / JHS/HS Men A</option><option value="15">団体 / Team · 中高生男子 B / JHS/HS Men B</option><option value="21">団体 / Team · 中高生男子 C / JHS/HS Men C</option><option value="9">団体 / Team · 中高生女子 A / JHS/HS Women A</option><option value="16">団体 / Team · 中高生女子 B / JHS/HS Women B</option><option value="22">団体 / Team · 中高生女子 C / JHS/HS Women C</option><option value="10">団体 / Team · 小学生 A / Elementary A</option><option value="17">団体 / Team · 小学生 B / Elementary B</option><option value="23">団体 / Team · 小学生 C / Elementary C</option><option value="11">団体 / Team · その他（混合可） / Other (Mixed/Open)</option></optgroup></select></div><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
 </header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v26.9.1</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v27.6</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -831,18 +831,32 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 /* ---- PDF出力（ページを画像にしてPDFに格納。日本語もそのまま出力） ---- */
 const jp=s=>(window.jaText&&jaText(s))||'';
 const both=s=>jp(s)?`${s} ${jp(s)}`:s;
+// PDF labels: English primary, Japanese secondary. Never translate participant names.
+function pdfLabel276(s){
+ const p=String(s).split(' / ');if(p.length===2)return /[ぁ-んァ-ン一-龯]/.test(p[0])&&!/[ぁ-んァ-ン一-龯]/.test(p[1])?{en:p[1],ja:p[0]}:{en:p[0],ja:p[1]};
+ const map={'Group stage':'予選リーグ','Knockout stage':'決勝トーナメント','Final':'決勝','Semifinal':'準決勝','Quarterfinal':'準々決勝','3rd place':'3位','Draw':'引き分け','Check-in list':'受付名簿','Final results':'大会結果','Team bout results':'団体個別結果'};
+ let m=String(s).match(/^Group ([A-Z]+)$/);if(m)return {en:s,ja:m[1]+'リーグ'};
+ m=String(s).match(/^Order - Court (\d+)$/);if(m)return {en:s,ja:'第'+m[1]+'コート 試合順'};
+ m=String(s).match(/^Round (\d+)$/);if(m)return {en:s,ja:'第'+m[1]+'回戦'};
+ m=String(s).match(/^Knockout stage - Block (\d+)$/);if(m)return {en:s,ja:'決勝トーナメント・第'+m[1]+'ブロック'};
+ return {en:s,ja:map[s]||jp(s)||''};
+}
+function pdfCategory276(i){
+ const d=CATEGORY_DEFS[i],parts=BASE_CATEGORIES[d.base].split(' / '),part=d.part?' '+d.part:'';
+ return {en:(d.type==='team'?'Team':'Individual')+' · '+parts[1]+part,ja:(d.type==='team'?'団体戦':'個人戦')+' · '+parts[0]+part};
+}
 /* 未定の枠は短く表示（1-3 = 第1コートの3試合目） */
 const tbd=l=>{const m=l.match(/^(Winner|Loser) of Court (\d+) Match (\d+)$/);return m?`${m[2]}-${m[3]} ${m[1]} ${m[1]==='Winner'?'勝者':'敗者'}`:both(l)};
 const pn=id=>{const e=S.entries[id];return(e.no?e.no+'  ':'')+e.name};
 const FONT='"Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans JP","Noto Sans CJK JP",sans-serif';
 const M=70;
-const PDF_BODY_TOP=M+135;
+const PDF_BODY_TOP=M+170;
 function pdfEventInfo(){
   const common=S.eventCommon||categoryStates.find(c=>c.eventCommon)?.eventCommon||{};
   const title=String(common.title||S.cfg.title||'Kendo Tournament').trim()||'Kendo Tournament';
   const raw=String(common.date||categoryStates.find(c=>c.eventCommon?.date)?.eventCommon.date||'').trim();
   const date=/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw:'';
-  return {title,date,displayDate:date?date.replace(/-/g,'/'):'未設定 / Not set'};
+  return {title,date,displayDate:date?date.replace(/-/g,'/'):'Not set / 未設定'};
 }
 function pdfFilename(what,i=categoryIndex){
   const e=pdfEventInfo(),safe=s=>Array.from(String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().replace(/[. ]+$/g,'')).slice(0,70).join('')||'Kendo';
@@ -868,10 +882,14 @@ function pdfDoc(){
     g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push({c,g});
     const event=pdfEventInfo(),dateWidth=350;
     txt(event.title,M,M,{size:36,bold:true,max:W-2*M});
-    txt(CATEGORY_LABELS[categoryIndex],M,M+44,{size:24,bold:true,max:W-2*M-dateWidth-16});
-    txt('開催日 / Date: '+event.displayDate,W-M,M+44,{size:23,align:'right',max:dateWidth});
-    txt(both(sec),M,M+78,{size:24,color:'#1f3a68',bold:true,max:W-2*M});
-    line(M,M+104,W-M,M+104,3,'#1f3a68');y=PDF_BODY_TOP;
+    const cat=pdfCategory276(categoryIndex),section=pdfLabel276(sec);
+    txt(cat.en,M,M+44,{size:24,bold:true,max:W-2*M-dateWidth-16});
+    txt(cat.ja,M,M+68,{size:16,color:'#555',max:W-2*M-dateWidth-16});
+    txt('Date: '+event.displayDate.split(' / ')[0],W-M,M+44,{size:23,bold:true,align:'right',max:dateWidth});
+    txt('開催日'+(event.date?'':'・未設定'),W-M,M+68,{size:16,color:'#555',align:'right',max:dateWidth});
+    txt(section.en,M,M+101,{size:27,color:'#1f3a68',bold:true,max:W-2*M});
+    if(section.ja)txt(section.ja,M,M+129,{size:17,color:'#555',max:W-2*M});
+    line(M,M+148,W-M,M+148,3,'#1f3a68');y=PDF_BODY_TOP;
   };
   /* cols:[{t:見出し,w:幅の比,al}]、rows:[[値,...]] */
   const table=(head,cols,rows,rh=40)=>{
@@ -879,7 +897,7 @@ function pdfDoc(){
     const need=(Math.min(rows.length,30)+1)*rh+(head?44:0)+16;
     if(y+need>H-M&&y>PDF_BODY_TOP)page(W>H);
     const header=cont=>{
-      if(head){txt(head+(cont?' (cont. 続き)':''),M,y+18,{size:25,bold:true,max:W-2*M});y+=44}
+      if(head){const h=typeof head==='object'?head:pdfLabel276(head);txt(h.en+(cont?' (cont.)':''),M,y+12,{size:23,bold:true,max:W-2*M});if(h.ja)txt(h.ja+(cont?'（続き）':''),M,y+32,{size:15,color:'#555',max:W-2*M});y+=44}
       g.fillStyle='#e8ecf4';g.fillRect(M,y,W-2*M,rh);
       cols.forEach((c,i)=>{const w=xs[i+1]-xs[i],j=c.j;
         if(j){txt(c.t,xs[i]+w/2,y+rh*.33,{size:16,bold:true,align:'center',max:w-6});txt(j,xs[i]+w/2,y+rh*.73,{size:13,align:'center',max:w-6})}
@@ -890,7 +908,7 @@ function pdfDoc(){
     header();
     rows.forEach(r=>{
       if(y+rh>H-M){page(W>H);header(true)}
-      cols.forEach((c,i)=>{const w=xs[i+1]-xs[i],al=c.al||'center';txt(r[i]??'',al==='left'?xs[i]+8:xs[i]+w/2,y+rh/2,{size:21,align:al,max:w-14})});
+      cols.forEach((c,i)=>{const w=xs[i+1]-xs[i],al=c.al||'center';const v=r[i],x=al==='left'?xs[i]+8:xs[i]+w/2;if(v&&typeof v==='object'&&'en' in v){txt(v.en,x,y+rh*.33,{size:19,bold:true,align:al,max:w-14});if(v.ja)txt(v.ja,x,y+rh*.73,{size:13,color:'#555',align:al,max:w-14})}else txt(v??'',x,y+rh/2,{size:21,align:al,max:w-14})});
       grid();y+=rh;
     });
     y+=16;
@@ -922,19 +940,20 @@ function pdfDoc(){
   return{page,table,txt,line,toBlob,keep,size:()=>({W,H}),ctx:()=>g,y:()=>y,skip:h=>y+=h};
 }
 const plain=r=>r?text(r).replace('Hantei','Hantei 判定 ').replace('Rep','Rep 代表戦 '):'';
+const pdfResult276=r=>plain(r)==='Draw'?pdfLabel276('Draw'):plain(r);
 function pdfPools(D){
   const sch=schedule(),st=S.pools.map((_,i)=>standings(i,sch));
   D.page(false,'Group stage');
   S.pools.forEach((_,i)=>{
-    const s=st[i],head=`Group ${P(i)}  ${P(i)}リーグ　・　Court ${courtOfPool(i)+1} 第${courtOfPool(i)+1}コート`;
+    const s=st[i],head={en:`Group ${P(i)} · Court ${courtOfPool(i)+1}`,ja:`${P(i)}リーグ・第${courtOfPool(i)+1}コート`};
     const cols=[{t:'Rank',j:'順位',w:6},{t:team()?'Team':'Name',j:team()?'チーム':'選手',w:24,al:'left'},{t:'Club',j:'所属',w:17,al:'left'},{t:'W-D-L',j:'勝分敗',w:12},...(team()?[{t:'Bouts',j:'勝者数(参考)',w:7}]:[]),{t:'Ippon',j:'本数',w:7},{t:'Lost',j:'失本(参考)',w:6}];
     const rows=s.rows.map((r,k)=>[s.done?leagueRank(r,s):'',pn(r.id),S.entries[r.id].aff,s.done?`${r.w}-${r.d}-${r.l}`:'',...(team()?[s.done?r.v:'']:[]),s.done?r.f:'',s.done?r.g:'']);
     D.keep((rows.length+1)*40+60+(sch.filter(m=>m.pool===i).length+1)*40+16);
     D.table(head,cols,rows);
     if(s.ties.length||s.decisions.length)D.table('Playoff / 順位決定戦',[{t:'Places',j:'順位',w:15},{t:'Status',j:'状態',w:24},{t:'Competitors',j:'選手・チーム',w:61,al:'left'}],
-      [...s.ties.map(b=>[String(b.from+1)+'–'+(b.to+1),'Pending / 未確定',b.ids.map(pn).join(' / ')]),...s.decisions.map(b=>[String(b.from+1)+'–'+(b.to+1),'Confirmed / 確定',b.ids.map(pn).join(' → ')])]);
+      [...s.ties.map(b=>[String(b.from+1)+'–'+(b.to+1),pdfLabel276('Pending / 未確定'),b.ids.map(pn).join(' / ')]),...s.decisions.map(b=>[String(b.from+1)+'–'+(b.to+1),pdfLabel276('Confirmed / 確定'),b.ids.map(pn).join(' → ')])]);
     D.table('',[{t:'Court-Match',j:'コート-試合',w:10},{t:'Red',j:'赤',w:28,al:'left'},{t:'Result',j:'結果',w:20},{t:'White',j:'白',w:28,al:'left'}],
-      sch.filter(m=>m.pool===i).map(m=>[`${m.court}-${m.no}`,pn(m.a),holdFor(S,'res',m)?'Hold / 保留':plain(S.res[m.key]),pn(m.b)]));
+      sch.filter(m=>m.pool===i).map(m=>[`${m.court}-${m.no}`,pn(m.a),holdFor(S,'res',m)?pdfLabel276('Hold / 保留'):pdfResult276(S.res[m.key]),pn(m.b)]));
     D.skip(20);
   });
 }
@@ -947,8 +966,8 @@ function pdfOrder(D){
   if(br.third)list.push(row(br.third,'3rd place'));
   for(let k=1;k<=S.made.courts;k++){
     D.page(false,`Order - Court ${k}`);
-    D.table(`Court ${k}  第${k}コート　試合順`,[{t:'No.',j:'試合',w:6},{t:'Stage',j:'区分',w:15},{t:'Red',j:'赤',w:30,al:'left'},{t:'White',j:'白',w:30,al:'left'},{t:'Result',j:'結果',w:19}],
-      list.filter(m=>m.court===k).sort((x,y)=>x.no-y.no).map(m=>[m.no,jp(m.kind)||m.kind,m.a,m.b,m.held?'Hold / 保留':plain(m.res)]),48);
+    D.table({en:`Court ${k} · Match order`,ja:`第${k}コート 試合順`},[{t:'No.',j:'試合',w:6},{t:'Stage',j:'区分',w:15},{t:'Red',j:'赤',w:30,al:'left'},{t:'White',j:'白',w:30,al:'left'},{t:'Result',j:'結果',w:19}],
+      list.filter(m=>m.court===k).sort((x,y)=>x.no-y.no).map(m=>[m.no,pdfLabel276(m.kind),m.a,m.b,m.held?pdfLabel276('Hold / 保留'):pdfResult276(m.res)]),48);
   }
 }
 function pdfKo(D){
@@ -957,7 +976,7 @@ function pdfKo(D){
   D.page(false,'Final results / 大会結果');
   const results=podiumResults(br).flatMap(r=>{
     const ids=r.ids.length?r.ids:[undefined];
-    return ids.map((id,i)=>[i?'':r.label,id===undefined?'N/A / 該当なし':id===null?'Pending / 未確定':pn(id)]);
+    return ids.map((id,i)=>[i?'':pdfLabel276(r.label),id===undefined?pdfLabel276('N/A / 該当なし'):id===null?pdfLabel276('Pending / 未確定'):pn(id)]);
   });
   D.table('',[{t:'Place',j:'順位',w:36,al:'left'},{t:team()?'Team':'Competitor',j:team()?'チーム':'選手番号・氏名',w:64,al:'left'}],results,64);
   D.skip(18);
@@ -1004,7 +1023,7 @@ function pdfKo(D){
         /* 下の階層から来た選手名（勝者）を線上に表示 */
         if(p.decided)D.txt(pn(p.id),p.x+8,p.y+14,{size:17,max:x-p.x-70});
       });
-      D.txt(`${m.court}-${m.no}${holdFor(S,'ko',m)?' 保留':''}`,x+6,yy-14,{size:18,bold:true,color:'#1f3a68'});
+      D.txt(`${m.court}-${m.no}${holdFor(S,'ko',m)?' Hold / 保留':''}`,x+6,yy-14,{size:18,bold:true,color:'#1f3a68'});
       const winner=m.w?(m.w==='a'?m.x:m.y):null;
       return{x,y:yy,decided:!!winner,id:winner?.id};
     };
