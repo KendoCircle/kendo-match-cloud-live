@@ -88,17 +88,19 @@ header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padd
 #entrystep .event-label{white-space:nowrap}
 </style>
 <style>.on-hold{color:#985800;font-weight:700;background:#fff6e4;border-radius:5px;padding:3px 5px}</style><style>
-.call-controls284{display:flex;gap:8px;align-items:center;margin:8px 0}.call-controls284 button{flex:1;min-height:44px;font-weight:700}.call-controls284 select{flex:1;min-width:0;min-height:44px}
-body.callmode284 nav,body.callmode284 main>section:not(#callpanel284),body.callmode284 #pdfbar{display:none!important}
-.callmatch284{border:1px solid #c6d0dc;border-radius:12px;padding:14px;margin:10px 0;background:white}.callmatch284.first{border:2px solid #193c65;background:#edf5ff}.callmatch284 .callside{padding:8px;border-left:5px solid #b5272c;font-size:1.05rem;overflow-wrap:anywhere}.callmatch284 .callside.white{border-color:#9ca3af}.callmatch284 .callhead{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;font-weight:700;margin-bottom:6px}
-@media print{#callpanel284{display:none!important}}
+/* v31.3: one next eligible match per court, inside the existing order table */
+#ord tr.order-next313>td{background:#e8f1fd;color:#153d68;border-top:2px solid #295d91;border-bottom:2px solid #295d91}
+#ord tr.order-next313>td:first-child{box-shadow:inset 3px 0 #295d91;font-weight:800}
+#ord tr.order-next313>td:last-child{border-right:2px solid #295d91}
+.order-next-tag313{display:inline-block;color:#153d68;font-size:12px;line-height:1.25;font-weight:800;white-space:normal}
+.order-next-tag313 small{display:block;font-size:10px;font-weight:700}
 </style></head>
 <body class="viewer">
 <header>
 <h1 id="ttl">Kendo Tournament Manager</h1>
 <div class="category-panel noprint"><div class="note">Event &amp; category / 種目・カテゴリー</div><div id="categorybuttons" style="display:block" data-raw><select id="category" aria-label="Event and category / 種目・カテゴリー" style="width:100%;min-height:44px;font-weight:700"><optgroup label="個人戦 / Individual"><option value="0">個人 / Ind. · 一般男子 / Men&#x27;s Open</option><option value="1">個人 / Ind. · 一般女子 / Women&#x27;s Open</option><option value="2">個人 / Ind. · 中高生男子 A / JHS/HS Men A</option><option value="12">個人 / Ind. · 中高生男子 B / JHS/HS Men B</option><option value="18">個人 / Ind. · 中高生男子 C / JHS/HS Men C</option><option value="3">個人 / Ind. · 中高生女子 A / JHS/HS Women A</option><option value="13">個人 / Ind. · 中高生女子 B / JHS/HS Women B</option><option value="19">個人 / Ind. · 中高生女子 C / JHS/HS Women C</option><option value="4">個人 / Ind. · 小学生 A / Elementary A</option><option value="14">個人 / Ind. · 小学生 B / Elementary B</option><option value="20">個人 / Ind. · 小学生 C / Elementary C</option><option value="5">個人 / Ind. · その他（混合可） / Other (Mixed/Open)</option></optgroup><optgroup label="団体戦 / Team"><option value="6">団体 / Team · 一般男子 / Men&#x27;s Open</option><option value="7">団体 / Team · 一般女子 / Women&#x27;s Open</option><option value="8">団体 / Team · 中高生男子 A / JHS/HS Men A</option><option value="15">団体 / Team · 中高生男子 B / JHS/HS Men B</option><option value="21">団体 / Team · 中高生男子 C / JHS/HS Men C</option><option value="9">団体 / Team · 中高生女子 A / JHS/HS Women A</option><option value="16">団体 / Team · 中高生女子 B / JHS/HS Women B</option><option value="22">団体 / Team · 中高生女子 C / JHS/HS Women C</option><option value="10">団体 / Team · 小学生 A / Elementary A</option><option value="17">団体 / Team · 小学生 B / Elementary B</option><option value="23">団体 / Team · 小学生 C / Elementary C</option><option value="11">団体 / Team · その他（混合可） / Other (Mixed/Open)</option></optgroup></select></div><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
-<div class="call-controls284 noprint" data-raw><button type="button" id="calltoggle284" aria-pressed="false">呼び出し / Call desk</button><select id="callcourt284" aria-label="担当コート / Assigned court" hidden></select></div></header>
-<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v29</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main><section id="callpanel284" class="noprint" hidden data-raw></section>
+</header>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v31.3</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
 <div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
 <section id="set">
 <div class="card grid">
@@ -628,7 +630,7 @@ function bracket(st){
 }
 /* ---- 表示 ---- */
 const roundName=(d,n)=>d===n-1?'Final':d===n-2?'Semifinal':d===n-3?'Quarterfinal':`Round ${d+1}`;
-let callIndex29=null,callSession29=0,callCourtCount29=0;let callerMode284=false,callerCourt284=1;try{callerMode284=sessionStorage.getItem("kendoCallMode284")==="1";callerCourt284=Math.max(1,Math.min(6,Number(sessionStorage.getItem("kendoCallCourt284"))||1))}catch(e){}
+let callIndex29=null,callSession29=0,callCourtCount29=0;let callerMode284=false,callerCourt284=1;
 function callMatches284(){
  if(!S.made)return {ready:[],held:[],waiting:0,recorded:0,total:0};
  if(S.made.pre!==false)normalize();
@@ -645,23 +647,9 @@ function callMatches284(){
  rows.sort((a,b)=>a.no-b.no);
  return {ready:rows.filter(r=>r.ready&&!r.done&&!r.held),held:rows.filter(r=>r.held),waiting:rows.filter(r=>!r.ready&&!r.done).length,recorded:rows.filter(r=>r.done).length,total:rows.length};
 }
-function renderCall284(){
- const panel=$('#callpanel284'),select=$('#callcourt284'),toggle=$('#calltoggle284');
- document.body.classList.toggle('callmode284',callerMode284);document.querySelector('.category-panel').hidden=callerMode284&&!!callSession29;toggle.setAttribute('aria-pressed',String(callerMode284));toggle.textContent=callerMode284?'通常速報 / Results':'呼び出し / Call desk';
- select.hidden=!callerMode284;panel.hidden=!callerMode284;if(!callerMode284)return;
- const courts=callCourtCount29|| (S.made?Math.min(6,Math.max(Number(S.eventCommon?.courts)||0,Number(S.made.courts)||1,callerCourt284)):0);
- select.innerHTML=Array.from({length:courts},(_,i)=>'<option value="'+(i+1)+'">Court '+(i+1)+' / 第'+(i+1)+'コート</option>').join('');select.value=String(callerCourt284);select.disabled=!courts;
- if(callSession29&&(!S.made||callIndex29?.[categoryIndex]?.wave29!==callSession29||!callIndex29?.[categoryIndex]?.courts29?.includes(callerCourt284))){panel.innerHTML='<div class="card">第'+callSession29+'部 · Court '+callerCourt284+'<p>担当カテゴリーの開催待ち / Waiting for assigned category</p></div>';return}
- if(!S.made){panel.innerHTML='<div class="card">Waiting for published tournament / 大会の公開待ち</div>';return}
- const x=callMatches284(),labels=['1. 呼び出し候補 / First ready','2. 次候補 / Next','3. 次々候補 / Following'];
- const card=(m,label,first=false)=>'<div class="callmatch284'+(first?' first':'')+'"><div class="callhead"><span>'+label+'</span><span>Match '+m.no+' / 第'+m.no+'試合</span></div><div class="note">'+esc(m.stage)+'</div><div class="callside">Red / 赤　'+name(m.a)+'</div><div class="callside white">White / 白　'+name(m.b)+'</div></div>';
- panel.innerHTML='<div class="card"><h2>Court '+callerCourt284+' / 第'+callerCourt284+'コート</h2>'+(callSession29?'<p><b>第'+callSession29+'部 · '+esc(CATEGORY_LABELS[categoryIndex])+'</b></p>':'')+'<p class="note">完了 / Recorded '+x.recorded+'/'+x.total+' · 保留 / Held '+x.held.length+' · 対戦未確定 / Waiting '+x.waiting+'</p><p class="note">未記録の対戦確定試合を順番に表示。実際の開始状況は本部に確認してください。 / Ready matches, not actual start status.</p>'+x.ready.slice(0,3).map((m,i)=>card(m,labels[i],i===0)).join('')+(!x.ready.length?'<p>呼び出し候補なし / No ready matches</p>':'')+(x.held.length?'<details><summary>保留試合 / Held ('+x.held.length+')</summary>'+x.held.map(m=>card(m,'保留 / Held')).join('')+'</details>':'')+'</div>';
-}
-$('#calltoggle284').onclick=()=>{callerMode284=!callerMode284;try{sessionStorage.setItem("kendoCallMode284",callerMode284?"1":"0")}catch(e){}window.kendoCallRoute29?.();render();window.scrollTo(0,0)};
-$('#callcourt284').onchange=()=>{callerCourt284=Number($('#callcourt284').value)||1;try{sessionStorage.setItem("kendoCallCourt284",String(callerCourt284))}catch(e){}window.kendoCallRoute29?.();renderCall284()};
 function render(){
   if(S.tab==='pool'&&(S.made?S.made.pre===false:S.cfg.fmt==='0'))S.tab='ko';
-  $('#ttl').textContent=categoryTitle();categoryUI();renderCall284();if(callerMode284)return;
+  $('#ttl').textContent=categoryTitle();categoryUI();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   ['set','pool','ko','ord'].forEach(t=>$('#'+t).style.display=t===S.tab?'block':'none');
   const noPre=S.made?S.made.pre===false:S.cfg.fmt==='0';
@@ -689,16 +677,18 @@ function poolBar(st){
 }
 function renderOrder(st){
   const br=bracket(st),n=br.all.length,list=[];
-  schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:'Group '+P(m.pool),a:name(m.a),b:name(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m)}));
+  schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:'Group '+P(m.pool),a:name(m.a),b:name(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m),ready:matchReady('res',m)}));
   const e=x=>x.id!=null?name(x.id):x.label;
-  const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r,held:!!holdFor(S,'ko',m)});
+  const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r,held:!!holdFor(S,'ko',m),ready:matchReady('ko',m)});
   br.all.forEach((ms,d)=>ms.forEach(m=>{if(!m.skip)list.push(row(m,roundName(d,n)))}));
   if(br.third)list.push(row(br.third,'3rd place'));
   const counts=courtIds29(S).map(k=>{const ms=list.filter(m=>m.court===k),p=ms.filter(m=>m.kind.startsWith('Group ')).length;return [k,p,ms.length-p,ms.length]});
   const balanceSummary=`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
   $('#ord').innerHTML=balanceSummary+
   courtIds29(S).map(k=>{
-    const rows=list.filter(m=>m.court===k).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?(team()?teamScoreHTML(m.res):text(m.res,true)):m.held?'<span class="on-hold" data-raw>Hold / 保留</span>':''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
+    const ordered=list.filter(m=>m.court===k).sort((x,y)=>x.no-y.no);
+    const next=ordered.find(m=>m.ready&&!m.res&&!m.held);
+    const rows=ordered.map(m=>`<tr${m===next?' class="order-next313"':''}><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?(team()?teamScoreHTML(m.res):text(m.res,true)):m.held?'<span class="on-hold" data-raw>Hold / 保留</span>':m===next?'<span class="order-next-tag313" data-raw>Next<small>次の試合</small></span>':''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
     return`<div class="card"><h2 style="margin-top:0">Court ${k}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('');
 }
 function box(m,label){
