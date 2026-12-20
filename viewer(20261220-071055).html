@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kendo Tournament Manager</title>
+<meta name="claude:search" content="Kendo tournament manager that builds a group stage and a knockout stage. Enter competitors to draw groups, set match order by court, record scores and advance winners. For individual and team events.">
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#1c2230;--sub:#667085;--line:#d8d3c8;--ai:#1f3a68;--aka:#b3261e;--ok:#e8f0e4}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b202a;--ink:#eceef2;--sub:#9aa3b5;--line:#343b49;--ai:#8fb0e8;--aka:#ff8a80;--ok:#223127}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+header,main{max-width:1100px;margin:auto;padding:12px}
+h1{font-size:20px;margin:4px 0;border-left:6px solid var(--ai);padding-left:10px}
+h2{font-size:17px;margin:18px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}
+button.pri{background:var(--ai);border-color:var(--ai);color:var(--card);font-weight:700}
+button.sel{outline:3px solid var(--aka)}
+.num{display:inline-block;min-width:1.6em;color:var(--ai);font-variant-numeric:tabular-nums}
+.mk{display:inline-block;font-style:normal;font-size:10px;line-height:15px;width:16px;text-align:center;border-radius:3px;margin-right:5px;border:1px solid var(--line)}.mk.aka{background:var(--aka);border-color:var(--aka);color:var(--card)}
+.ja{pointer-events:none;font-size:.68em;font-weight:400;opacity:.75;margin-left:4px}
+nav .ja,th .ja,label .ja,.box .ja,td .ja,h1 .ja,p .ja{display:block;margin-left:0}
+.box small.ja{border:0;padding:0}h2 .note{display:block}
+.pbar{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;margin-bottom:6px}.pbar button{min-width:44px;flex:1}.pcard.off{display:none}
+@media print{.pcard.off{display:block}}
+button.danger{color:var(--aka)}.reglist{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}.reglist>div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid var(--line)}.reglist button{padding:3px 10px;font-size:13px;flex:none}.reglist button .ja{display:inline}
+button.on{outline:2px solid var(--ai);font-weight:700}
+nav{display:flex;gap:6px;margin-top:8px}nav button{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--sub)}label>input,label>select,label>textarea{display:block;width:100%;margin-top:3px;color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:5px 6px;text-align:center;white-space:nowrap}
+td.n{text-align:left}tr.q{background:var(--ok)}
+.match{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px;width:100%;text-align:left;margin-top:6px;align-items:center}
+.no{font-size:11px;color:var(--sub)}.a{border-left:4px solid var(--aka);padding-left:5px}.b{border-right:4px solid var(--line);padding-right:5px;text-align:right}
+.sc{font-weight:700;text-align:center;min-width:64px}
+.msg{color:var(--aka);font-size:13px;margin:6px 0}
+.note{color:var(--sub);font-size:12px}
+.tree{display:flex;align-items:center}
+.kids{display:flex;flex-direction:column;justify-content:center}
+.kid{position:relative;padding-right:14px;display:flex;align-items:center;justify-content:flex-end;margin:5px 0}
+.kid:after{content:"";position:absolute;right:0;width:14px;border-color:var(--sub);border-style:solid;border-width:0;height:calc(50% + 5px)}
+.kid:first-child:after{top:50%;border-width:2px 2px 0 0}
+.kid:last-child:after{bottom:50%;border-width:0 2px 2px 0}
+.join{width:14px;border-top:2px solid var(--sub)}
+.box{width:170px;flex:none;padding:0;overflow:hidden;text-align:left}
+.box div{display:flex;justify-content:space-between;gap:4px;padding:5px 7px;font-size:13px}
+.box div+div{border-top:1px solid var(--line)}
+.box .w{background:var(--ok);font-weight:700}.box .p{color:var(--sub)}
+.box small{display:block;padding:2px 7px;color:var(--sub);font-size:10px;border-bottom:1px solid var(--line)}
+#dlg{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:5}
+#dlg>div{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px}
+.side{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.step{display:flex;align-items:center;gap:10px;margin-top:6px}.step b{width:26px;text-align:center}.step span{flex:1}
+@media print{header nav,.noprint,#dlg{display:none!important}body{background:#fff;color:#000;font-size:11px}.card{break-inside:avoid;border-color:#999}.scroll{overflow:visible}section{display:block!important}}
+#pdfbar{margin-bottom:10px}#pdfbar .row{margin:0}
+ .podium h2{margin:0 0 8px}.podium-row{display:grid;grid-template-columns:minmax(130px, 38%) 1fr;gap:10px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}.podium-rank{display:flex;align-items:center;gap:8px}.medal{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;color:#17202b;font-weight:800}.medal-1{background:#e8c35b}.medal-2{background:#d5dce4}.medal-3{background:#d9a078}.podium-names{font-size:17px;font-weight:700;overflow-wrap:anywhere}.podium-names>div+div{margin-top:8px}.podium .note{font-weight:400}@media(max-width:420px){.podium-row{grid-template-columns:1fr;gap:5px}.podium-names{padding-left:40px}}
+.first-ippon{display:inline-flex;align-items:center;justify-content:center;width:1.65em;height:1.65em;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;font-weight:700;line-height:1;vertical-align:middle;flex:none;margin:0 .08em}.score-marks{white-space:nowrap;display:inline-block}.box div .score-marks{display:inline-block;flex:none}
+</style>
+<meta name="referrer" content="no-referrer"><style>
+.cloudpanel{max-width:1100px;margin:8px auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.cloudpanel input,.cloudpanel textarea{width:100%;margin:4px 0}.cloudpanel details{margin:8px 0}.cloudpanel summary{cursor:pointer}.cloudstatus{font-weight:700;padding:6px 0;overflow-wrap:anywhere}.cloudpanel .row button{flex:1}.cloudpanel a{color:var(--ai);overflow-wrap:anywhere}.cloudpanel [hidden]{display:none!important}#cloudqr img,#cloudqr canvas{max-width:180px;height:auto}#cloudqr{background:white;width:max-content;margin:8px 0;padding:8px}body.viewer #set,body.viewer [data-tab=set],body.viewer #pdfbar,body.viewer #dlg{display:none!important}body.viewer .match,body.viewer .box{cursor:default;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}body.viewer [data-edit],body.viewer [data-up],body.viewer [data-fix]{display:none!important}.cloudlock main,.cloudlock header nav{pointer-events:none;opacity:.55}@media print{.cloudpanel{display:none!important}}
+header{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}.category-panel{margin:6px 0}.category-panel [hidden]{display:none!important}#categorybuttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#categorybuttons button{padding:7px 2px;min-width:0;font-size:12px;line-height:1.2;overflow-wrap:anywhere}#categorybuttons button span{display:block;font-size:10px;margin-top:3px}#categorybuttons button[aria-pressed=true]{background:var(--ai);color:var(--card);border-color:var(--ai);font-weight:700}.pbar{position:static}header h1{font-size:16px;overflow-wrap:anywhere}header nav button{padding:6px 3px;font-size:12px;min-width:0}@media(max-width:340px){#categorybuttons button{font-size:11px}}@media print{header{position:static}.category-panel{display:none!important}}.team-circle{display:inline-flex;border:1.5px solid currentColor;border-radius:50%;width:1.25em;height:1.25em;align-items:center;justify-content:center}.team-detail{font-size:12px;margin:6px 0}.team-detail td{white-space:normal}.team-detail summary{cursor:pointer}.side{min-width:0}.team-bi{display:inline-block;line-height:1.2;vertical-align:middle}.team-bi small{display:block;font-size:.72em;font-weight:400;opacity:.78;margin-top:2px}.team-detail summary .team-bi{vertical-align:top}.team-detail td,.team-detail th{font-size:12px}.team-detail .team-bi{white-space:normal}.side .team-bi{white-space:normal}</style><style>.team-detail .player-name{display:block;font-size:12px;font-weight:600;overflow-wrap:anywhere}</style>
+<style>
+/* v19.4: distinguish individual bout winners from total ippon */
+.team-score{display:inline-grid;grid-template-columns:minmax(23px,1fr) minmax(48px,auto) minmax(23px,1fr);gap:3px 5px;align-items:center;vertical-align:middle;font-variant-numeric:tabular-nums;max-width:100%;line-height:1.15;text-align:center}
+.team-score .score-label{font-size:10px;font-weight:600;color:var(--sub);white-space:nowrap}
+.team-score .score-label small{display:block;font-size:9px;line-height:1.15}
+.team-score .score-num{display:block;font-weight:750;font-size:16px;border-radius:4px;padding:4px 3px;min-width:22px}
+.team-score .score-red{background:#fff0f0;color:#a32028}
+.team-score .score-white{background:#f1f2f4;color:#20252e}
+.team-score .score-dec{grid-column:1/-1;font-size:10px;font-weight:600}
+.team-score .score-side{font-size:11px;font-weight:700}
+.team-score .score-side.red{color:#a32028}
+.team-match{grid-template-columns:minmax(0,1fr) minmax(100px,auto) minmax(0,1fr)!important}
+.team-match>.no,.team-match>.record-match-head{grid-column:1/-1}
+.team-match>.a,.team-match>.b{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.team-match .sc{min-width:0}
+.team-bracket-score{display:inline-flex!important;flex-direction:column;align-items:flex-end;gap:2px;flex:none;font-size:11px;line-height:1.2;font-weight:700;white-space:nowrap}
+.team-dialog-score{display:flex;justify-content:center;margin:8px 0;padding:9px;background:var(--card);border:1px solid var(--line);border-radius:9px}
+.team-dialog-score .team-score{grid-template-columns:minmax(60px,1fr) minmax(85px,auto) minmax(60px,1fr);width:100%;max-width:330px}
+.team-dialog-score .score-num{font-size:21px}
+.team-dialog-score .score-label{font-size:12px}
+.team-dialog-score .score-label small{font-size:10px}
+#entrystep .event-label{white-space:nowrap}
+</style>
+<style>.on-hold{color:#985800;font-weight:700;background:#fff6e4;border-radius:5px;padding:3px 5px}</style><style>
+/* v31.3: one next eligible match per court, inside the existing order table */
+#ord tr.order-next313>td{background:#e8f1fd;color:#153d68;border-top:2px solid #295d91;border-bottom:2px solid #295d91}
+#ord tr.order-next313>td:first-child{box-shadow:inset 3px 0 #295d91;font-weight:800}
+#ord tr.order-next313>td:last-child{border-right:2px solid #295d91}
+.order-next-tag313{display:inline-block;color:#153d68;font-size:12px;line-height:1.25;font-weight:800;white-space:normal}
+.order-next-tag313 small{display:block;font-size:10px;font-weight:700}
+</style></head>
+<body class="viewer">
+<header>
+<h1 id="ttl">Kendo Tournament Manager</h1>
+<div class="category-panel noprint"><div class="note">Event &amp; category / 種目・カテゴリー</div><div id="categorybuttons" style="display:block" data-raw><select id="category" aria-label="Event and category / 種目・カテゴリー" style="width:100%;min-height:44px;font-weight:700"><optgroup label="個人戦 / Individual"><option value="0">個人 / Ind. · 一般男子 / Men&#x27;s Open</option><option value="1">個人 / Ind. · 一般女子 / Women&#x27;s Open</option><option value="2">個人 / Ind. · 中高生男子 A / JHS/HS Men A</option><option value="12">個人 / Ind. · 中高生男子 B / JHS/HS Men B</option><option value="18">個人 / Ind. · 中高生男子 C / JHS/HS Men C</option><option value="3">個人 / Ind. · 中高生女子 A / JHS/HS Women A</option><option value="13">個人 / Ind. · 中高生女子 B / JHS/HS Women B</option><option value="19">個人 / Ind. · 中高生女子 C / JHS/HS Women C</option><option value="4">個人 / Ind. · 小学生 A / Elementary A</option><option value="14">個人 / Ind. · 小学生 B / Elementary B</option><option value="20">個人 / Ind. · 小学生 C / Elementary C</option><option value="5">個人 / Ind. · その他（混合可） / Other (Mixed/Open)</option></optgroup><optgroup label="団体戦 / Team"><option value="6">団体 / Team · 一般男子 / Men&#x27;s Open</option><option value="7">団体 / Team · 一般女子 / Women&#x27;s Open</option><option value="8">団体 / Team · 中高生男子 A / JHS/HS Men A</option><option value="15">団体 / Team · 中高生男子 B / JHS/HS Men B</option><option value="21">団体 / Team · 中高生男子 C / JHS/HS Men C</option><option value="9">団体 / Team · 中高生女子 A / JHS/HS Women A</option><option value="16">団体 / Team · 中高生女子 B / JHS/HS Women B</option><option value="22">団体 / Team · 中高生女子 C / JHS/HS Women C</option><option value="10">団体 / Team · 小学生 A / Elementary A</option><option value="17">団体 / Team · 小学生 B / Elementary B</option><option value="23">団体 / Team · 小学生 C / Elementary C</option><option value="11">団体 / Team · その他（混合可） / Other (Mixed/Open)</option></optgroup></select></div><div id="categorynote" class="note" hidden></div></div><nav><button data-tab="set">1. Setup</button><button data-tab="pool">2. Group stage</button><button data-tab="ko">3. Knockout stage</button><button data-tab="ord">4. Order</button></nav>
+</header>
+<div class="cloudpanel noprint"><b>LIVE RESULTS / 大会速報（閲覧専用） v31.3</b><div id="cloudstatus" class="cloudstatus" role="status">接続中 / Connecting…</div><div class="note">自動更新・試合結果の変更はできません / Read only</div><div class="note" id="viewerprogress" data-raw></div><button type="button" id="viewerrefresh" style="width:100%;margin-top:6px;min-height:40px" data-raw>最新結果を再読込 / Refresh results</button></div><main>
+<div id="pdfbar" class="noprint" hidden><div class="row"><button id="pdfone" data-pdf="">Save this page as PDF</button><button data-pdf="all" class="pri">Save all as PDF</button></div><div class="note" id="pdfmsg"></div></div>
+<section id="set">
+<div class="card grid">
+<label>Tournament name<input id="title" placeholder="1st XYZ Kendo Tournament"></label>
+<label>Event<select id="type"><option value="ind">Individual</option><option value="team">Team</option></select></label><label id="teamSizeLabel" hidden>Team size / 人数<select id="teamSize"><option value="5">5 members / 5人制</option><option value="7">7 members / 7人制</option></select></label>
+<label>Format<select id="fmt"><option value="1">Group + knockout stage</option><option value="0">Knockout only</option></select></label>
+<label class="pre">Number of groups<input id="pools" type="number" min="1" max="16" value="4"></label>
+<label class="pre">Qualifiers per group<select id="adv"><option>1</option><option selected>2</option><option>3</option></select></label>
+<label>Courts<select id="courts"><option value="1">1 court</option><option value="2" selected>2 courts</option><option value="3">3 courts</option><option value="4">4 courts</option><option value="5">5 courts</option><option value="6">6 courts</option></select></label>
+<label>3rd place match<select id="third"><option value="0">No (two 3rd places)</option><option value="1">Yes</option></select></label>
+</div>
+<div class="card">
+<label>Competitors (one per line: "No.,Name". Club is an optional 3rd field)<textarea id="list" rows="10" placeholder="1,Taro Yamada&#10;2,Jiro Sato,West Dojo"></textarea></label>
+<p class="note">Members of the same club are separated into different groups (or far apart in the knockout stage) where possible.</p>
+<div class="row"><button class="pri" id="make">Draw the tournament</button><button id="sample">Load sample</button></div>
+<div class="msg" id="err"></div>
+<div id="reg" class="noprint"></div>
+</div>
+<div class="card noprint">
+<b>Backup and transfer</b>
+<p class="note">Data is saved automatically in this browser. To move it to another device, press "Copy", paste it there and press "Load".</p>
+<textarea id="io" rows="2" style="width:100%" placeholder="Backup data"></textarea>
+<div class="row"><button id="copy">Copy</button><button id="load">Load</button></div>
+<div class="note" id="iomsg"></div>
+</div>
+</section>
+<section id="pool"></section>
+<section id="ko"></section>
+<section id="ord"></section>
+</main>
+<div id="dlg"><div id="dbox"></div></div>
+<script>
+const KEY='kendoCup1',$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const blank=()=>({cfg:{title:'',fmt:'1',type:'ind',teamSize:'5',pools:4,adv:2,courts:2,third:'0',list:''},entries:[],pools:[],res:{},fix:{},ord:{},ko:{},made:null,tab:'set'});
+let poolSel=0; /* 表示中の予選リーグ（'all'ですべて） */
+let S=blank(),armed=false;
+
+const BASE_CATEGORIES=["一般男子 / Men's Open", "一般女子 / Women's Open", "中高生男子 / JHS/HS Men", "中高生女子 / JHS/HS Women", "小学生 / Elementary", "その他（混合可） / Other (Mixed/Open)"];
+// Preserve the original 12 slots. New subdivisions use appended stable IDs.
+const CATEGORY_DEFS=Array.from({length:12},(_,i)=>({base:i%6,type:i>=6?'team':'ind',part:[2,3,4].includes(i%6)?'A':''}));
+for(const part of ['B','C'])for(const type of ['ind','team'])for(const base of [2,3,4])CATEGORY_DEFS.push({base,type,part});
+const CATEGORY_ORDER=CATEGORY_DEFS.map((_,i)=>i).sort((a,b)=>Number(CATEGORY_DEFS[a].type==='team')-Number(CATEGORY_DEFS[b].type==='team')||CATEGORY_DEFS[a].base-CATEGORY_DEFS[b].base||CATEGORY_DEFS[a].part.localeCompare(CATEGORY_DEFS[b].part));
+const CATEGORY_LABELS=CATEGORY_DEFS.map(({base,type,part})=>BASE_CATEGORIES[base].split(' / ').map(t=>t+(part?' '+part:'')).join(' / ')+(type==='team'?' · 団体 / Team':' · 個人 / Ind.'));
+const eventType=i=>CATEGORY_DEFS[i]?.type;
+const alternateCategory=i=>{const d=CATEGORY_DEFS[i];return d?CATEGORY_DEFS.findIndex(x=>x.base===d.base&&x.part===d.part&&x.type!==d.type):-1};
+const categoryFileCode=i=>{const d=CATEGORY_DEFS[i];return (d.type==='team'?'Team':'Ind')+'_'+['MO','WO','JHM','JHW','ES','Other'][d.base]+(d.part?'_'+d.part:'')};
+const blankCategory=i=>{const c=blank();c.cfg.type=eventType(i);return c};
+const emptyCategories=()=>CATEGORY_LABELS.map((_,i)=>blankCategory(i));
+const legacyCategoryIndex=(i,c)=>i+( (c?.made?.type||c?.cfg?.type)==='team'?BASE_CATEGORIES.length:0);
+let categoryIndex=0, categoryStates=emptyCategories();
+function singleClean(s){const d=JSON.parse(JSON.stringify(s));delete d._br;delete d.share;delete d.base;delete d.tab;return d;}
+function validateSingle(d){if(!d||!d.cfg||!Array.isArray(d.entries)||!Array.isArray(d.pools)||!d.res||!d.ko||!d.fix||!d.ord)throw Error('Invalid tournament data');return {...d,cfg:{...blank().cfg,...d.cfg}};}
+function unpack(d,legacyIndex=0){
+ if(d?.schema===8){
+  if(!Array.isArray(d.categories)||![5,12,CATEGORY_LABELS.length].includes(d.categories.length))throw Error('Invalid categories');
+  if(d.categories.length!==5){
+   const old=d.categories.map((x,i)=>{const c=validateSingle(x);if(c.cfg.type!==eventType(i)||(c.made&&(c.made.type||'ind')!==eventType(i)))throw Error('Invalid event type');return c});
+   if(old.length===CATEGORY_LABELS.length)return old;
+   const a=emptyCategories(),common=old.find(c=>c.eventCommon)?.eventCommon;
+   if(common)for(const c of a){c.eventCommon={...common};c.cfg.title=common.title;c.cfg.courts=String(common.courts)}
+   old.forEach((c,i)=>a[i]=c);return a;
+  }
+  const a=emptyCategories(),old=d.categories.map(validateSingle),common=old.find(c=>c.eventCommon)?.eventCommon;
+  if(common)for(const c of a){c.eventCommon={...common};c.cfg.title=common.title;c.cfg.courts=Math.min(+c.cfg.courts,+common.courts)}
+  old.forEach((c,i)=>{const idx=legacyCategoryIndex(i,c);c.cfg.type=eventType(idx);a[idx]=c});return a;
+ }
+ const a=emptyCategories(),c=validateSingle(d),idx=legacyCategoryIndex(legacyIndex%BASE_CATEGORIES.length,c);c.cfg.type=eventType(idx);a[idx]=c;return a;
+}
+function anyDraw(){return categoryStates.some(s=>!!s.made);}
+function hasData(a){return a.some(s=>s.made||s.cfg.list||s.cfg.title||s.entries.length);}
+function cleanState(){categoryStates[categoryIndex]=S;return {schema:8,categories:categoryStates.map(singleClean)};}
+function publicState(s,showNames){const d=cleanState();d.categories=d.categories.map((c,i)=>{if(!c.made)return singleClean(blankCategory(i));c.cfg.list='';c.entries=c.entries.map(e=>({id:e.id,no:String(e.no??''),name:showNames?String(e.name??''):'',aff:showNames?String(e.aff??''):''}));return c});return d;}
+function decodeState(payload){return unpack(JSON.parse(payload));}
+function canonical(a){return JSON.stringify({schema:8,categories:a.map(singleClean)});}
+document.getElementById('categorybuttons').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;const sel=$('#category');sel.value=b.dataset.category;sel.dispatchEvent(new Event('change'));});
+function categoryTitle(){return (S.cfg.title||'Kendo Tournament')+' — '+CATEGORY_LABELS[categoryIndex];}
+let viewerIndex28=null;
+function categoryUI(){const sel=$('#category'),available=viewerIndex28!==null||categoryStates.some(c=>c.made);for(const o of sel.options){o.hidden=available&&!(viewerIndex28!==null?Object.hasOwn(viewerIndex28,+o.value):categoryStates[+o.value].made);o.disabled=o.hidden}for(const g of sel.querySelectorAll('optgroup'))g.hidden=available&&[...g.querySelectorAll('option')].every(o=>o.hidden);sel.value=String(categoryIndex);const c=categoryStates.map((s,i)=>i===categoryIndex?S:s);$('#categorynote').textContent=viewerIndex28!==null?Object.entries(viewerIndex28).map(([i,x])=>CATEGORY_LABELS[i].split(' / ')[0]+': '+x.entries+' ✓').join(' ｜ '):c.map((s,i)=>CATEGORY_LABELS[i].split(' / ')[0]+': '+(s.made?s.entries.length+' ✓':s.cfg.list.trim()?s.cfg.list.trim().split(/\n/).filter(x=>x.trim()).length+' 登録':'—')).join(' ｜ ');}
+
+S.tab='ord';categoryStates[0]=S;
+const save=()=>{};
+const P=i=>String.fromCharCode(65+i);
+const ml=m=>({'メ':'M','コ':'K','ド':'D','ツ':'T','反':'H','〇':'〇'})[m]||m; /* 保存値は変えず表示だけ英字 */
+const foulMarks=(r,k)=>'▲'.repeat(Math.max(0,Math.min(4,Number(r.fouls?.[k])||0)));
+const firstSide=r=>{if(!r.a?.length&&!r.b?.length)return null;if([...(r.a||[]),...(r.b||[])].includes('〇'))return null;if(r.first==='a'||r.first==='b')return r[r.first].length?r.first:null;if(r.a.length&&!r.b.length)return 'a';if(r.b.length&&!r.a.length)return 'b';return null;};
+const circled=m=>({'M':'Ⓜ','K':'Ⓚ','D':'Ⓓ','T':'Ⓣ','H':'Ⓗ'})[m]||m+'\u20dd';
+const sideMarks=(r,k)=>r[k].map((m,i)=>i===0&&firstSide(r)===k?circled(ml(m)):ml(m)).join('')+(foulMarks(r,k)?' '+foulMarks(r,k):'');
+const sideMarksHTML=(r,k)=>{const first=firstSide(r);return r[k].map((m,i)=>i===0&&first===k?`<span class="first-ippon" aria-label="先取 ${esc(ml(m))}">${esc(ml(m))}</span>`:esc(ml(m))).join('')+(foulMarks(r,k)?' '+foulMarks(r,k):'');};
+const ord=n=>n+(['st','nd','rd'][n-1]||'th');
+const name=id=>{const e=S.entries[id];return(e.no?`<b class="num">${esc(e.no)}</b> `:'')+esc(e.name)};
+/* 1行を「選手No., 選手名, 所属」に分ける（カンマ・タブ、または No. の後の空白） */
+function parseList(text){
+  return text.split('\n').map(l=>l.trim()).filter(Boolean).map((l,id)=>{
+    let x=l.split(/[,，、\t]/).map(s=>s.trim());
+    if(x.length<2)x=(l.match(/^(\S+)[\s　]+(.+)$/)||['',l]).slice(1);
+    return{id,no:(x[0]||'').normalize('NFKC'),name:x[1]||'',aff:x[2]||''};
+  });
+}
+function listError(entries){
+  const bad=entries.find(e=>!/^[A-Za-z]{0,3}-?\d+$/.test(e.no)||!e.name);
+  if(bad)return`Line ${bad.id+1}: enter as "No.,Name".`;
+  const dup=entries.find(e=>entries.findIndex(o=>o.no===e.no)!==e.id);
+  return dup?`Competitor No.${dup.no} is used more than once.`:'';
+}
+const team=()=>S.made.type==='team';
+
+const teamPositions=n=>n===7?['Senpo / 先鋒','Jiho / 次鋒','Goken / 五将','Chuken / 中堅','Sampo / 三将','Fukusho / 副将','Taisho / 大将']:['Senpo / 先鋒','Jiho / 次鋒','Chuken / 中堅','Fukusho / 副将','Taisho / 大将'];
+const boutWinner=b=>b.a.length>b.b.length?'a':b.b.length>b.a.length?'b':'draw';
+function teamTotals(bouts){return bouts.reduce((t,b)=>{const w=boutWinner(b);t.wa+=+(w==='a');t.wb+=+(w==='b');t.pa+=b.a.length;t.pb+=b.b.length;return t},{wa:0,wb:0,pa:0,pb:0});}
+function teamBi(label){const [en,...ja]=label.split(' / ');return `<span class="team-bi" data-raw>${esc(en)}${ja.length?`<small>${esc(ja.join(' / '))}</small>`:''}</span>`;}
+function teamDetail(r,html=false){if(!r?.bouts)return '';const marks=html&&typeof sideMarksHTML==='function'?sideMarksHTML:sideMarks;const cell=(b,k,i)=>{const p=String(r.lineup?.[k]?.[i]||''),m=marks(b,k)||'−';return p?(html?'<span class="player-name">'+esc(p)+'</span>'+m:p+'  '+m):m};const rows=r.bouts.map((b,i)=>[teamPositions(r.bouts.length)[i],cell(b,'a',i),cell(b,'b',i)]);if(r.rep)rows.push(['Decider / 代表決定戦',marks(r.rep,'a')||'−',marks(r.rep,'b')||'−']);return html?`<details class="team-detail"><summary>Bout results / 個別結果</summary><table><tr><th>Position / 順</th><th>Red / 赤</th><th>White / 白</th></tr>${rows.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></details>`:rows;}
+function flipBout(r){const x={...r,a:r.b,b:r.a};if(r.fouls)x.fouls={a:r.fouls.b||0,b:r.fouls.a||0};if(r.first)x.first=r.first==='a'?'b':'a';if(r.ipponOrder)x.ipponOrder=r.ipponOrder.map(k=>k==='a'?'b':'a');return x;}
+
+
+/* ---- 抽選 ---- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(entries,n){
+  const cap=Array.from({length:n},(_,i)=>Math.floor(entries.length/n)+(i<entries.length%n?1:0));
+  const pools=cap.map(()=>[]),g={};
+  shuffle([...entries]).forEach(e=>(g[e.aff||'#'+e.id]??=[]).push(e));
+  Object.values(g).sort((a,b)=>b.length-a.length).flat().forEach(e=>{
+    const same=i=>pools[i].filter(id=>e.aff&&entries[id].aff===e.aff).length;
+    const i=shuffle(cap.map((_,i)=>i)).filter(i=>pools[i].length<cap[i])
+      .sort((x,y)=>same(x)-same(y)||(cap[y]-pools[y].length)-(cap[x]-pools[x].length))[0];
+    pools[i].push(e.id);
+  });
+  return pools.map(shuffle);
+}
+/* 総当たりの試合順（連戦をなるべく避ける円卓法） */
+function rounds(ids){
+  const a=[...ids];if(a.length%2)a.push(null);
+  const out=[];
+  for(let r=0;r<a.length-1;r++){
+    const m=[];for(let i=0;i<a.length/2;i++){const x=a[i],y=a[a.length-1-i];if(x!==null&&y!==null)m.push([x,y])}
+    out.push(m);a.splice(1,0,a.pop());
+  }
+  return out;
+}
+/* 赤白の交換が最少になる試合順と赤白（人数ごとに一度だけ計算） */
+const TPL={};
+function template(n){
+  if(TPL[n])return TPL[n];
+  const base=rounds([...Array(n).keys()]).flat();
+  if(n>8){ /* 大人数は試合順をそのままに、赤白だけ最適化 */
+    const m=base.map(x=>[...x]),mine=[...Array(n)].map((_,p)=>m.filter(x=>x.includes(p)));
+    const cost=p=>mine[p].reduce((v,x,i,a)=>v+(i&&(x[0]===p)!==(a[i-1][0]===p)),0);
+    for(let again=true;again;){again=false;
+      for(const x of m){const[a,b]=x,before=cost(a)+cost(b);x.reverse();if(cost(a)+cost(b)<before)again=true;else x.reverse()}}
+    return TPL[n]=m;
+  }
+  let beam=[{mask:0,col:Array(n).fill(0),cnt:Array(n).fill(0),prev:[],cost:0,seq:[]}];
+  const width=n>6?700:2000;
+  for(let step=0;step<base.length;step++){
+    const next=new Map();
+    for(const st of beam)base.forEach(([i,j],k)=>{
+      if(st.mask&1<<k)return;
+      for(const[r,w]of[[i,j],[j,i]]){
+        let c=st.cost+(st.col[r]===2)+(st.col[w]===1);
+        c+=100*(st.prev.includes(r)+st.prev.includes(w));
+        const cnt=[...st.cnt];cnt[r]++;cnt[w]++;
+        if(Math.max(...cnt)-Math.min(...cnt)>2)c+=.1;
+        const col=[...st.col];col[r]=1;col[w]=2;
+        const mask=st.mask|1<<k,key=mask+':'+col.join('')+':'+k,old=next.get(key);
+        if(!old||c<old.cost)next.set(key,{mask,col,cnt,prev:[r,w],cost:c,seq:[...st.seq,[r,w]]});
+      }
+    });
+    beam=[...next.values()].sort((a,b)=>a.cost-b.cost).slice(0,width);
+  }
+  return TPL[n]=beam[0]?.seq||[];
+}
+function poolMatches(ids){
+  const m=template(ids.length).map(([a,b])=>[ids[a],ids[b]]),h=Math.max(1,ids.length>>1),out=[];
+  for(let i=0;i<m.length;i+=h)out.push(m.slice(i,i+h));
+  return out;
+}
+/* 以前の版で入力した結果は、赤白が逆なら入れ替えて引き継ぐ */
+function normalize(){
+  schedule().forEach(m=>{const k=m.b+'-'+m.a;if(!S.res[m.key]&&S.res[k]){S.res[m.key]=flip(S.res[k]);delete S.res[k]}});
+}
+function schedule(){
+  const c=S.made.courts,per=S.pools.map(poolMatches),list=[];
+  for(let k=0;k<c;k++){
+    let no=0;const mine=per.map((r,i)=>({r,i})).filter(x=>courtOfPool(x.i)===k);
+    const max=Math.max(0,...mine.map(x=>x.r.length));
+    for(let r=0;r<max;r++)mine.forEach(x=>(x.r[r]||[]).forEach(([a,b])=>list.push({pool:x.i,court:courtIds29(S)[k],no:++no,a,b,key:a+'-'+b})));
+  }
+  return list;
+}
+/* ---- コート割り ---- */
+/* トーナメント表をブロックに分け、ブロックごとに担当コートを決める */
+/* split: 予選から2名通過のとき、左右どちらの山にも各コートの枠を作る（1位も2位も予選と同じコートで戦える） */
+function blocks(size,c,split){
+  let B=1;while(B<c)B*=2;if(split&&c>1)B*=2;B=Math.max(1,Math.min(B,size/2));
+  return{B,width:size/B,map:!split&&c===3&&B===4?[0,0,1,2]:Array.from({length:B},(_,b)=>b%c)};
+}
+// Ver.29 physical courts: old draws keep their original numbering.
+function validCourtIds29(ids,n,max=6){return Array.isArray(ids)&&ids.length===+n&&ids.length>0&&ids.every((x,i)=>Number.isInteger(x)&&x>=1&&x<=max&&(!i||x>ids[i-1]))}
+function courtIds29(c){const n=Number(c.made?.courts||c.cfg?.courts)||1,ids=c.made?.courtIds29;return validCourtIds29(ids,n)?ids:Array.from({length:n},(_,i)=>i+1)}
+const pow2=q=>{let s=1;while(s<q)s*=2;return s};
+/* 予選の試合数がコート間でそろうようにリーグを割り振る */
+function poolCourts(sizes,c){
+  const load=Array(c).fill(0),num=Array(c).fill(0);
+  const court=sizes.map(m=>{let k=0;for(let j=1;j<c;j++)if(load[j]<load[k]||(load[j]===load[k]&&num[j]<num[k]))k=j;load[k]+=m*(m-1)/2;num[k]++;return k});
+  return new Set(sizes).size===1?court.sort():court;
+}
+/* v12: keep leagues together; minimize projected total match-count gap, then preliminary gap. */
+const finalCourt277=c=>c%2===1?Math.floor(c/2):0;
+const finalCourt278=c=>Math.floor((c-1)/2);
+function balancedPoolCourts(sizes,c,adv,third){
+  const w=sizes.map(n=>n*(n-1)/2),q=sizes.length*adv;
+  const a=poolCourts(sizes,c);if(c<2)return a;
+  const merit=a=>{const load=Array(c).fill(0);a.forEach((k,i)=>load[k]+=w[i]);
+    const preGap=Math.max(...load)-Math.min(...load),preMax=Math.max(...load);
+    const x=[...load];if(q>1)x[finalCourt278(c)]++; // Reserve the final on the designated court.
+    for(let j=0;j<Math.max(0,q-2)+(third==='1'&&q>=4?1:0);j++){
+      let k=0;for(let t=1;t<c;t++)if(x[t]<x[k])k=t;x[k]++;
+    }
+    return [Math.max(...x)-Math.min(...x),Math.max(...x),preGap,preMax,load.reduce((v,n)=>v+n*n,0)];
+  };
+  const better=(x,y)=>{for(let i=0;i<x.length;i++){if(x[i]!==y[i])return x[i]<y[i]}return false};
+  for(let step=0;step<100;step++){
+    let best=merit(a),next=null;
+    for(let i=0;i<a.length;i++)for(let k=0;k<c;k++)if(k!==a[i]){
+      const b=[...a];b[i]=k;const v=merit(b);if(better(v,best)){best=v;next=b;}
+    }
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]!==a[j]){
+      const b=[...a];[b[i],b[j]]=[b[j],b[i]];const v=merit(b);if(better(v,best)){best=v;next=b;}
+    }
+    if(!next)break;a.splice(0,a.length,...next);
+  }
+  return a;
+}
+/* 通過者の配置：同リーグの1位・2位は必ず別の山（最優先）、次に自コート内で完結 */
+function courtSlots(n,adv,c,pc){
+  const q=n*adv,size=pow2(q),R=Math.log2(size),{width,map}=blocks(size,c,adv>1);
+  const items=[];for(let r=0;r<adv;r++)for(let i=0;i<n;i++)items.push({pool:i,rank:r});
+  while(items.length<size)items.push(null);
+  const meet=(a,b)=>32-Math.clz32(a^b);
+  const cost=a=>{let v=0;
+    for(let p=0;p<size;p++){const x=a[p];if(!x)continue;
+      const k=map[p/width|0];if(k!==pc[x.pool])v+=(x.rank?1000:3000)+Math.abs(k-pc[x.pool])*5;
+      for(let o=p+1;o<size;o++){const z=a[o];if(!z||z.pool!==x.pool)continue;
+        if(x.rank<2&&z.rank<2){if(meet(p,o)<R)v+=1e6}else v+=meet(p,o)===1?2e4:(R-meet(p,o))*200}} /* 3位は同リーグと初戦で当てない */
+    for(let p=0;p+1<size;p+=2){const x=a[p],y=a[p+1];
+      if(!x&&!y)v+=1e7;else if(!x||!y)v+=(x||y).rank*30;
+      else{if(x.rank===y.rank&&adv>1)v+=50;}}
+    return v};
+  let best=null,bv=Infinity;
+  for(let t=0;t<(size>32?3:12);t++){
+    const a=t?shuffle([...items]):[...items];let v=cost(a);
+    for(let again=true;again;){again=false;
+      for(let i=0;i<size;i++)for(let j=i+1;j<size;j++){[a[i],a[j]]=[a[j],a[i]];const w=cost(a);if(w<v){v=w;again=true}else[a[i],a[j]]=[a[j],a[i]]}}
+    if(v<bv){bv=v;best=a}
+  }
+  return best;
+}
+const courtOfPool=i=>S.made.poolCourt?.[i]??i%S.made.courts;
+const mno=m=>`Court ${m.court} Match ${m.no}`;
+/* ---- 勝敗 ---- */
+function matchReady(kind,m){return kind==='res'||(!m.skip&&m.x?.id!=null&&m.y?.id!=null)}
+function matchIdentity(kind,m){return kind==='res'?[m.a,m.b,m.court,false]:[m.x?.id??null,m.y?.id??null,m.court,!!m.swap]}
+function holdFor(c,kind,m){const h=c.matchHolds?.[kind+':'+m.key];return h&&matchReady(kind,m)&&!(kind==='res'?c.res[m.key]:m.r)&&JSON.stringify(h.match)===JSON.stringify(matchIdentity(kind,m))?h:null}
+function score(r){ // [勝者数A,勝者数B,本数A,本数B]
+  if(team()){const t=r.bouts?teamTotals(r.bouts):r;return[t.wa,t.wb,t.pa,t.pb];}
+  const x=r.a.length,y=r.b.length;return[+(x>y),+(y>x),x,y];
+}
+function teamScoreHTML(r,headers=false){
+  const [wa,wb,pa,pb]=score(r);
+  const row=(a,b,en,ja)=>`<span class="score-num score-red">${a}</span><span class="score-label">${ja}<small>${en}</small></span><span class="score-num score-white">${b}</span>`;
+  return `<span class="team-score" data-raw>${headers?'<span class="score-side red">Red / 赤</span><span></span><span class="score-side">White / 白</span>':''}${row(wa,wb,'Bouts won','勝者数')}${row(pa,pb,'Ippon','一本数')}${r.dec?`<span class="score-dec">Rep / 代表戦：${r.dec==='a'?'Red / 赤':'White / 白'}</span>`:''}</span>`;
+}
+function teamBracketScore(r,side){
+  const [wa,wb,pa,pb]=score(r);
+  return `<span class="team-bracket-score" data-raw><span>${side==='a'?wa:wb} 勝 / W</span><span>${side==='a'?pa:pb} 本 / I</span></span>`;
+}
+function winner(r){
+  if(!r)return null;const[wa,wb,pa,pb]=score(r);
+  if(wa!==wb)return wa>wb?'a':'b';
+  if(pa!==pb)return pa>pb?'a':'b';
+  return r.dec||'draw';
+}
+function text(r,html=false){
+  if(!r)return'Pending / 未実施';
+  const tag=r.dec?(team()?'Rep':'Hantei'):'';
+  if(team())return`${r.wa}(${r.pa}) - ${r.wb}(${r.pb})${tag?' '+tag+(r.dec==='a'?'Red':'White'):''}`;
+  if(!r.a.length&&!r.b.length&&!r.dec&&!r.fouls?.a&&!r.fouls?.b)return'Draw';
+  const marks=html?sideMarksHTML:sideMarks;
+  return`${marks(r,'a')||'-'} : ${marks(r,'b')||'-'}${tag?' '+tag+(r.dec==='a'?'Red':'White'):''}`;
+}
+function standings(i,matches){
+  const t={};S.pools[i].forEach(id=>t[id]={id,w:0,l:0,d:0,v:0,f:0,g:0});
+  const ms=matches.filter(m=>m.pool===i);let done=0;
+  ms.forEach(m=>{
+    const r=S.res[m.key];if(!r)return;done++;
+    const[wa,wb,pa,pb]=score(r),res=winner(r),A=t[m.a],B=t[m.b];
+    A.v+=wa;B.v+=wb;A.f+=pa;A.g+=pb;B.f+=pb;B.g+=pa;
+    if(res==='draw'){A.d++;B.d++}else{const[W,L]=res==='a'?[A,B]:[B,A];W.w++;L.l++}
+  });
+  // Match wins, match draws, total ippon. No points, bout wins or ippon conceded as tiebreakers.
+  const cmp=(x,y)=>y.w-x.w||y.d-x.d||y.f-x.f;
+  const groups=[];Object.values(t).sort((x,y)=>cmp(x,y)||x.id-y.id).forEach(r=>{
+    const g=groups.at(-1);g&&!cmp(g[0],r)?g.push(r):groups.push([r]);
+  });
+  const complete=done===ms.length;
+  // Invalidate decisions after any relevant match result change, including head-to-head.
+  const sig=JSON.stringify(['wins-draws-ippon-v16',ms.map(m=>[m.key,S.res[m.key]?score(S.res[m.key]):null,winner(S.res[m.key])])]);
+  const fix=S.fix?.[i]?.sig===sig?S.fix[i].blocks||{}:{};
+  const draft=S.ord?.[i]?.sig===sig?S.ord[i].blocks||{}:{};
+  const sameIds=(a,b)=>Array.isArray(a)&&a.length===b.length&&new Set(a).size===b.length&&a.every(id=>b.includes(id));
+  const rows=[],ties=[],decisions=[];
+  for(let g of groups){
+    const ids=g.map(r=>r.id),key=ids.slice().sort((a,b)=>a-b).join('-'),from=rows.length,to=from+g.length-1;
+    let resolved=g.length===1;
+    if(g.length===2){
+      const m=ms.find(m=>(m.a===ids[0]&&m.b===ids[1])||(m.a===ids[1]&&m.b===ids[0]));
+      const w=m&&winner(S.res[m.key]);
+      if(w==='a'||w==='b'){const winning=w==='a'?m.a:m.b;if(g[1].id===winning)g.reverse();resolved=true}
+    }
+    if(!resolved&&complete&&sameIds(fix[key],ids)){
+      g=fix[key].map(id=>t[id]);resolved=true;decisions.push({key,from,to,ids:g.map(r=>r.id)});
+    }
+    if(!resolved&&complete){
+      if(sameIds(draft[key],ids))g=draft[key].map(id=>t[id]);
+      ties.push({key,from,to,ids:g.map(r=>r.id)});
+    }
+    g.forEach((r,k)=>{r.rank=resolved?from+k+1:from+1;r.tied=!resolved;rows.push(r)});
+  }
+  return{rows,done,total:ms.length,complete,ties,decisions,sig,ready:complete&&ties.length===0};
+}
+function leagueRank(r,s){return s.done?(r.tied?'='+r.rank:r.rank):'–';}
+function leagueTieUI(s,i){
+  const range=b=>b.from+1+'–'+(b.to+1);
+  return s.ties.map(b=>`<div class="msg" data-raw>Places ${range(b)} tied · 決定戦待ち：${b.ids.map(name).join(' / ')}</div>`)
+   .concat(s.decisions.map(b=>`<div class="note" data-raw>Playoff confirmed / 決定戦確定：${b.ids.map((id,k)=>`${b.from+k+1}. ${name(id)}`).join(' → ')}</div>`)).join('');
+}
+/* ---- トーナメント ---- */
+function slots(){
+  const n=S.pools.length,adv=S.made.adv,q=n*adv;
+  let size=1;while(size<q)size*=2;
+  let order=[1];while(order.length<size){const L=order.length*2;order=order.flatMap(s=>[s,L+1-s])}
+  const posOf=s=>order.indexOf(s),meet=(x,y)=>32-Math.clz32(posOf(x)^posOf(y));
+  const seed=[];for(let r=0;r<adv;r++)for(let i=0;i<n;i++)seed.push({pool:i,rank:r});
+  const val=()=>{let v=0;for(let i=0;i<q;i++)for(let j=i+1;j<q;j++)if(seed[i].pool===seed[j].pool)v+=meet(i+1,j+1)*100-1;return v};
+  for(let again=true;again;){again=false;
+    for(let i=n;i<q;i++)for(let j=i+1;j<q;j++){const b=val();[seed[i],seed[j]]=[seed[j],seed[i]];if(val()>b)again=true;else[seed[i],seed[j]]=[seed[j],seed[i]]}}
+  return order.map(s=>s<=q?seed[s-1]:null);
+}
+function direct(entries){
+  const n=entries.length;let size=1;while(size<n)size*=2;
+  let order=[1];while(order.length<size){const L=order.length*2;order=order.flatMap(s=>[s,L+1-s])}
+  const seed=shuffle(entries.map(e=>e.id)),meet=(x,y)=>32-Math.clz32(order.indexOf(x+1)^order.indexOf(y+1));
+  const cost=()=>{let v=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=entries[seed[i]].aff;if(a&&a===entries[seed[j]].aff)v+=4**(8-meet(i,j))}return v};
+  let best=cost();
+  for(let again=true;again&&best;){again=false;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){[seed[i],seed[j]]=[seed[j],seed[i]];const c=cost();if(c<best){best=c;again=true}else[seed[i],seed[j]]=[seed[j],seed[i]]}}
+  return order.map(s=>s<=n?seed[s-1]:null);
+}
+/* v13: assign contiguous knockout subtrees to courts; merge only into a child court. */
+const mountainCache=new Map();
+function mountainPlan(seed,c,pre,thirdFlag){
+  const sig=JSON.stringify([seed.map(x=>!x.bye),c,pre,thirdFlag]);
+  if(mountainCache.has(sig))return mountainCache.get(sig);
+  let row=seed.map(x=>x.bye?null:{count:0}),r=0;
+  while(row.length>1){const next=[];for(let i=0;i<row.length;i+=2){const a=row[i],b=row[i+1];next.push(!a?b:!b?a:{key:r+'_'+i/2,count:a.count+b.count+1,kids:[a,b]});}row=next;r++;}
+  const top=row[0];if(!top?.count)return {};
+  const real=n=>n.kids?.filter(x=>x.count)||[];
+  // Avoid exponential enumeration below the required depth: at most six blocks.
+  function fronts(n,budget){const out=[[n]],k=real(n);if(budget>1&&k.length===2)for(let l=1;l<budget;l++)for(const a of fronts(k[0],l))for(const b of fronts(k[1],budget-l))if(a.length+b.length<=budget)out.push([...a,...b]);return out;}
+  let best=null,bestScore=null;
+  const better=(a,b)=>!b||a.some((v,i)=>v!==b[i]&&a.slice(0,i).every((x,j)=>x===b[j])&&v<b[i]);
+  const assignAll=(n,k,m)=>{if(!n.count)return;m[n.key]=k;for(const x of n.kids)assignAll(x,k,m);};
+  const seenFronts=new Set();
+  for(const f of fronts(top,c)){
+    const frontKey=f.map(n=>n.key).join(",");if(seenFronts.has(frontKey))continue;seenFronts.add(frontKey);
+    if(c>4){
+      // Enumerate merge patterns once using block indices, then evaluate court permutations.
+      const ids=new Map(f.map((n,j)=>[n,j]));
+      function patterns(n){
+        if(!n.count)return [{court:null,map:{},moves:0}];
+        if(ids.has(n))return [{court:ids.get(n),map:{},moves:0}];
+        const out=[];for(const a of patterns(n.kids[0]))for(const b of patterns(n.kids[1]))for(const k of new Set([a.court,b.court].filter(x=>x!==null))){
+          out.push({court:k,map:{...a.map,...b.map,[n.key]:k},moves:a.moves+b.moves+Number(a.court!==null&&a.court!==k)+Number(b.court!==null&&b.court!==k)});
+        }return out;
+      }
+      const semi=real(top),plans=patterns(top).map(v=>{
+        const counts=f.map(n=>n.count);for(const k of Object.values(v.map))counts[k]++;
+        const thirds=thirdFlag==='1'&&semi.length===2?[...new Set(semi.map(n=>v.map[n.key]??ids.get(top)??ids.get(n)))]:[null];
+        return {...v,counts,thirds};
+      });
+      function tryLabels(labels){
+        if(labels.length<f.length){for(let k=0;k<c;k++)if(!labels.includes(k))tryLabels([...labels,k]);return;}
+        if(!labels.includes(0))return;
+        for(const v of plans){if(labels[v.court]!==0)continue;
+          const load=[...pre];v.counts.forEach((n,j)=>load[labels[j]]+=n);
+          for(const t of v.thirds){const x=[...load];if(t!==null)x[labels[t]]++;
+            const cost=[Math.max(...x)-Math.min(...x),Math.max(...x),v.moves,x.reduce((sum,z)=>sum+z*z,0)];
+            if(better(cost,bestScore)){const m={};f.forEach((n,j)=>assignAll(n,labels[j],m));for(const [key,k] of Object.entries(v.map))m[key]=labels[k];if(t!==null)m.third=labels[t];bestScore=cost;best=m;}
+          }
+        }
+      }tryLabels([]);continue;
+    }
+    const choose=(i,labels)=>{if(i<f.length){for(let k=0;k<c;k++)if(!labels.includes(k))choose(i+1,[...labels,k]);return;}if(!labels.includes(0))return;
+      const fixed=new Map(f.map((n,j)=>[n,labels[j]]));
+      function variants(n){if(!n.count)return [{court:null,map:{},moves:0}];if(fixed.has(n)){const k=fixed.get(n),m={};assignAll(n,k,m);return [{court:k,map:m,moves:0}];}
+        const out=[];for(const a of variants(n.kids[0]))for(const b of variants(n.kids[1]))for(const k of new Set([a.court,b.court].filter(x=>x!==null))){
+          const m={...a.map,...b.map,[n.key]:k};out.push({court:k,map:m,moves:a.moves+b.moves+Number(a.court!==null&&a.court!==k)+Number(b.court!==null&&b.court!==k)});
+        }return out;}
+      for(const v of variants(top)){if(v.court!==0)continue;const load=[...pre];for(const k of Object.values(v.map))load[k]++;
+        const semi=real(top);const thirds=thirdFlag==='1'&&semi.length===2?[...new Set(semi.map(n=>v.map[n.key]))]:[null];
+        for(const t of thirds){const x=[...load],m={...v.map};if(t!==null){x[t]++;m.third=t;}const cost=[Math.max(...x)-Math.min(...x),Math.max(...x),v.moves,x.reduce((s,z)=>s+z*z,0)];if(better(cost,bestScore)){bestScore=cost;best=m;}}
+      }
+    };choose(0,[]);
+  }
+  if(mountainCache.size>100)mountainCache.clear();mountainCache.set(sig,best||{});return best||{};
+}
+/* v14: exact knockout quotas; keep court transitions one-directional via postorder blocks. */
+const balancedKoCache265=new Map();
+function balancedKnockout265(seed,c,pre,thirdFlag,finalCourt=0,totalBalance29=false){
+  const sig=JSON.stringify([seed.map(x=>!x.bye),c,pre,thirdFlag,finalCourt,totalBalance29]);
+  if(balancedKoCache265.has(sig))return balancedKoCache265.get(sig);
+  let row=seed.map(x=>x.bye?null:{count:0}),r=0;
+  const nodes=[];
+  while(row.length>1){
+    const next=[];
+    for(let i=0;i<row.length;i+=2){
+      const a=row[i],b=row[i+1];
+      if(!a||!b){next.push(a||b);continue}
+      const n={key:r+'_'+i/2,round:r,index:nodes.length,count:a.count+b.count+1,kids:[a,b]};
+      nodes.push(n);next.push(n);
+    }
+    row=next;r++;
+  }
+  const top=row[0];if(!top?.count)return {};
+  // A third-place bout exists only when both actual semifinals are played.
+  const third=thirdFlag==='1'&&top.round===r-1&&top.kids.every(k=>k.count&&k.round===top.round-1);
+  const total=nodes.length+Number(third),q=Math.floor(total/c),extra=total%c;
+  const quotas=Array(c).fill(q),labels=Array.from({length:c},(_,i)=>i).sort((a,b)=>(pre[a]||0)-(pre[b]||0)||a-b);
+  // Ensure the designated final court receives a match even when there are fewer matches than courts.
+  if(totalBalance29){quotas.fill(0);quotas[finalCourt]=1;for(let j=1;j<total;j++){const k=Array.from({length:c},(_,k)=>k).sort((a,b)=>pre[a]+quotas[a]-pre[b]-quotas[b]||quotas[a]-quotas[b]||a-b)[0];quotas[k]++}}
+  else if(q===0&&extra){quotas[finalCourt]++;for(const k of labels.filter(k=>k!==finalCourt).slice(0,extra-1))quotas[k]++}
+  else for(const k of labels.slice(0,extra))quotas[k]++;
+  const active=labels.filter(k=>k!==finalCourt&&quotas[k]>0),orders=[];
+  function permute(rest,chosen){if(!rest.length){orders.push([...chosen,finalCourt]);return}for(let i=0;i<rest.length;i++)permute(rest.filter((_,j)=>j!==i),[...chosen,rest[i]])}
+  permute(active,[]);
+  const allNodes=third?[...nodes,{key:'third',round:top.round,index:nodes.length}]:nodes;
+  const edges=nodes.flatMap(n=>n.kids.filter(k=>k.count).map(k=>[k.index,n.index]));
+  if(third)for(const k of top.kids)edges.push([k.index,nodes.length]);
+  let best=null,bestScore=null;
+  const better=(a,b)=>!b||a.some((v,i)=>v!==b[i]&&a.slice(0,i).every((x,j)=>x===b[j])&&v<b[i]);
+  // Deterministic traversal alternatives spread early-round matches across courts,
+  // while every rootward path visits consecutive blocks in one direction.
+  for(let variant=0;variant<24;variant++){
+    const seq=[];
+    const walk=n=>{if(!n.count)return;const reverse=variant===1||(variant>1&&((Math.imul(n.index+1,1103515245)^Math.imul(variant,2654435761))>>>((variant+n.round)%23)&1));
+      const [a,b]=n.kids;walk(reverse?b:a);walk(reverse?a:b);seq.push(n.index)};
+    walk(top);
+    if(third)seq.splice(seq.length-1,0,nodes.length);
+    for(const order of orders){
+      const allocation=Array(total),rounds=Array.from({length:r},()=>Array(c).fill(0));
+      let cursor=0;for(const k of order)for(let j=0;j<quotas[k];j++){const i=seq[cursor++];allocation[i]=k;rounds[allNodes[i].round][k]++}
+      let transfers=0;for(const [a,b] of edges)if(allocation[a]!==allocation[b])transfers++;
+      const prefix=Array(c).fill(0);let maxGap=0,sumGap=0;
+      for(const counts of rounds){counts.forEach((v,k)=>prefix[k]+=v);const gap=Math.max(...prefix)-Math.min(...prefix);maxGap=Math.max(maxGap,gap);sumGap+=gap}
+      const score=[2*transfers+maxGap,transfers,maxGap,sumGap];
+      if(better(score,bestScore)){bestScore=score;best=Object.fromEntries(allNodes.map(n=>[n.key,allocation[n.index]]))}
+    }
+  }
+  if(balancedKoCache265.size>=80)balancedKoCache265.clear();balancedKoCache265.set(sig,best||{});return best||{};
+}
+
+function bracket(st){
+  let level=S.made.pre===false?S.made.slots.map(id=>id==null?{bye:true}:{id}):(S.made.koSlots||slots()).map(s=>{
+    if(!s)return{bye:true};
+    const p=st[s.pool];
+    return{pool:s.pool,id:p.ready?p.rows[s.rank].id:null,label:`Group ${P(s.pool)} ${ord(s.rank+1)}`};
+  });
+  const all=[];let r=0,third=null;
+  const size=level.length,c=S.made.courts,{width,map}=blocks(size,c,S.made.pre!==false&&S.made.adv>1),used=Array(c).fill(0);
+  schedule().forEach(m=>used[courtIds29(S).indexOf(m.court)]++);
+  const finalCourt=[16,17].includes(S.made.balanceVersion)?finalCourt278(c):S.made.balanceVersion===15?finalCourt277(c):0;
+  const mountain=[14,15,16,17].includes(S.made.balanceVersion)?balancedKnockout265(level,c,used,S.made.third,finalCourt,S.made.balanceVersion===17):S.made.balanceVersion===13?mountainPlan(level,c,used,S.made.third):null;
+  const number=(m,k)=>{if(mountain&&Object.hasOwn(mountain,m.key))k=mountain[m.key];m.court=k+1;m.no=++used[k]};
+  /* 選手が直前に試合をしたコートから選ぶ（両者が違う場合は試合数の少ない方） */
+  const from=x=>x.court??(x.pool!=null?courtOfPool(x.pool):null);
+  const pick=(x,y,other)=>{const k=[from(x),from(y)].filter(v=>v!=null);
+    if(S.made.balanceVersion!==12)return k.length?k.reduce((a,b)=>used[b]<used[a]?b:a):other;
+    // Reserve the final for Court 1. Tie-break: fewer moves, original block, lower court number.
+    const projected=t=>used[t]+(t===0?1:0);
+    return Array.from({length:c},(_,t)=>t).sort((a,b)=>projected(a)-projected(b)||k.filter(t=>t===b).length-k.filter(t=>t===a).length||Number(b===other)-Number(a===other)||a-b)[0];
+  };
+  const play=(x,y,key)=>{
+    const m={x,y,key};
+    if(x.id!=null&&y.id!=null){const k=S.ko[key];if(k&&k.a===x.id&&k.b===y.id){m.r=k.r;m.w=winner(k.r)}}
+    return m;
+  };
+  while(level.length>1){
+    const next=[],ms=[],span=2**(r+1),fin=level.length===2;
+    if(fin&&S.made.third==='1'&&all.length){
+      const lose=m=>m.w?{...(m.w==='a'?m.y:m.x)}:{id:null,label:'Loser of Court '+courtIds29(S)[m.court-1]+' Match '+m.no};
+      const[a,b]=all.at(-1);if(!a.skip&&!b.skip){third=play(lose(a),lose(b),'third');number(third,pick({court:a.court-1},{court:b.court-1},0))}
+    }
+    for(let i=0;i<level.length;i+=2){
+      const x=level[i],y=level[i+1],m=play(x,y,r+'_'+i/2);
+      if(x.bye||y.bye){const z=x.bye?y:x;m.skip=z;next.push(z)}
+      else{
+        /* Final court follows the saved allocation version. */
+        number(m,fin?finalCourt:pick(x,y,map[(i/2*span)/width|0]));
+        next.push({...(m.w?{id:(m.w==='a'?x:y).id}:{id:null,label:'Winner of Court '+courtIds29(S)[m.court-1]+' Match '+m.no}),court:m.court-1});
+      }
+      ms.push(m);
+    }
+    all.push(ms);level=next;r++;
+  }
+  /* 直前の色をできるだけ引き継ぐ。swap=true は下側が赤 */
+  const last={};let changes=0;
+  schedule().forEach(m=>{for(const[id,col]of[[m.a,1],[m.b,2]]){if(last[id]&&last[id]!==col)changes++;last[id]=col}});
+  const paint=m=>{
+    const x=m.x.id,y=m.y.id;if(x==null||y==null)return;
+    const keep=(last[x]===2)+(last[y]===1),turn=(last[x]===1)+(last[y]===2);
+    m.swap=turn<keep;m.painted=true;changes+=Math.min(keep,turn);
+    last[x]=m.swap?2:1;last[y]=m.swap?1:2;
+  };
+  all.forEach((ms,d)=>{if(d===all.length-1&&third)paint(third);ms.forEach(m=>{if(!m.skip)paint(m)})});
+  for(const m of all.flat().concat(third?[third]:[]))if(!m.skip)m.court=courtIds29(S)[m.court-1];
+  return{all,third,champ:level[0],changes};
+}
+/* ---- 表示 ---- */
+const roundName=(d,n)=>d===n-1?'Final':d===n-2?'Semifinal':d===n-3?'Quarterfinal':`Round ${d+1}`;
+let callIndex29=null,callSession29=0,callCourtCount29=0;let callerMode284=false,callerCourt284=1;
+function callMatches284(){
+ if(!S.made)return {ready:[],held:[],waiting:0,recorded:0,total:0};
+ if(S.made.pre!==false)normalize();
+ const sch=schedule(),br=bracket(S.made.pre===false?[]:S.pools.map((_,i)=>standings(i,sch))),rows=[];
+ const push=(m,kind,stage)=>{
+  if(m.skip||m.court!==callerCourt284)return;
+  const r=kind==='res'?S.res[m.key]:m.r,ready=matchReady(kind,m);
+  const a=kind==='res'?m.a:(m.swap?m.y:m.x)?.id,b=kind==='res'?m.b:(m.swap?m.x:m.y)?.id;
+  rows.push({no:m.no,stage,a,b,ready,done:!!r,held:!!holdFor(S,kind,m)});
+ };
+ sch.forEach(m=>push(m,'res','Group '+P(m.pool)+' / 予選'));
+ br.all.forEach((ms,d)=>ms.forEach(m=>push(m,'ko',roundName(d,br.all.length)+' / 決勝T')));
+ if(br.third)push(br.third,'ko','3rd place / 3位決定戦');
+ rows.sort((a,b)=>a.no-b.no);
+ return {ready:rows.filter(r=>r.ready&&!r.done&&!r.held),held:rows.filter(r=>r.held),waiting:rows.filter(r=>!r.ready&&!r.done).length,recorded:rows.filter(r=>r.done).length,total:rows.length};
+}
+function render(){
+  if(S.tab==='pool'&&(S.made?S.made.pre===false:S.cfg.fmt==='0'))S.tab='ko';
+  $('#ttl').textContent=categoryTitle();categoryUI();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+  ['set','pool','ko','ord'].forEach(t=>$('#'+t).style.display=t===S.tab?'block':'none');
+  const noPre=S.made?S.made.pre===false:S.cfg.fmt==='0';
+  $('[data-tab=pool]').hidden=noPre;$('[data-tab=ko]').textContent=noPre?'2. Knockout stage':'3. Knockout stage';$('[data-tab=ord]').textContent=noPre?'3. Order':'4. Order';
+  showPre();regList();
+  $('#pdfbar').hidden=!S.made;$('#pdfone').hidden=S.tab==='set';$('#pdfone').dataset.pdf=S.tab;$('#pdfmsg').textContent='';
+  if(!S.made){$('#pool').innerHTML=$('#ko').innerHTML=$('#ord').innerHTML='<div class="card">Waiting for published tournament / 大会の公開待ち</div>';return}
+  if(noPre){$('#pool').innerHTML='';renderKo([]);renderOrder([]);return}
+  if(ed&&!edKo){renderEdit();return}
+  normalize();
+  const sch=schedule(),st=S.pools.map((_,i)=>standings(i,sch));
+  $('#pool').innerHTML='<div class="row noprint" style="margin-bottom:10px"><button data-edit="pool">Edit groups manually</button></div>'+poolBar(st)+S.pools.map((_,i)=>{
+    const s=st[i];
+    const rows=s.rows.map((r,k)=>`<tr class="${s.ready&&k<S.made.adv?'q':''}"><td>${leagueRank(r,s)}</td><td class="n">${name(r.id)}<div class="note">${esc(S.entries[r.id].aff)}</div></td><td>${r.w}-${r.d}-${r.l}</td>${team()?`<td>${r.v}</td>`:''}<td>${r.f}</td><td>${r.g}</td></tr>`).join('');
+    const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match ${team()?'team-match':''}" data-m="${m.key}"><span class="no">Court ${m.court}${team()?' · ':'<br>'}Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${holdFor(S,'res',m)?'<span class="on-hold" data-raw>Hold / 保留</span>':team()&&S.res[m.key]?teamScoreHTML(S.res[m.key]):text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>${team()?teamDetail(S.res[m.key],true):''}` ).join('');
+    return`<div class="card pcard${poolSel==='all'||poolSel===i?'':' off'}"><h2 style="margin-top:0">Group ${P(i)} <span class="note">Court ${courtIds29(S)[courtOfPool(i)]} · ${s.done}/${s.total} matches</span></h2>
+    <div class="scroll"><table><tr><th>Rank</th><th>${team()?'Team':'Name'}</th><th>W-D-L</th>${team()?'<th data-raw>Bouts won<span class="ja">勝者数</span></th>':''}<th data-raw>Ippon<span class="ja">取得一本数</span></th><th>Lost</th></tr>${rows}</table></div>
+    ${leagueTieUI(s,i)}${ms}</div>`}).join('');
+  renderKo(st);renderOrder(st);
+}
+function poolBar(st){
+  if(poolSel!=='all'&&poolSel>=S.pools.length)poolSel=0;
+  const b=(v,label)=>`<button data-pool="${v}" class="${poolSel===v?'on':''}">${label}</button>`;
+  return`<div class="pbar noprint">${S.pools.map((_,i)=>b(i,P(i)+(st[i].ready?' ✓':''))).join('')}${b('all','All')}</div>`;
+}
+function renderOrder(st){
+  const br=bracket(st),n=br.all.length,list=[];
+  schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:'Group '+P(m.pool),a:name(m.a),b:name(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m),ready:matchReady('res',m)}));
+  const e=x=>x.id!=null?name(x.id):x.label;
+  const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r,held:!!holdFor(S,'ko',m),ready:matchReady('ko',m)});
+  br.all.forEach((ms,d)=>ms.forEach(m=>{if(!m.skip)list.push(row(m,roundName(d,n)))}));
+  if(br.third)list.push(row(br.third,'3rd place'));
+  const counts=courtIds29(S).map(k=>{const ms=list.filter(m=>m.court===k),p=ms.filter(m=>m.kind.startsWith('Group ')).length;return [k,p,ms.length-p,ms.length]});
+  const balanceSummary=`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+  $('#ord').innerHTML=balanceSummary+
+  courtIds29(S).map(k=>{
+    const ordered=list.filter(m=>m.court===k).sort((x,y)=>x.no-y.no);
+    const next=ordered.find(m=>m.ready&&!m.res&&!m.held);
+    const rows=ordered.map(m=>`<tr${m===next?' class="order-next313"':''}><td>${m.no}</td><td>${m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?(team()?teamScoreHTML(m.res):text(m.res,true)):m.held?'<span class="on-hold" data-raw>Hold / 保留</span>':m===next?'<span class="order-next-tag313" data-raw>Next<small>次の試合</small></span>':''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
+    return`<div class="card"><h2 style="margin-top:0">Court ${k}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('');
+}
+function box(m,label){
+  const mark=side=>m.painted?`<i class="mk ${(side==='a')!==m.swap?'aka':'shiro'}">${(side==='a')!==m.swap?'R':'W'}</i>`:'';
+  const line=(e,side)=>`<div class="${m.w===side?'w':e.id==null?'p':''}"><span>${mark(side)}${e.id!=null?name(e.id):e.label}</span><span class="score-marks">${m.r?(team()?teamBracketScore(m.r,side):sideMarksHTML(m.r,side)):''}</span></div>`;
+  return`<button class="box" data-k="${m.key}"><small>${m.court?mno(m)+' · ':''}${label}${holdFor(S,'ko',m)?' · Hold / 保留':''}${m.r?.dec?` (${team()?'Rep. bout':'Hantei'})`:''}</small>${line(m.x,'a')}${line(m.y,'b')}</button>`;
+}
+function podiumResults(br){
+  const n=br.all.length, final=br.all.at(-1)?.[0];
+  const valid=m=>m&&!m.skip&&(m.w==='a'||m.w==='b')&&m.x.id!=null&&m.y.id!=null;
+  const win=m=>valid(m)?(m.w==='a'?m.x.id:m.y.id):null;
+  const lose=m=>valid(m)?(m.w==='a'?m.y.id:m.x.id):null;
+  const semis=n>=2?br.all[n-2].filter(m=>!m.skip):[];
+  const bronze=br.third?[win(br.third)]:semis.map(lose);
+  return [{label:'Champion / 優勝',rank:1,ids:[win(final)]},
+    {label:'2nd place / 準優勝',rank:2,ids:[lose(final)]},
+    {label:'3rd place / 3位',rank:3,ids:bronze}];
+}
+function renderPodium(br){
+  const rows=podiumResults(br);
+  return `<div class="card podium"><h2>Final results / 大会結果</h2>${rows.map(r=>`<div class="podium-row"><div class="podium-rank"><span class="medal medal-${r.rank}">${r.rank}</span><b>${r.label}</b></div><div class="podium-names">${r.ids.length?r.ids.map(id=>`<div>${id==null?'<span class="note">Pending / 未確定</span>':name(id)}</div>`).join(''):'<span class="note">N/A / 該当なし</span>'}</div></div>`).join('')}</div>`;
+}
+function renderKo(st){
+  const br=bracket(st),n=br.all.length;S._br=br;
+  const tree=(d,i)=>{
+    const m=br.all[d][i];
+    const card=box(m,roundName(d,n));
+    /* 不戦の枠は描かず、実際に試合がある組だけを線でつなぐ */
+    const kids=d?[2*i,2*i+1].filter(j=>!br.all[d-1][j].skip):[];
+    if(!kids.length)return card;
+    if(kids.length===1)return`<div class="tree">${tree(d-1,kids[0])}<div class="join" style="width:28px"></div>${card}</div>`;
+    return`<div class="tree"><div class="kids">${kids.map(j=>`<div class="kid">${tree(d-1,j)}</div>`).join('')}</div><div class="join"></div>${card}</div>`;
+  };
+  const c=br.champ;
+  if(ed&&edKo){renderEdit();return}
+  const noPre=S.made.pre===false;
+  const same=[];
+  if(!noPre&&n){const a=S.made.koSlots||slots(),h=a.length/2;
+    S.pools.forEach((_,i)=>{const pos=a.flatMap((x,p)=>x&&x.pool===i&&x.rank<2?[p<h]:[]);if(pos.length===2&&pos[0]===pos[1])same.push(P(i))})}
+  $('#ko').innerHTML=`${same.length?`<div class="msg">Note: 1st and 2nd of group ${same.join(', ')} are in the same half.</div>`:''}${n?'<div class="row noprint" style="margin-bottom:10px"><button data-edit="ko">Edit knockout stage manually</button></div>':''}${n?renderPodium(br):''}
+  <div class="card"><div class="scroll">${n?tree(n-1,0):'Only one qualifier, so there is no knockout stage.'}</div>
+  ${br.third?`<h2>3rd place match</h2>${box(br.third,'3rd place')}`:''}
+</div>`;
+  if(team())$('#ko').insertAdjacentHTML('beforeend',br.all.flat().concat(br.third?[br.third]:[]).filter(m=>m.r?.bouts).map(m=>`<div class="card"><b>${mno(m)} · ${name(m.swap?m.y.id:m.x.id)} — ${name(m.swap?m.x.id:m.y.id)}</b>${teamDetail(m.swap?flip(m.r):m.r,true)}</div>`).join(''));
+}
+/* ---- 手動変更 ---- */
+let ed=null,pick=null,edErr='',edKo=false;
+const btn=(key,label)=>`<button data-pick="${key}" class="${pick===key?'sel':''}" style="flex:1;text-align:left">${label}</button>`;
+const who=id=>id==null?'<span class="note">(bye)</span>':`${name(id)} <span class="note">${esc(S.entries[id].aff)}</span>`;
+function renderEdit(){
+  const noPre=S.made.pre===false;
+  const item=x=>x==null?who(null):noPre?who(x):`Group ${P(x.pool)} ${ord(x.rank+1)}`;
+  const bar=`<div class="card noprint"><b>Manual edit: ${edKo?'knockout stage':'groups'}</b><p class="note">Tap two names to swap them. ${edKo?'You can also swap with a bye.':'To move someone, tap the name, then "Move here" in the target group.'}</p><div class="msg">${edErr}</div><div class="row"><button class="pri" data-edit="ok">Apply changes</button><button data-edit="cancel">Cancel</button></div></div>`;
+  const body=edKo?'<div class="card">'+Array.from({length:ed.length/2},(_,m)=>`<div class="note">Pair ${m+1}</div><div class="row" style="flex-wrap:nowrap;margin-bottom:8px">${btn('0,'+2*m,item(ed[2*m]))}${btn('0,'+(2*m+1),item(ed[2*m+1]))}</div>`).join('')+'</div>'
+    :ed.map((p,i)=>`<div class="card"><b>Group ${P(i)}</b> <span class="note">${p.length} entries</span>${p.map((id,k)=>`<div class="row" style="margin-top:6px">${btn(i+','+k,who(id))}</div>`).join('')}${pick&&+pick.split(',')[0]!==i?`<div class="row" style="margin-top:6px"><button data-move="${i}" style="flex:1">Move here</button></div>`:''}</div>`).join('');
+  $(edKo?'#ko':'#pool').innerHTML=bar+body;
+}
+function editAction(d){
+  const noPre=S.made.pre===false,list=i=>edKo?ed:ed[i];
+  edErr='';
+  if(d.edit==='pool'||d.edit==='ko'){edKo=d.edit==='ko';ed=structuredClone(!edKo?S.pools:noPre?S.made.slots:S.made.koSlots||slots());pick=null}
+  if(d.edit==='cancel'){ed=null;pick=null}
+  if(d.pick){
+    if(!pick)pick=d.pick;
+    else{const[i,k]=pick.split(',').map(Number),[j,l]=d.pick.split(',').map(Number),A=list(i),B=list(j);[A[k],B[l]]=[B[l],A[k]];pick=null}
+  }
+  if(d.move&&pick){const[i,k]=pick.split(',').map(Number);ed[+d.move].push(...ed[i].splice(k,1));pick=null}
+  if(d.edit==='ok'){
+    const need=Math.max(2,S.made.adv);
+    if(edKo){
+      if(ed.some((x,i)=>i%2===0&&x==null&&ed[i+1]==null))edErr='A pair has two byes.';
+      else{S.made[noPre?'slots':'koSlots']=ed;ed=null;pick=null}
+    }else if(ed.some(p=>p.length<need))edErr=`Each group needs at least ${need} entries.`;
+    else{
+      S.pools=ed;ed=null;pick=null;
+      /* 同じリーグに残った対戦の結果は引き継ぐ */
+      const old=S.res;S.res={};S.fix={};S.ord={};
+      schedule().forEach(m=>{const r=old[m.key],v=old[m.b+'-'+m.a];if(r)S.res[m.key]=r;else if(v)S.res[m.key]=flip(v)});
+    }
+  }
+  save();render();
+}
+function flip(r){
+  const x=team()?{wa:r.wb,wb:r.wa,pa:r.pb,pb:r.pa}:{a:r.b,b:r.a};
+  if(r.bouts)x.bouts=r.bouts.map(flipBout);if(r.rep)x.rep=flipBout(r.rep);if(r.lineup)x.lineup={a:r.lineup.b||[],b:r.lineup.a||[]};
+  if(r.dec)x.dec=r.dec==='a'?'b':'a';
+  if(r.fouls)x.fouls={a:r.fouls.b||0,b:r.fouls.a||0};
+  if(r.first==='a'||r.first==='b')x.first=r.first==='a'?'b':'a';
+  if(Array.isArray(r.ipponOrder))x.ipponOrder=r.ipponOrder.map(k=>k==='a'?'b':'a');
+  return x;
+}
+/* ---- 結果入力 ---- */
+function openDlg(a,b,cur,ko,done,swap){
+  const r=cur?structuredClone(cur):team()?{wa:0,wb:0,pa:0,pb:0}:{a:[],b:[]};
+  let err='';
+  const draw_=()=>{
+    const red=k=>(k==='a')!==!!swap;
+    const side=(k,label,id)=>`<div class="side ${red(k)?'a':'b'}"><b>${label}　${name(id)}</b>${team()?
+      [['w','Bouts won'],['p','Ippon']].map(([f,t])=>`<div class="step"><span>${t}</span><button data-s="${f+k},-1">－</button><b>${r[f+k]}</b><button data-s="${f+k},1">＋</button></div>`).join(''):
+      `<div class="row" style="margin-top:6px">${['メ','コ','ド','ツ','反'].map(w=>`<button data-i="${k},${w}">${ml(w)}</button>`).join('')}<button data-del="${k}">⌫</button></div><div style="font-size:24px;min-height:36px">${r[k].map(ml).join('　')}</div>`}</div>`;
+    const[wa,wb,pa,pb]=score(r),even=wa===wb&&pa===pb;
+    $('#dbox').innerHTML=(swap?side('b','Red',b)+side('a','White',a):side('a','Red',a)+side('b','White',b))+(ko&&even?`<div class="row">${team()?'Rep. bout':'Hantei'} winner: <button data-dec="a" class="${r.dec==='a'?'on':''}">${red('a')?'Red':'White'} ${name(a)}</button><button data-dec="b" class="${r.dec==='b'?'on':''}">${red('b')?'Red':'White'} ${name(b)}</button></div>`:'')+
+    `<div class="msg">${err}</div><div class="row"><button class="pri" data-ok="1">${!ko&&even?'Save as draw':'Save'}</button><button data-ok="0">Close</button>${cur?'<button data-ok="x">Clear result</button>':''}</div>`;
+  };
+  $('#dbox').onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;const d=t.dataset;err='';
+    if(d.s){const[f,v]=d.s.split(',');r[f]=Math.max(0,Math.min(f[0]==='w'?9:18,r[f]+ +v));delete r.dec}
+    if(d.i){const[k,w]=d.i.split(','),o=k==='a'?'b':'a';if(r[k].length<2&&!(r[k].length===1&&r[o].length===2))r[k].push(w);delete r.dec}
+    if(d.del){r[d.del].pop();delete r.dec}
+    if(d.dec)r.dec=d.dec;
+    if(d.ok){
+      if(d.ok==='1'){
+        const[wa,wb,pa,pb]=score(r);
+        if(team()&&(pa<wa||pb<wb))err='Ippon must be at least the number of bouts won.';
+        else if(ko&&wa===wb&&pa===pb&&!r.dec)err='Choose a winner.';
+        else{if(!(wa===wb&&pa===pb))delete r.dec;done(r)}
+        if(err)return draw_();
+      }
+      if(d.ok==='x')done(null);
+      $('#dlg').style.display='none';save();render();return;
+    }
+    draw_();
+  };
+  draw_();$('#dlg').style.display='flex';
+}
+/* ---- 操作 ---- */
+function readCfg(){for(const k in S.cfg)S.cfg[k]=$('#'+k).value}
+function fill(){for(const k in S.cfg)$('#'+k).value=S.cfg[k]}
+function showPre(){const off=$('#fmt').value==='0';document.querySelectorAll('.pre').forEach(x=>x.hidden=off);const t=off?'Draw the knockout stage':'Draw the tournament',b=$('#make');if(b.dataset.t!==t){b.dataset.t=t;b.textContent=t}}
+/* ---- 登録の削除 ---- */
+let undo=null,sure=false,regNote='';
+const lines=()=>$('#list').value.split('\n').filter(l=>l.trim());
+function regList(){
+  const all=parseList($('#list').value),raw=t=>`<span data-raw>${esc(t)}</span>`;
+  $('#reg').innerHTML=`<div class="row" style="margin-top:10px"><b>Registered: ${all.length}</b>${all.length||S.made?`<button id="rmAll" data-rmall="1" class="danger">${sure?'Tap again to delete all':'Delete all'}</button>`:''}${undo?'<button data-undo="1">Undo</button>':''}</div>`+
+  (regNote?`<div class="msg">${regNote}</div>`:'')+
+  (all.length?`<div class="reglist">${all.map((e,i)=>`<div><span><b class="num">${esc(e.no)}</b> ${raw(e.name)} <small>${raw(e.aff)}</small></span><button data-rm="${i}" class="danger">Delete</button></div>`).join('')}</div>`:'');
+}
+const snapshot=()=>{const{_br,...d}=S;return JSON.stringify(d)};
+function regAction(d){
+  if(d.rmall&&!sure){sure=true;regNote='This deletes all competitors, the draw and all results.';regList();return}
+  if(d.undo){S=JSON.parse(undo);undo=null;regNote=''}
+  else{
+    readCfg();undo=snapshot();
+    if(d.rmall){
+      const{share,base}=S,cfg={...S.cfg,list:''};
+      S={...blank(),cfg,share,base};poolSel=0;regNote='';
+    }else{
+      const l=lines();l.splice(+d.rm,1);S.cfg.list=l.join('\n');
+      regNote=S.made?'Draw again to apply this change to the tournament.':'';
+    }
+  }
+  sure=false;armed=false;ed=null;pick=null;$('#err').textContent='';
+  fill();save();render();
+}
+function make(){
+  readCfg();
+  const entries=parseList(S.cfg.list);
+  const pre=S.cfg.fmt==='1',n=pre?+S.cfg.pools:0,adv=+S.cfg.adv,courts=+S.cfg.courts,need=Math.max(2,adv);
+  let e=listError(entries);
+  if(e){$('#err').textContent=e;return}
+  if(pre&&(!Number.isInteger(n)||n<1||n>16))e='Groups must be 1 to 16.';
+  else if(![1,2,3,4,5,6].includes(courts))e='Choose the number of courts.';
+  else if(!pre&&(entries.length<2||entries.length>128))e='Enter 2 to 128 competitors.';
+  else if(pre&&entries.length<n*need)e=`${n} groups need at least ${n*need} entries. You have ${entries.length}.`;
+  if(e){$('#err').textContent=e;return}
+  if(S.made&&(Object.keys(S.res).length||Object.keys(S.ko).length)&&!armed){armed=true;$('#err').textContent='Entered results will be erased. Press the button again to redraw.';return}
+  armed=false;$('#err').textContent='';undo=null;regNote='';
+  const drawn=pre?draw(entries,n):[],poolCourt=pre?balancedPoolCourts(drawn.map(x=>x.length),courts,adv,S.cfg.third):[];
+  Object.assign(S,{entries,pools:drawn,res:{},fix:{},ord:{},ko:{},made:{type:S.cfg.type,adv,courts,third:S.cfg.third,pre,slots:pre?null:direct(entries),poolCourt,v:3,balanceVersion:16,koSlots:pre?courtSlots(n,adv,courts,poolCourt):null},tab:pre?'pool':'ko'});
+  ed=null;pick=null;
+  save();render();scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.tab&&['pool','ko','ord'].includes(d.tab)){S.tab=d.tab;render()}else if(d.pool!==undefined){poolSel=d.pool==='all'?'all':+d.pool;render()}});
+/* ---- PDF出力（ページを画像にしてPDFに格納。日本語もそのまま出力） ---- */
+const jp=s=>(window.jaText&&jaText(s))||'';
+const both=s=>jp(s)?`${s} ${jp(s)}`:s;
+// PDF labels: English primary, Japanese secondary. Never translate participant names.
+function pdfLabel276(s){
+ const p=String(s).split(' / ');if(p.length===2)return /[ぁ-んァ-ン一-龯]/.test(p[0])&&!/[ぁ-んァ-ン一-龯]/.test(p[1])?{en:p[1],ja:p[0]}:{en:p[0],ja:p[1]};
+ const map={'Group stage':'予選リーグ','Knockout stage':'決勝トーナメント','Final':'決勝','Semifinal':'準決勝','Quarterfinal':'準々決勝','3rd place':'3位','Draw':'引き分け','Check-in list':'受付名簿','Final results':'大会結果','Team bout results':'団体個別結果'};
+ let m=String(s).match(/^Group ([A-Z]+)$/);if(m)return {en:s,ja:m[1]+'リーグ'};
+ m=String(s).match(/^Order - Court (\d+)$/);if(m)return {en:s,ja:'第'+m[1]+'コート 試合順'};
+ m=String(s).match(/^Round (\d+)$/);if(m)return {en:s,ja:'第'+m[1]+'回戦'};
+ m=String(s).match(/^Knockout stage - Block (\d+)$/);if(m)return {en:s,ja:'決勝トーナメント・第'+m[1]+'ブロック'};
+ return {en:s,ja:map[s]||jp(s)||''};
+}
+function pdfCategory276(i){
+ const d=CATEGORY_DEFS[i],parts=BASE_CATEGORIES[d.base].split(' / '),part=d.part?' '+d.part:'';
+ return {en:(d.type==='team'?'Team':'Individual')+' · '+parts[1]+part,ja:(d.type==='team'?'団体戦':'個人戦')+' · '+parts[0]+part};
+}
+/* 未定の枠は短く表示（1-3 = 第1コートの3試合目） */
+const tbd=l=>{const m=l.match(/^(Winner|Loser) of Court (\d+) Match (\d+)$/);return m?`${m[2]}-${m[3]} ${m[1]} ${m[1]==='Winner'?'勝者':'敗者'}`:both(l)};
+const pn=id=>{const e=S.entries[id];return(e.no?e.no+'  ':'')+e.name};
+const FONT='"Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",Meiryo,"Noto Sans JP","Noto Sans CJK JP",sans-serif';
+const M=70;
+const PDF_BODY_TOP=M+170;
+function pdfEventInfo(){
+  const common=S.eventCommon||categoryStates.find(c=>c.eventCommon)?.eventCommon||{};
+  const title=String(common.title||S.cfg.title||'Kendo Tournament').trim()||'Kendo Tournament';
+  const raw=String(common.date||categoryStates.find(c=>c.eventCommon?.date)?.eventCommon.date||'').trim();
+  const date=/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw:'';
+  return {title,date,displayDate:date?date.replace(/-/g,'/'):'Not set / 未設定'};
+}
+function pdfFilename(what,i=categoryIndex){
+  const e=pdfEventInfo(),safe=s=>Array.from(String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().replace(/[. ]+$/g,'')).slice(0,70).join('')||'Kendo';
+  const category=categoryFileCode(i);
+  const suffix=what==='categories'?'all_categories':category+'_'+({pool:'groups',ko:'knockout',ord:'order',all:'all'}[what]||'results');
+  return safe(e.title)+'_'+(e.date||'date-not-set')+'_'+suffix+'.pdf';
+}
+function pdfDoc(){
+  const pages=[];
+  let g,W,H,y,sec='';
+  const txt=(s,x,ty,o={})=>{
+    const{size=22,bold=false,color='#000',align='left',max=0}=o;s=String(s);
+    let z=size;const font=()=>g.font=`${bold?'bold ':''}${z}px ${FONT}`;font();
+    if(max){while(z>size*.6&&g.measureText(s).width>max){z--;font()}
+      if(g.measureText(s).width>max){while(s&&g.measureText(s+'…').width>max)s=s.slice(0,-1);s+='…'}}
+    g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';
+    if(/[ⓂⓀⒹⓉⒽ]/.test(s)){const parts=s.match(/[ⓂⓀⒹⓉⒽ]|[\s\S]/gu),map={'Ⓜ':'M','Ⓚ':'K','Ⓓ':'D','Ⓣ':'T','Ⓗ':'H'};const widths=parts.map(p=>map[p]?Math.max(z*1.15,g.measureText(map[p]).width+4):g.measureText(p).width);const total=widths.reduce((a,b)=>a+b,0);let pos=x-(align==='center'?total/2:align==='right'?total:0);g.textAlign='center';parts.forEach((p,i)=>{const cx=pos+widths[i]/2;if(map[p]){g.save();g.strokeStyle=color;g.lineWidth=1.5;g.beginPath();g.arc(cx,ty,z*.54,0,Math.PI*2);g.stroke();g.restore();}g.fillText(map[p]||p,cx,ty);pos+=widths[i];});}else g.fillText(s,x,ty);
+  };
+  const line=(x1,y1,x2,y2,w=1.5,color='#444')=>{g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+  const page=(land=false,title=sec)=>{
+    sec=title;W=land?1754:1240;H=land?1240:1754;
+    const c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push({c,g});
+    const event=pdfEventInfo(),dateWidth=350;
+    txt(event.title,M,M,{size:36,bold:true,max:W-2*M});
+    const cat=pdfCategory276(categoryIndex),section=pdfLabel276(sec);
+    txt(cat.en,M,M+44,{size:24,bold:true,max:W-2*M-dateWidth-16});
+    txt(cat.ja,M,M+68,{size:16,color:'#555',max:W-2*M-dateWidth-16});
+    txt('Date: '+event.displayDate.split(' / ')[0],W-M,M+44,{size:23,bold:true,align:'right',max:dateWidth});
+    txt('開催日'+(event.date?'':'・未設定'),W-M,M+68,{size:16,color:'#555',align:'right',max:dateWidth});
+    txt(section.en,M,M+101,{size:27,color:'#1f3a68',bold:true,max:W-2*M});
+    if(section.ja)txt(section.ja,M,M+129,{size:17,color:'#555',max:W-2*M});
+    line(M,M+148,W-M,M+148,3,'#1f3a68');y=PDF_BODY_TOP;
+  };
+  /* cols:[{t:見出し,w:幅の比,al}]、rows:[[値,...]] */
+  const table=(head,cols,rows,rh=40)=>{
+    const total=cols.reduce((a,c)=>a+c.w,0),xs=[M];cols.forEach(c=>xs.push(xs.at(-1)+c.w/total*(W-2*M)));
+    const need=(Math.min(rows.length,30)+1)*rh+(head?44:0)+16;
+    if(y+need>H-M&&y>PDF_BODY_TOP)page(W>H);
+    const header=cont=>{
+      if(head){const h=typeof head==='object'?head:pdfLabel276(head);txt(h.en+(cont?' (cont.)':''),M,y+12,{size:23,bold:true,max:W-2*M});if(h.ja)txt(h.ja+(cont?'（続き）':''),M,y+32,{size:15,color:'#555',max:W-2*M});y+=44}
+      g.fillStyle='#e8ecf4';g.fillRect(M,y,W-2*M,rh);
+      cols.forEach((c,i)=>{const w=xs[i+1]-xs[i],j=c.j;
+        if(j){txt(c.t,xs[i]+w/2,y+rh*.33,{size:16,bold:true,align:'center',max:w-6});txt(j,xs[i]+w/2,y+rh*.73,{size:13,align:'center',max:w-6})}
+        else txt(c.t,xs[i]+w/2,y+rh/2,{size:18,bold:true,align:'center',max:w-6})});
+      grid();y+=rh;
+    };
+    const grid=()=>{line(M,y,W-M,y);line(M,y+rh,W-M,y+rh);xs.forEach(x=>line(x,y,x,y+rh))};
+    header();
+    rows.forEach(r=>{
+      if(y+rh>H-M){page(W>H);header(true)}
+      cols.forEach((c,i)=>{const w=xs[i+1]-xs[i],al=c.al||'center';const v=r[i],x=al==='left'?xs[i]+8:xs[i]+w/2;if(v&&typeof v==='object'&&'en' in v){txt(v.en,x,y+rh*.33,{size:19,bold:true,align:al,max:w-14});if(v.ja)txt(v.ja,x,y+rh*.73,{size:13,color:'#555',align:al,max:w-14})}else txt(v??'',x,y+rh/2,{size:21,align:al,max:w-14})});
+      grid();y+=rh;
+    });
+    y+=16;
+  };
+  const toBlob=async()=>{
+    pages.forEach((p,i)=>{g=p.g;txt(`${i+1} / ${pages.length}`,p.c.width/2,p.c.height-34,{size:18,align:'center',color:'#555'})});
+    const enc=new TextEncoder(),parts=[],off=[];let len=0;
+    const put=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
+    const obj=(n,body,stream)=>{off[n]=len;put(`${n} 0 obj\n${body}\n`);if(stream){put('stream\n');put(stream);put('\nendstream\n')}put('endobj\n')};
+    put('%PDF-1.4\n');
+    obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+    obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`);
+    for(let i=0;i<pages.length;i++){
+      const{c}=pages[i],n=3+i*3,pw=c.width>c.height?842:595,ph=c.width>c.height?595:842;
+      const bin=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),img=Uint8Array.from(bin,ch=>ch.charCodeAt(0));
+      const draw=enc.encode(`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`);
+      obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+      obj(n+1,`<</Length ${draw.length}>>`,draw);
+      obj(n+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>`,img);
+    }
+    const count=3+pages.length*3,xref=len;
+    put(`xref\n0 ${count}\n0000000000 65535 f \n`);
+    for(let n=1;n<count;n++)put(String(off[n]).padStart(10,'0')+' 00000 n \n');
+    put(`trailer\n<</Size ${count}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF\n`);
+    return new Blob(parts,{type:'application/pdf'});
+  };
+  /* 高さhのまとまりが次のページなら収まる場合は改ページ */
+  const keep=h=>{if(y+h>H-M&&h<=H-M-PDF_BODY_TOP&&y>PDF_BODY_TOP)page(W>H)};
+  return{page,table,txt,line,toBlob,keep,size:()=>({W,H}),ctx:()=>g,y:()=>y,skip:h=>y+=h};
+}
+const plain=r=>r?text(r).replace('Hantei','Hantei 判定 ').replace('Rep','Rep 代表戦 '):'';
+const pdfResult276=r=>plain(r)==='Draw'?pdfLabel276('Draw'):plain(r);
+function pdfPools(D){
+  const sch=schedule(),st=S.pools.map((_,i)=>standings(i,sch));
+  D.page(false,'Group stage');
+  S.pools.forEach((_,i)=>{
+    const s=st[i],head={en:`Group ${P(i)} · Court ${courtIds29(S)[courtOfPool(i)]}`,ja:`${P(i)}リーグ・第${courtIds29(S)[courtOfPool(i)]}コート`};
+    const cols=[{t:'Rank',j:'順位',w:6},{t:team()?'Team':'Name',j:team()?'チーム':'選手',w:24,al:'left'},{t:'Club',j:'所属',w:17,al:'left'},{t:'W-D-L',j:'勝分敗',w:12},...(team()?[{t:'Bouts',j:'勝者数(参考)',w:7}]:[]),{t:'Ippon',j:'本数',w:7},{t:'Lost',j:'失本(参考)',w:6}];
+    const rows=s.rows.map((r,k)=>[s.done?leagueRank(r,s):'',pn(r.id),S.entries[r.id].aff,s.done?`${r.w}-${r.d}-${r.l}`:'',...(team()?[s.done?r.v:'']:[]),s.done?r.f:'',s.done?r.g:'']);
+    D.keep((rows.length+1)*40+60+(sch.filter(m=>m.pool===i).length+1)*40+16);
+    D.table(head,cols,rows);
+    if(s.ties.length||s.decisions.length)D.table('Playoff / 順位決定戦',[{t:'Places',j:'順位',w:15},{t:'Status',j:'状態',w:24},{t:'Competitors',j:'選手・チーム',w:61,al:'left'}],
+      [...s.ties.map(b=>[String(b.from+1)+'–'+(b.to+1),pdfLabel276('Pending / 未確定'),b.ids.map(pn).join(' / ')]),...s.decisions.map(b=>[String(b.from+1)+'–'+(b.to+1),pdfLabel276('Confirmed / 確定'),b.ids.map(pn).join(' → ')])]);
+    D.table('',[{t:'Court-Match',j:'コート-試合',w:10},{t:'Red',j:'赤',w:28,al:'left'},{t:'Result',j:'結果',w:20},{t:'White',j:'白',w:28,al:'left'}],
+      sch.filter(m=>m.pool===i).map(m=>[`${m.court}-${m.no}`,pn(m.a),holdFor(S,'res',m)?pdfLabel276('Hold / 保留'):pdfResult276(S.res[m.key]),pn(m.b)]));
+    D.skip(20);
+  });
+}
+function pdfOrder(D){
+  const pre=S.made.pre!==false,br=bracket(pre?S.pools.map((_,i)=>standings(i,schedule())):[]),n=br.all.length,list=[];
+  if(pre)schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:`Group ${P(m.pool)}`,a:pn(m.a),b:pn(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m)}));
+  const e=x=>x.id!=null?pn(x.id):tbd(x.label);
+  const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r,held:!!holdFor(S,'ko',m)});
+  br.all.forEach((ms,d)=>ms.forEach(m=>{if(!m.skip)list.push(row(m,roundName(d,n)))}));
+  if(br.third)list.push(row(br.third,'3rd place'));
+  for(const k of courtIds29(S)){
+    D.page(false,`Order - Court ${k}`);
+    D.table({en:`Court ${k} · Match order`,ja:`第${k}コート 試合順`},[{t:'No.',j:'試合',w:6},{t:'Stage',j:'区分',w:15},{t:'Red',j:'赤',w:30,al:'left'},{t:'White',j:'白',w:30,al:'left'},{t:'Result',j:'結果',w:19}],
+      list.filter(m=>m.court===k).sort((x,y)=>x.no-y.no).map(m=>[m.no,pdfLabel276(m.kind),m.a,m.b,m.held?pdfLabel276('Hold / 保留'):pdfResult276(m.res)]),48);
+  }
+}
+function pdfKo(D){
+  const pre=S.made.pre!==false,br=bracket(pre?S.pools.map((_,i)=>standings(i,schedule())):[]),n=br.all.length;
+  if(!n)return;
+  D.page(false,'Final results / 大会結果');
+  const results=podiumResults(br).flatMap(r=>{
+    const ids=r.ids.length?r.ids:[undefined];
+    return ids.map((id,i)=>[i?'':pdfLabel276(r.label),id===undefined?pdfLabel276('N/A / 該当なし'):id===null?pdfLabel276('Pending / 未確定'):pn(id)]);
+  });
+  D.table('',[{t:'Place',j:'順位',w:36,al:'left'},{t:team()?'Team':'Competitor',j:team()?'チーム':'選手番号・氏名',w:64,al:'left'}],results,64);
+  D.skip(18);
+  D.txt(br.third?'3rd place match / 3位決定戦':'Semifinal losers share 3rd place / 準決勝敗退者が3位',M,D.y(),{size:19,max:D.size().W-2*M});
+  /* 不戦の枠は飛ばして、実際の試合だけで木を作る */
+  const leaf=e=>({leaf:e,size:1});
+  const node=(d,i)=>{
+    const m=br.all[d][i];
+    if(m.skip){return d?node(d-1,2*i+(m.x.bye?1:0)):leaf(m.skip)}
+    const kids=d?[node(d-1,2*i),node(d-1,2*i+1)]:[leaf(m.x),leaf(m.y)];
+    return{m,d,kids,size:kids[0].size+kids[1].size};
+  };
+  const draw=(root,title)=>{
+    /* 32枠を超える場合は4つの山に分けて別ページにし、最後に準決勝・決勝のページを作る */
+    const cut=root.size>32,low=root.d-2;
+    let block=0;
+    const split=t=>{if(t.leaf)return;if(t.d<=low)draw(t,`${title} - Block ${++block}`);else t.kids.forEach(split)};
+    if(cut)split(root);
+    const view=t=>t.leaf?t:cut&&t.d<=low?{leaf:t.m.w?(t.m.w==='a'?t.m.x:t.m.y):{id:null,label:'Winner of '+mno(t.m)},size:1}:{...t,kids:t.kids.map(view)};
+    const v=view(root);
+    const count=t=>t.leaf?1:count(t.kids[0])+count(t.kids[1]),depth=t=>t.leaf?0:1+Math.max(depth(t.kids[0]),depth(t.kids[1]));
+    const L=count(v),dep=depth(v),land=L<=16;
+    D.page(land,title);
+    const{W,H}=D.size(),g=D.ctx(),top=PDF_BODY_TOP+10,third=br.third&&root.d===n-1,bottom=H-M-(third?180:20);
+    const lw=land?430:390,step=(W-2*M-lw-200)/Math.max(1,dep),gap=Math.min((bottom-top)/L,130);
+    let at=top+((bottom-top)-gap*L)/2+gap/2;
+    const who=e=>e.id!=null?pn(e.id):tbd(e.label);
+    const walk=t=>{
+      if(t.leaf){
+        const yy=at;at+=gap;const e=t.leaf,h=Math.min(46,gap-4);
+        g.strokeStyle='#444';g.lineWidth=1.5;g.strokeRect(M,yy-h/2,lw,h);
+        const aff=e.id!=null?S.entries[e.id].aff:'';
+        if(aff&&h>=38){D.txt(who(e),M+10,yy-h*.17,{size:21,max:lw-20});D.txt(aff,M+10,yy+h*.27,{size:14,color:'#555',max:lw-20})}
+        else D.txt(who(e),M+10,yy,{size:Math.min(21,h*.6),max:lw-20});
+        return{x:M+lw,y:yy};
+      }
+      const[a,b]=t.kids.map(walk),m=t.m,x=M+lw+step*depth(t),yy=(a.y+b.y)/2;
+      [[a,'a',m.x],[b,'b',m.y]].forEach(([p,side,e])=>{
+        const win=m.w===side,col=win?'#c0182b':'#444',w=win?4:1.5;
+        D.line(p.x,p.y,x,p.y,w,col);D.line(x,p.y,x,yy,w,col);
+        const red=(side==='a')!==m.swap,dir=p.y<yy?-1:1;
+        if(m.painted)D.txt(red?'R赤':'W白',x-6,p.y+13,{size:15,bold:true,align:'right',color:red?'#c0182b':'#333'});
+        if(m.r)D.txt(team()?`${side==='a'?m.r.wa:m.r.wb}(${side==='a'?m.r.pa:m.r.pb})`:sideMarks(m.r,side),x-6,p.y-13,{size:18,align:'right'});
+        /* 下の階層から来た選手名（勝者）を線上に表示 */
+        if(p.decided)D.txt(pn(p.id),p.x+8,p.y+14,{size:17,max:x-p.x-70});
+      });
+      D.txt(`${m.court}-${m.no}${holdFor(S,'ko',m)?' Hold / 保留':''}`,x+6,yy-14,{size:18,bold:true,color:'#1f3a68'});
+      const winner=m.w?(m.w==='a'?m.x:m.y):null;
+      return{x,y:yy,decided:!!winner,id:winner?.id};
+    };
+    const end=walk(v);
+    D.line(end.x,end.y,end.x+180,end.y,end.decided?4:1.5,end.decided?'#c0182b':'#444');
+    if(end.decided){D.txt(root.d===n-1?'Champion 優勝':'Winner 勝ち上がり',end.x+8,end.y+48,{size:17});D.txt(pn(end.id),end.x+8,end.y+20,{size:20,bold:true,max:W-M-end.x-8})}
+    if(third){
+      const m=br.third,[u,l]=m.swap?[m.y,m.x]:[m.x,m.y],r=m.r&&m.swap?flip(m.r):m.r,ty=H-M-140;
+      D.txt(`3rd place match 3位決定戦　Court ${m.court} Match ${m.no}`,M,ty,{size:22,bold:true});
+      D.txt(`R赤  ${who(u)}`,M,ty+40,{size:21,max:520});D.txt(plain(r)||'vs',M+620,ty+40,{size:21,align:'center',max:180});D.txt(`W白  ${who(l)}`,M+730,ty+40,{size:21,max:W-2*M-730});
+    }
+    D.txt('Numbers show Court-Match　数字は「コート-試合順」',M,H-M+6,{size:16,color:'#555'});
+  };
+  draw(node(n-1,0),'Knockout stage');
+}
+let pdfBusy=false,pdfUrl=null;
+async function savePdf(what){
+  if(pdfBusy||!S.made)return;pdfBusy=true;
+  const say=(t,link)=>{$('#pdfmsg').textContent=t;if(link)$('#pdfmsg').append(' ',link)};
+  try{
+    say('Creating PDF...');
+    await new Promise(r=>setTimeout(r,30));
+    if(S.made.pre!==false)normalize();
+    const D=pdfDoc(),pre=S.made.pre!==false;
+    if((what==='pool'||what==='all')&&pre)pdfPools(D);
+    if(what==='ko'||what==='all')pdfKo(D);
+    if(what==='ord'||what==='all')pdfOrder(D);
+    const blob=await D.toBlob(),filename=pdfFilename(what);
+    const dl=window.claude?.use?await claude.use('downloads'):null;
+    if(dl){await dl.save({filename,data:blob});say('PDF saved.')}
+    else if(window.claude){say('This view cannot save files.')}
+    else{
+      if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=pdfUrl;a.download=filename;a.textContent=filename;
+      say('PDF created. If it did not download, tap:',a);a.click();
+    }
+  }catch(e){say(e&&e.code==='declined'?'Saving was cancelled.':'Could not save the PDF.');if(!e?.code)console.error(e)}
+  finally{pdfBusy=false}
+}
+fill();render();
+</script>
+<script>
+/* 英語表示の横に日本語を小さく併記する */
+(()=>{
+const D=`Kendo Tournament Manager|剣道大会 試合表メーカー
+Kendo Tournament|剣道大会
+1. Setup|設定
+2. Group stage|予選
+2. Knockout stage|トーナメント
+3. Knockout stage|決勝T
+3. Order|試合順
+4. Order|試合順
+Tournament name|大会名
+Event|種目
+Individual|個人戦
+Team|チーム
+Format|形式
+Group + knockout stage|予選あり
+Knockout only|予選なし
+Number of groups|予選リーグ数
+Qualifiers per group|各リーグの通過数
+Courts|試合コート数
+1 court|1コート
+2 courts|2コート
+3 courts|3コート
+4 courts|4コート
+5 courts|5コート
+6 courts|6コート
+3rd place match|3位決定戦
+3rd place|3位決定戦
+No (two 3rd places)|なし
+Yes|あり
+Competitors (one per line: "No.,Name". Club is an optional 3rd field)|参加者（1行に1人「選手No.,選手名」。所属は任意）
+Members of the same club are separated into different groups (or far apart in the knockout stage) where possible.|同じ所属はできるだけ離します
+Draw the tournament|抽選して試合表を作成
+Draw the knockout stage|抽選してトーナメント表を作成
+Load sample|サンプル入力
+Backup and transfer|保存・引き継ぎ
+Data is saved automatically in this browser. To move it to another device, press "Copy", paste it there and press "Load".|この端末に自動保存。移すときは「コピー」して移行先で「読み込む」
+Copy|コピー
+Load|読み込む
+Print / Save PDF|印刷 / PDF保存
+Organiser login|主催者ログイン
+Log in|ログイン
+Share with participants (view only)|参加者への共有（閲覧専用）
+After "Start sharing", everyone who opens this page URL (no login) sees groups, match order and results. It takes about 20 seconds to update. Names and clubs are visible.|共有を開始すると、URLを開いた全員がログインなしで閲覧できます（反映は約20秒。氏名と所属も表示）
+Start sharing|共有を開始
+Publish now|今すぐ反映
+Stop sharing|共有を停止
+● Sharing with participants|参加者に共有中
+Create the tournament first.|先に試合表を作成してください
+Sharing stopped.|共有を停止しました
+Could not stop. Press again.|停止できませんでした
+View only|閲覧専用
+Loading…|読み込み中
+Checking…|確認中
+Not published yet. It will appear automatically.|まだ公開されていません
+Cannot connect.|接続できません
+Cannot connect. Check your network.|接続できません。通信を確認してください
+Cannot connect. Retrying automatically.|接続できません。再試行中
+Connection lost. Reload the page.|接続が切れました。開き直してください
+Could not display the data.|表示できませんでした
+Login failed. Check the password and network.|ログインできませんでした
+Set ADMIN_PASS in Code.gs to 8 or more characters.|ADMIN_PASSを8文字以上にしてください
+⚠ Changes not yet published|未反映の変更があります
+Updated on another device. Reload the page and log in again.|別の端末で更新されています
+Could not publish. Check the connection and press "Publish now".|反映できませんでした
+Waiting for published tournament / 大会の公開待ち|先に「設定」で試合表を作成してください
+Edit groups manually|グループを手動で変更
+Edit knockout stage manually|トーナメント表を手動で変更
+Manual edit: groups|グループの手動変更
+Manual edit: knockout stage|トーナメント表の手動変更
+Tap two names to swap them. You can also swap with a bye.|2つを順に押すと入れ替え（不戦とも可）
+Tap two names to swap them. To move someone, tap the name, then "Move here" in the target group.|2人を順に押すと入れ替え。移動は名前を押して「ここへ移動」
+Apply changes|変更を確定
+Cancel|取り消し
+Move here|ここへ移動
+(bye)|不戦
+A pair has two byes.|不戦同士の組があります
+Confirm this ranking|この順位で確定
+Rank|順位
+Name|選手名
+W-D-L|勝-分-敗
+Bouts|勝者数（参考）
+Ippon|取本
+Lost|失本（参考）
+〇〇 = Walkover / 不戦勝（2本） · ▲ = Foul / 反則 · H = Penalty ippon / 反則による一本。<br>Left side is Red. Ranking: match wins → draws → total ippon → head-to-head (two tied) → one-ippon playoff.|左が赤。順位：勝ち数→引き分け数→取得本数→直接対決（2者）→一本勝負
+No.|順
+Stage|区分
+Red|赤
+White|白
+Result|結果
+No matches.|試合なし
+Enter|入力
+Draw|引分
+Final|決勝
+Semifinal|準決勝
+Quarterfinal|準々決勝
+Hantei|判定
+Rep. bout|代表戦
+Counts matches already decided. In the knockout, colours are set once both competitors are known, to minimise changes.|決まっている対戦の分。決勝Tの赤白は対戦者決定時に確定
+Qualifiers who change court for the knockout|決勝でコートを移動する通過者
+Courts run matches in number order.|各コートの試合番号順に進行してください
+Results update automatically. / 結果は自動更新されます。|対戦の枠を押して結果を入力
+Qualifiers appear when their group is finished. Results update automatically. / 結果は自動更新されます。 1st and 2nd of a group are in opposite halves and can only meet in the final.|予選終了で通過者を表示。1位と2位は決勝まで当たりません
+Only one qualifier, so there is no knockout stage.|通過者が1名のためトーナメントなし
+Bouts won|勝者数
+Save|登録
+Save as draw|引き分けで登録
+All|すべて
+Delete all|一括削除
+Tap again to delete all|もう一度押すと全て削除
+Delete|削除
+Undo|元に戻す
+This deletes all competitors, the draw and all results.|参加者・組み合わせ・結果をすべて削除します
+Draw again to apply this change to the tournament.|試合表に反映するには抽選し直してください
+Save this page as PDF|このページをPDF保存
+Save all as PDF|まとめてPDF保存
+Creating PDF...|PDF作成中
+PDF saved.|PDFを保存しました
+This view cannot save files.|この画面ではファイル保存できません
+PDF created. If it did not download, tap:|保存されない場合はこちらをタップ
+Saving was cancelled.|保存を中止しました
+Could not save the PDF.|PDFを保存できませんでした
+Close|閉じる
+Clear result|結果を消去
+Ippon must be at least the number of bouts won.|取得本数は勝者数以上にしてください
+Choose a winner.|勝者を選んでください
+Groups must be 1 to 16.|リーグ数は1〜16
+Choose the number of courts.|コート数を選んでください
+Enter 2 to 128 competitors.|参加者は2〜128
+Entered results will be erased. Press the button again to redraw.|結果は消えます。もう一度押すと作り直します
+Copied.|コピーしました
+Please copy the selected text manually.|手動でコピーしてください
+Loaded.|読み込みました
+Could not load the data.|読み込めませんでした`;
+const map=new Map(D.split('\n').map(l=>l.split('|')));
+const th=n=>n.replace(/(\d+)(st|nd|rd|th)/,'$1位');
+const R=[
+ [/^Court (\d+) Match (\d+)$/,'第$1コート $2試合'],[/^Court (\d+)$/,'第$1コート'],[/^Match (\d+)$/,'$1試合'],
+ [/^Court (\d+) · (\d+)\/(\d+) matches$/,'第$1コート・$2/$3試合'],
+ [/^Group ([A-P])$/,'$1リーグ'],[/^Group ([A-P]) (\d+)(?:st|nd|rd|th)$/,'$1リーグ$2位'],
+ [/^Group ([A-P]) (\d+\w\w): Court (\d) → Court (\d)$/,m=>`${m[1]}リーグ${th(m[2])}：第${m[3]}→第${m[4]}コート`],
+ [/^Winner of (.+)$/,m=>ja(m[1])+'の勝者'],[/^Loser of (.+)$/,m=>ja(m[1])+'の敗者'],
+ [/^Registered: (\d+)$/,'登録済 $1名'],
+ [/^Round (\d+)$/,'$1回戦'],[/^Pair (\d+)$/,'第$1組'],[/^(\d+) entries$/,'$1名'],
+ [/^(.+?) \((Hantei|Rep\. bout)\)$/,m=>ja(m[1])+'（'+ja(m[2])+'）'],
+ [/^(.+?) · (.+)$/,m=>ja(m[1])&&ja(m[2])?ja(m[1])+'・'+ja(m[2]):null],
+ [/^(Hantei|Rep\. bout) winner:$/,m=>ja(m[1])+'の勝者'],
+ [/^(Red|White)$/,m=>ja(m[1])],
+ [/^Red\/White marker changes: (\d+) in total$/,'赤白の目印の交換：延べ$1回'],
+ [/^🏆 Champion:$/,'優勝'],
+ [/^View only · auto-update \(last update (.+)\)$/,'閲覧専用・自動更新（最終 $1）'],
+ [/^Sharing \(last update (.+)\)$/,'共有中（最終反映 $1）'],
+ [/^Places (\d+)-(\d+) are tied\..*$/,'$1〜$2位が同成績。順位決定戦の結果を「↑」で反映して確定'],
+ [/^Note: 1st and 2nd of group (.+) are in the same half\.$/,'注意：$1リーグの1位と2位が同じ山です'],
+ [/^Line (\d+): enter as .*$/,'$1行目を「選手No.,選手名」で入力してください'],
+ [/^Competitor No\.(.+) is used more than once\.$/,'選手No.$1が重複しています'],
+ [/^(\d+) groups need at least (\d+) entries\. You have (\d+)\.$/,'$1リーグには$2以上必要です（現在$3）'],
+ [/^Each group needs at least (\d+) entries\.$/,'各リーグは$1以上にしてください']
+];
+function ja(s){
+  if(map.has(s))return map.get(s);
+  for(const[re,to]of R){const m=s.match(re);if(m)return typeof to==='function'?to(m):s.replace(re,to)}
+  return null;
+}
+const MARK={M:'メ',K:'コ',D:'ド',T:'ツ'},done=new WeakSet();
+function add(node){
+  const el=node.parentElement,s=node.nodeValue.trim();
+  if(!s||done.has(node)||!el||el.closest('.ja,.num,.mk,[data-raw],script,style,textarea'))return;
+  done.add(node);
+  const j=el.matches('button[data-i]')?MARK[s]:ja(s);
+  if(!j)return;
+  if(el.tagName==='OPTION'){node.nodeValue=`${s} / ${j}`;return}
+  const x=document.createElement('small');x.className='ja';x.textContent=j;node.after(x);
+}
+function walk(root){
+  if(root.nodeType===3)return add(root);
+  if(root.nodeType!==1)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),all=[];
+  while(w.nextNode())all.push(w.currentNode);
+  all.forEach(add);
+}
+new MutationObserver(list=>list.forEach(r=>{
+  r.removedNodes.forEach(n=>{if(n.nodeType===3&&r.target.querySelector)r.target.querySelectorAll(':scope>.ja').forEach(x=>x.remove())});
+  r.addedNodes.forEach(walk);
+})).observe(document.body,{childList:true,subtree:true});
+window.jaText=ja;
+walk(document.body);
+for(const[id,t]of[['title','第1回 ○○剣道大会'],['io','控えデータ'],['pw','パスワード']]){const e=document.getElementById(id);if(e)e.placeholder+=' / '+t}
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script><script>
+function parseCloudConfig(raw){
+ let x;try{x=JSON.parse(raw)}catch(e){x={};for(const k of ['apiKey','authDomain','databaseURL','projectId','appId','storageBucket','messagingSenderId']){const m=raw.match(new RegExp('(?:["\']?'+k+'["\']?)\\s*:\\s*["\']([^"\']+)["\']'));if(m)x[k]=m[1]}}
+ if(!x||typeof x.apiKey!=='string'||typeof x.projectId!=='string'||typeof x.databaseURL!=='string')throw Error('apiKey, projectId, databaseURL が必要です');
+ const u=new URL(x.databaseURL);if(u.protocol!=='https:'||!(/\.firebaseio\.com$|\.firebasedatabase\.app$/.test(u.hostname))||u.username||u.password||u.search||u.hash||!['','/'].includes(u.pathname))throw Error('Firebase Database URL を確認してください');
+ const out={};for(const k of ['apiKey','authDomain','databaseURL','projectId','appId','storageBucket','messagingSenderId'])if(typeof x[k]==='string')out[k]=x[k];return out;
+}
+
+(()=>{const status=t=>document.getElementById('cloudstatus').textContent=t;
+ let connected=false,received=false,updated=null,fault='',ref=null,db=null,activeRef=null,activeCb=null,activeIndex=-1,hasIndex=false,legacy=null;
+ const params=new URL(location.href).searchParams,event=params.get('event'),selectionKey='kendoViewerCategory:'+event;
+ let preferred=null;try{const value=sessionStorage.getItem(selectionKey);if(value!==null&&/^\d+$/.test(value)&&Number(value)<CATEGORY_DEFS.length)preferred=Number(value)}catch(e){}
+ const recorded=c=>Object.values(c?.res||{}).filter(Boolean).length+Object.values(c?.ko||{}).filter(x=>x?.r).length;
+ function progress(){const total=hasIndex?Object.values(viewerIndex28||{}).reduce((a,c)=>a+(Number(c.recorded)||0),0):categoryStates.reduce((a,c)=>a+recorded(c),0);$('#viewerprogress').textContent=received?CATEGORY_LABELS[categoryIndex]+'：'+recorded(S)+' 試合記録済 / '+recorded(S)+' recorded · 全カテゴリー '+total+' 試合 / total':''}
+ function say(){status(fault||(!connected?'OFFLINE / 接続切断・最新とは限りません':received?'● LIVE / 最終受信 '+new Date(updated).toLocaleString():hasIndex?(callerMode284&&callSession29&&callTarget29()===-1?'開催待ち / Waiting for assigned category':'読み込み中 / Loading…'):'大会の公開待ち・終了 / Not available'));progress()}
+ function paint(i,tab){categoryIndex=i;S=categoryStates[i];S.tab=S.made?.pre===false&&tab==='pool'?'ord':tab==='set'?'ord':tab;poolSel=0;fill();render();progress()}
+ function detach(){if(activeRef&&activeCb)activeRef.off('value',activeCb);activeRef=null;activeCb=null;activeIndex=-1}
+ function clear(){detach();received=false;updated=null;categoryStates=emptyCategories();paint(categoryIndex,S.tab)}
+ function choose(i){
+  if(!Number.isInteger(i)||i<0||i>=CATEGORY_DEFS.length)return;
+  if(!hasIndex){if(categoryStates[i]?.made){paint(i,S.tab);say()}return}
+  if(!Object.hasOwn(viewerIndex28||{},i))return;if(activeIndex===i)return;
+  const tab=S.tab;detach();categoryStates=emptyCategories();received=false;paint(i,tab);say();
+  activeIndex=i;const r=ref.child('categories/'+i);activeRef=r;
+  activeCb=s=>{if(activeRef!==r||activeIndex!==i)return;try{
+    const node=s.val();if(!node?.payload){received=false;categoryStates[i]=blankCategory(i);paint(i,S.tab);say();return}
+    const c=validateSingle(JSON.parse(node.payload));if(c.cfg.type!==eventType(i)||!c.made||(c.made.type||'ind')!==eventType(i))throw Error('Invalid category');
+    // Keep current group filter across incoming records; only reset on category selection.
+    const tab=S.tab;categoryStates[i]=c;S=c;S.tab=c.made.pre===false&&tab==='pool'?'ord':tab==='set'?'ord':tab;fill();render();received=true;updated=node.updatedAt||Date.now();fault='';say();
+   }catch(e){received=false;fault='表示エラー / Invalid data';categoryStates[i]=blankCategory(i);paint(i,S.tab);say()}};
+  r.on('value',activeCb,()=>{if(activeRef===r){received=false;fault='表示できません / Not available';categoryStates[i]=blankCategory(i);paint(i,S.tab);say()}});
+ }
+ function applyLegacy(node){if(hasIndex)return;if(!node){clear();say();return}
+  try{categoryStates=decodeState(node);const first=categoryStates.findIndex(c=>c.made);if(first<0){clear();say();return}const i=categoryStates[preferred]?.made?preferred:categoryStates[categoryIndex]?.made?categoryIndex:first;paint(i,S.tab);received=true;updated=Date.now();fault='';say()}catch{clear();fault='表示エラー / Invalid data';say()}}
+ function callTarget29(){if(!callSession29||!callIndex29)return null;const ids=Object.keys(callIndex29).map(Number).filter(i=>callIndex29[i].wave29===callSession29&&callIndex29[i].courts29?.includes(callerCourt284));return ids.length===1?ids[0]:-1}
+ window.kendoCallRoute29=()=>{if(!hasIndex)return;const t=callerMode284?callTarget29():null;if(t===-1){clear();say();return}if(t!=null){choose(t);return}const ids=Object.keys(viewerIndex28||{}).map(Number);if(ids.length)choose(ids.includes(preferred)?preferred:ids.includes(categoryIndex)?categoryIndex:ids[0])};
+ function indexChange(s){const ix=s.val();if(!ix||!ix.active||typeof ix.active!=='object'){const was=hasIndex;hasIndex=false;viewerIndex28=null;callIndex29=null;callSession29=0;callCourtCount29=0;detach();if(was)legacy=null;applyLegacy(legacy);return}
+  const available=Object.fromEntries(Object.entries(ix.active).filter(([i,x])=>/^\d+$/.test(i)&&Number(i)<CATEGORY_DEFS.length&&x&&Number.isFinite(x.entries)&&Number.isFinite(x.recorded)));
+  const ids=Object.keys(available).map(Number);hasIndex=true;viewerIndex28=available;callIndex29=available;callSession29=Number(ix.wave29)||0;callCourtCount29=Number(ix.courts29)||0;legacy=null;fault='';
+  if(!ids.length){clear();say();return}
+  window.kendoCallRoute29();categoryUI();say();
+ }
+ $('#category').onchange=()=>{if(callerMode284&&callSession29){window.kendoCallRoute29();categoryUI();return}preferred=+$('#category').value;try{sessionStorage.setItem(selectionKey,String(preferred))}catch{}choose(preferred)};
+ $('#viewerrefresh').onclick=()=>location.reload();
+ try{
+  const raw=params.get('config');if(!raw){status('管理者から共有された閲覧専用URLを開いてください');return}
+  if(!/^[a-f0-9]{64}$/.test(event||'')){clear();status('旧URLは無効です。新しい大会URLを取得してください');return}
+  const config=parseCloudConfig(raw),app=firebase.initializeApp(config,'kendo-viewer');db=app.database();ref=db.ref('tournament/public/'+event);
+  const denied=()=>{fault='大会の公開停止・終了 / Tournament closed';legacy=null;hasIndex=false;viewerIndex28=null;callIndex29=null;callSession29=0;callCourtCount29=0;clear();say()};
+  db.ref('.info/connected').on('value',s=>{connected=s.val()===true;say()});
+  ref.child('index').on('value',indexChange,denied);
+  // Legacy fallback for events published before v28; empty path on v28 is negligible.
+  ref.child('payload').on('value',s=>{legacy=s.val();if(!hasIndex)applyLegacy(legacy)},denied);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){db.goOffline();connected=false;say()}else{db.goOnline();say()}});
+  window.addEventListener('pagehide',()=>db.goOffline());
+  window.addEventListener('pageshow',()=>{if(document.visibilityState!=='hidden')db.goOnline()});
+  if(document.visibilityState==='hidden')db.goOffline();
+ }catch(e){fault='接続エラー / '+e.message;say()}
+})();
+</script></body>
+</html>
