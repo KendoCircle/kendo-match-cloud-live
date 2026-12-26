@@ -287,7 +287,28 @@ function poolMatches(ids){
 function normalize(){
   schedule().forEach(m=>{const k=m.b+'-'+m.a;if(!S.res[m.key]&&S.res[k]){S.res[m.key]=flip(S.res[k]);delete S.res[k]}});
 }
+// Ver.32.6-r9: deterministic multi-court team round robin. r10: display and backup consistency fixes.
+function roundRobinMulti339(c=S){return !!c.made&&roundRobin337(c)&&Number(c.made.courts)>1}
+function roundRobinSchedule339(c){
+ const courts=courtIds29(c),nums=courts.map(()=>0),prev=new Map(),list=[];
+ let index=0,batch=0;
+ for(const round of rounds(c.pools[0])){
+  for(let j=0;j<round.length;j++){
+   if(j%courts.length===0)batch++;
+   const [a,b]=round[j],k=index++%courts.length,key=a+'-'+b;
+   const prior=[prev.get(a),prev.get(b)].filter(Boolean);
+   list.push({pool:0,court:courts[k],no:++nums[k],a,b,key,rrBatch339:batch,rrPrev339:prior});
+   prev.set(a,key);prev.set(b,key);
+  }
+ }
+ return list;
+}
+function rrReady339(c,kind,m){return kind!=='res'||!m.rrPrev339||!!c.res[m.key]||m.rrPrev339.every(key=>!!c.res[key])}
+function rrClearAllowed339(c,m,matches){
+ return !m.rrPrev339||!matches.some(x=>x.rrBatch339>m.rrBatch339&&!!c.res[x.key]&&[x.a,x.b].some(id=>id===m.a||id===m.b));
+}
 function schedule(){
+  if(roundRobinMulti339(S))return roundRobinSchedule339(S);
   const c=S.made.courts,per=S.pools.map(poolMatches),list=[];
   for(let k=0;k<c;k++){
     let no=0;const mine=per.map((r,i)=>({r,i})).filter(x=>courtOfPool(x.i)===k);
@@ -607,7 +628,7 @@ function parallelKnockout321(seed,c,pre,thirdFlag,finalCourt){
 
 function roundRobin337(c=S){return c.made?c.made.roundRobin337===true:String(c.cfg?.fmt)==='2'}
 function bracket(st){
-  if(roundRobin337(S))return {all:[],third:null,champ:{id:st[0]?.ready?st[0].rows[0]?.id:null},changes:0,rr:st[0]||null};
+  if(roundRobin337(S)){const last=new Map();let changes=0;for(const m of schedule())for(const [id,col] of [[m.a,1],[m.b,2]]){if(last.has(id)&&last.get(id)!==col)changes++;last.set(id,col)}return {all:[],third:null,champ:{id:st[0]?.ready?st[0].rows[0]?.id:null},changes,rr:st[0]||null};}
   let level=S.made.pre===false?S.made.slots.map(id=>id==null?{bye:true}:{id}):(S.made.koSlots||slots()).map(s=>{
     if(!s)return{bye:true};
     const p=st[s.pool];
@@ -672,11 +693,11 @@ function callMatches284(){
  const sch=schedule(),br=bracket(S.made.pre===false?[]:S.pools.map((_,i)=>standings(i,sch))),rows=[];
  const push=(m,kind,stage)=>{
   if(m.skip||m.court!==callerCourt284)return;
-  const r=kind==='res'?S.res[m.key]:m.r,ready=matchReady(kind,m);
+  const r=kind==='res'?S.res[m.key]:m.r,ready=matchReady(kind,m)&&rrReady339(S,kind,m);
   const a=kind==='res'?m.a:(m.swap?m.y:m.x)?.id,b=kind==='res'?m.b:(m.swap?m.x:m.y)?.id;
   rows.push({no:m.no,stage,a,b,ready,done:!!r,held:!!holdFor(S,kind,m)});
  };
- sch.forEach(m=>push(m,'res','Group '+P(m.pool)+' / 予選'));
+ sch.forEach(m=>push(m,'res',roundRobin337(S)?'総当たり / Round robin'+(m.rrBatch339?' · Batch '+m.rrBatch339:''):'Group '+P(m.pool)+' / 予選'));
  br.all.forEach((ms,d)=>ms.forEach(m=>push(m,'ko',roundName(d,br.all.length)+' / 決勝T')));
  if(br.third)push(br.third,'ko','3rd place / 3位決定戦');
  rows.sort((a,b)=>a.no-b.no);
@@ -730,8 +751,8 @@ function render(){
   $('#pool').innerHTML='<div class="row noprint" style="margin-bottom:10px"><button data-edit="pool">Edit groups manually</button></div>'+poolBar(st)+S.pools.map((_,i)=>{
     const s=st[i];
     const rows=s.rows.map((r,k)=>`<tr class="${s.ready&&!roundRobin337(S)&&k<S.made.adv?'q':''}"><td>${leagueRank(r,s)}</td><td class="n">${name(r.id)}<div class="note">${esc(S.entries[r.id].aff)}</div></td><td>${r.w}-${r.d}-${r.l}</td>${team()?`<td>${r.v}</td>`:''}<td>${r.f}</td><td>${r.g}</td></tr>`).join('');
-    const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match ${team()?'team-match':''}" data-m="${m.key}"><span class="no">Court ${m.court}${team()?' · ':'<br>'}Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${holdFor(S,'res',m)?'<span class="on-hold" data-raw>Hold / 保留</span>':team()&&S.res[m.key]?teamScoreHTML(S.res[m.key]):text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>${team()?teamDetail(S.res[m.key],true):''}` ).join('');
-    return`<div class="card pcard${poolSel==='all'||poolSel===i?'':' off'}"><h2 style="margin-top:0">${roundRobin337(S)?'総当たり / Round robin':'Group '+P(i)} <span class="note">Court ${courtIds29(S)[courtOfPool(i)]} · ${s.done}/${s.total} matches</span></h2>
+    const ms=sch.filter(m=>m.pool===i).map(m=>`<button class="match ${team()?'team-match':''}" data-m="${m.key}"><span class="no">Court ${m.court}${team()?' · ':'<br>'}Match ${m.no}</span><span class="a">${name(m.a)}</span><span class="sc">${holdFor(S,'res',m)?'<span class="on-hold" data-raw>Hold / 保留</span>':team()&&S.res[m.key]?teamScoreHTML(S.res[m.key]):!rrReady339(S,'res',m)?'前試合待ち / Waiting':text(S.res[m.key],true)}</span><span class="b">${name(m.b)}</span></button>${team()?teamDetail(S.res[m.key],true):''}` ).join('');
+    return`<div class="card pcard${poolSel==='all'||poolSel===i?'':' off'}"><h2 style="margin-top:0">${roundRobin337(S)?'総当たり / Round robin':'Group '+P(i)} <span class="note">Court ${roundRobin337(S)?courtIds29(S).join(', '):courtIds29(S)[courtOfPool(i)]} · ${s.done}/${s.total} matches</span></h2>
     <div class="scroll"><table><tr><th>Rank</th><th>${team()?'Team':'Name'}</th><th>W-D-L</th>${team()?'<th data-raw>Bouts won<span class="ja">勝者数</span></th>':''}<th data-raw>Ippon<span class="ja">取得一本数</span></th><th>Lost</th></tr>${rows}</table></div>
     ${leagueTieUI(s,i)}${ms}</div>`}).join('');
   if(roundRobin337(S))$('#pool').insertAdjacentHTML('beforeend',renderPodium(bracket(st)));
@@ -744,14 +765,14 @@ function poolBar(st){
 }
 function renderOrder(st){
   const br=bracket(st),n=br.all.length,list=[];
-  schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:'Group '+P(m.pool),a:name(m.a),b:name(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m),ready:matchReady('res',m)}));
+  schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:'Group '+P(m.pool),batch:m.rrBatch339,a:name(m.a),b:name(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m),ready:matchReady('res',m)&&rrReady339(S,'res',m)}));
   const e=x=>x.id!=null?name(x.id):x.label;
   const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r,held:!!holdFor(S,'ko',m),ready:matchReady('ko',m)});
   br.all.forEach((ms,d)=>ms.forEach(m=>{if(!m.skip)list.push(row(m,roundName(d,n)))}));
   if(br.third)list.push(row(br.third,'3rd place'));
   const {ids,selected}=orderCourts314(S);
   const counts=ids.map(k=>{const ms=list.filter(m=>m.court===k),p=ms.filter(m=>m.kind.startsWith('Group ')).length;return [k,p,ms.length-p,ms.length]});
-  const balanceSummary=roundRobin337(S)?`<div class="card"><b>総当たり / Round robin</b><p>Court ${courtIds29(S)[0]} · ${list.length} 試合 / matches</p></div>`:`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+  const balanceSummary=roundRobin337(S)?`<div class="card"><b>総当たり / Round robin</b><p>${list.length} 試合 / matches</p><p>${counts.map(x=>'Court '+x[0]+': '+x[3]).join(' · ')}</p>${roundRobinMulti339(S)?'<p class="note">両チームの前試合記録が完了すると次の試合を案内します。 / Next match becomes available after both teams’ previous results.</p>':''}</div>`:`<div class="card"><b>Court workload / コート別試合数</b><div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
   $('#ord').innerHTML=(selected==='all'?balanceSummary:'')+
   ids.filter(k=>selected==='all'||k===selected).map(k=>{
     const route=courtRoutes325?.['c'+k];const phase=route?.phase||'all';
@@ -759,7 +780,7 @@ function renderOrder(st){
     const groupReady=S.made.pre===false||st.length&&st.every(g=>g.ready);
     const earlierDone=!S.courtPlan29?.lateWave330||list.filter(m=>!m.kind.startsWith('Group ')&&!['Semifinal','Final','3rd place'].includes(m.kind)).every(m=>!!m.res&&!m.held);
     const next=ordered.find(m=>m.ready&&!m.res&&!m.held&&(!route||m.kind.startsWith('Group ')||groupReady)&&(!route||route.wave!==S.courtPlan29?.lateWave330||earlierDone));
-    const rows=ordered.map(m=>`<tr${m===next?' class="order-next313"':''}><td>${m.no}</td><td>${roundRobin337(S)?'総当たり / Round robin':m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?(team()?teamScoreHTML(m.res):text(m.res,true)):m.held?'<span class="on-hold" data-raw>Hold / 保留</span>':m===next?'<span class="order-next-tag313" data-raw>Next<small>次の試合</small></span>':''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
+    const rows=ordered.map(m=>`<tr${m===next?' class="order-next313"':''}><td>${m.no}</td><td>${roundRobin337(S)?'総当たり / Round robin'+(m.batch?' · Batch '+m.batch:''):m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?(team()?teamScoreHTML(m.res):text(m.res,true)):m.held?'<span class="on-hold" data-raw>Hold / 保留</span>':m===next?'<span class="order-next-tag313" data-raw>Next<small>次の試合</small></span>':!m.ready&&m.batch?'前試合待ち / Waiting':''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
     return`<div class="card"><h2 style="margin-top:0">Court ${k}${route?' · Session '+route.wave+' · '+(roundRobin337(S)?'総当たり / Round robin':({res:'予選 / Group',ko:'決勝 / KO',all:'予選＋決勝 / Both'}[phase]||'待機')):''}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('');
 }
 function box(m,label){
@@ -1052,7 +1073,7 @@ function pdfPools(D){
   const sch=schedule(),st=S.pools.map((_,i)=>standings(i,sch));
   D.page(false,roundRobin337(S)?'Round robin / 総当たり':'Group stage');
   S.pools.forEach((_,i)=>{
-    const s=st[i],head={en:`${roundRobin337(S)?'Round robin':'Group '+P(i)} · Court ${courtIds29(S)[courtOfPool(i)]}`,ja:`${roundRobin337(S)?'総当たり':P(i)+'リーグ'}・第${courtIds29(S)[courtOfPool(i)]}コート`};
+    const s=st[i],head={en:`${roundRobin337(S)?'Round robin':'Group '+P(i)} · Court ${roundRobin337(S)?courtIds29(S).join(', '):courtIds29(S)[courtOfPool(i)]}`,ja:`${roundRobin337(S)?'総当たり':P(i)+'リーグ'}・第${roundRobin337(S)?courtIds29(S).join(', '):courtIds29(S)[courtOfPool(i)]}コート`};
     const cols=[{t:'Rank',j:'順位',w:6},{t:team()?'Team':'Name',j:team()?'チーム':'選手',w:24,al:'left'},{t:'Club',j:'所属',w:17,al:'left'},{t:'W-D-L',j:'勝分敗',w:12},...(team()?[{t:'Bouts',j:'勝者数(参考)',w:7}]:[]),{t:'Ippon',j:'本数',w:7},{t:'Lost',j:'失本(参考)',w:6}];
     const rows=s.rows.map((r,k)=>[s.done?leagueRank(r,s):'',pn(r.id),S.entries[r.id].aff,s.done?`${r.w}-${r.d}-${r.l}`:'',...(team()?[s.done?r.v:'']:[]),s.done?r.f:'',s.done?r.g:'']);
     D.keep((rows.length+1)*40+60+(sch.filter(m=>m.pool===i).length+1)*40+16);
@@ -1066,7 +1087,7 @@ function pdfPools(D){
 }
 function pdfOrder(D){
   const pre=S.made.pre!==false,br=bracket(pre?S.pools.map((_,i)=>standings(i,schedule())):[]),n=br.all.length,list=[];
-  if(pre)schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:roundRobin337(S)?'Round robin / 総当たり':`Group ${P(m.pool)}`,a:pn(m.a),b:pn(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m)}));
+  if(pre)schedule().forEach(m=>list.push({court:m.court,no:m.no,kind:roundRobin337(S)?'Round robin / 総当たり'+(m.rrBatch339?' · Batch '+m.rrBatch339:''):`Group ${P(m.pool)}`,a:pn(m.a),b:pn(m.b),res:S.res[m.key],held:!!holdFor(S,'res',m)}));
   const e=x=>x.id!=null?pn(x.id):tbd(x.label);
   const row=(m,kind)=>({court:m.court,no:m.no,kind,a:e(m.swap?m.y:m.x),b:e(m.swap?m.x:m.y),res:m.r&&m.swap?flip(m.r):m.r,held:!!holdFor(S,'ko',m)});
   br.all.forEach((ms,d)=>ms.forEach(m=>{if(!m.skip)list.push(row(m,roundName(d,n)))}));
