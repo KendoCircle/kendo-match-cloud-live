@@ -907,15 +907,26 @@ function planIds29(c){return c.courtPlan29?.courts||courtIds29(c)}
 function planWave29(c){return Number(c.courtPlan29?.wave)||0}
 function hasGroup327(c){return c.made?c.made.pre!==false:String(c.cfg?.fmt??'1')==='1'}
 function phaseWave327(c,kind){const p=c?.courtPlan29;if(!p)return 0;if(kind==='res'&&!hasGroup327(c))return 0;return Number(kind==='ko'?p.koWave327??p.wave:p.wave)||0}
-function categoryWaves327(c){return [...new Set(['res','ko'].map(k=>phaseWave327(c,k)).filter(Boolean))]}
+function lateWave330(c){return !hasGroup327(c)?Number(c?.courtPlan29?.lateWave330)||0:0}
+function isLate330(c,key){return !!lateWave330(c)&&(key==='third'||Number(String(key).split('_')[0])>=Math.max(0,Math.log2(c.made?.slots?.length||2)-2))}
+function matchWave330(c,kind,key){return kind==='ko'&&key!=null&&isLate330(c,key)?lateWave330(c):phaseWave327(c,kind)}
+function kindWaves330(c,kind){return kind==='ko'?[phaseWave327(c,kind),lateWave330(c)].filter(Boolean):[phaseWave327(c,kind)].filter(Boolean)}
+function categoryWaves327(c){return [...new Set(['res','ko'].flatMap(k=>kindWaves330(c,k)))]}
 function hasSplit327(states){return states.some(c=>activeCategory(c)&&categoryWaves327(c).length>1)}
-function sessionLabel327(c){const g=phaseWave327(c,'res'),k=phaseWave327(c,'ko');return g&&g!==k?'予選 / Group: S'+g+' · 決勝 / KO: S'+k:k?'Session '+k:''}
+function sessionLabel327(c){const g=phaseWave327(c,'res'),k=phaseWave327(c,'ko'),l=lateWave330(c);if(l)return 'KO 前半 / Early: S'+k+' · 準決勝以降 / SF–Final: S'+l;return g&&g!==k?'予選 / Group: S'+g+' · 決勝 / KO: S'+k:k?'Session '+k:''}
 function phaseRecorded327(c,kind){
  if(kind==='res'&&(Object.values(c.res||{}).some(Boolean)||Object.keys(c.fix||{}).length))return true;
  if(kind==='ko'&&Object.values(c.ko||{}).some(x=>x?.r))return true;
  return Object.entries(c.recordMeta||{}).some(([k,v])=>k.startsWith(kind+':')||v?.kind===kind)||Object.keys(c.matchHolds||{}).some(k=>k.startsWith(kind+':'))||Object.keys(c.matchLineups||{}).some(k=>k.startsWith(kind+':'))||(c.recordHistory||[]).some(x=>!x?.kind||x.kind===kind);
 }
+function phaseRecordedWave330(c,kind,w){
+ if(kind!=='ko'||!lateWave330(c))return phaseRecorded327(c,kind);
+ const at=key=>key==null||matchWave330(c,'ko',key)===w;
+ return Object.entries(c.ko||{}).some(([k,v])=>v?.r&&at(k))||['recordMeta','matchHolds','matchLineups'].some(field=>Object.entries(c[field]||{}).some(([k,v])=>k.startsWith('ko:')&&at(k.slice(3))))||(c.recordHistory||[]).some(x=>!x?.kind||x.kind==='ko'&&at(x.key));
+}
+function lateReady330(c){return !lateWave330(c)||recordMatches(c).ko.filter(m=>!isLate330(c,m.key)).every(m=>!!m.r&&!holdFor(c,'ko',m))}
 function phaseOrderError327(states,order=waveOrder323(states)){
+ for(const c of states)if(activeCategory(c)&&lateWave330(c)&&order.indexOf(lateWave330(c))<=order.indexOf(phaseWave327(c,'ko')))return '準決勝以降は前半より後の別Session / SF–Final must be a later session';
  for(const c of states)if(activeCategory(c)&&hasGroup327(c)&&phaseWave327(c,'res')&&phaseWave327(c,'ko')&&order.indexOf(phaseWave327(c,'res'))>order.indexOf(phaseWave327(c,'ko')))return '決勝は予選と同じか後の開催枠にしてください / KO must follow Group';
  return '';
 }
@@ -932,7 +943,7 @@ function currentWave29(states){const common=states.find(c=>c.eventCommon)?.event
 function waveRank323(states,w){return waveOrder323(states).indexOf(w)}
 function waveBefore323(states,w,cur){const a=waveRank323(states,w),b=waveRank323(states,cur);return a>=0&&b>=0&&a<b}
 function sessionRecorded323(c){return !!(Object.values(c.res||{}).some(Boolean)||Object.values(c.ko||{}).some(x=>x?.r)||Object.keys(c.recordMeta||{}).length||c.recordHistory?.length||Object.keys(c.matchHolds||{}).length||Object.keys(c.matchLineups||{}).length||Object.keys(c.fix||{}).length)}
-function sessionLocked323(states,w){return (!courtRoutes325(states)&&waveBefore323(states,w,currentWave29(states)))||states.some(c=>activeCategory(c)&&categoryWaves327(c).includes(w)&&(categoryWaves327(c).length===1?sessionRecorded323(c):['res','ko'].some(k=>phaseWave327(c,k)===w&&phaseRecorded327(c,k))))}
+function sessionLocked323(states,w){return (!courtRoutes325(states)&&waveBefore323(states,w,currentWave29(states)))||states.some(c=>activeCategory(c)&&categoryWaves327(c).includes(w)&&(categoryWaves327(c).length===1?sessionRecorded323(c):['res','ko'].some(k=>kindWaves330(c,k).includes(w)&&phaseRecordedWave330(c,k,w))))}
 function canSwap323(states,order,i,j){
  return Math.abs(i-j)===1&&i>=0&&j>=0&&i<order.length&&j<order.length&&!sessionLocked323(states,order[i])&&!sessionLocked323(states,order[j])
 }
@@ -954,6 +965,7 @@ function planError29(states,requireAll=true){
  for(let i=0;i<states.length;i++){const c=states[i];if(!activeCategory(c))continue;
   const p=c.courtPlan29;if(!p){if(requireAll)return '開催枠未設定 / Assign session: '+CATEGORY_LABELS[i];continue}
   if(!Number.isInteger(p.wave)||p.wave<1||p.wave>24||!validCourtIds29(p.courts,c.cfg.courts,Number(c.eventCommon?.courts)||6))return 'コート・開催枠が不正 / Invalid session or courts: '+CATEGORY_LABELS[i];
+  if(p.lateWave330!==undefined&&(!Number.isInteger(p.lateWave330)||p.lateWave330<1||p.lateWave330>24))return '準決勝以降の開催枠が不正 / Invalid SF session';
   if(p.koWave327!==undefined&&(!Number.isInteger(p.koWave327)||p.koWave327<1||p.koWave327>24))return '決勝開催枠が不正 / Invalid KO session';
   for(const w of categoryWaves327(c))for(const id of p.courts){const key=w+':'+id;if(used.has(key))return 'Session '+w+'・Court '+id+' が重複 / Court overlap: '+CATEGORY_LABELS[used.get(key)]+' / '+CATEGORY_LABELS[i];used.set(key,i)}
  }
@@ -968,28 +980,28 @@ function courtRoute325(states,court){
  return {wave,phase:'all'};
 }
 function courtCategory325(states,court,w){return states.findIndex(c=>c.made&&categoryWaves327(c).includes(w)&&courtIds29(c).includes(court))}
-function courtRouteMatches325(states,i,court,kind){
+function courtRouteMatches325(states,i,court,kind,key=null){
  const c=states[i];if(!c?.made||!courtIds29(c).includes(court))return false;
  if(!hasPlan29(states))return true;
  if(planError29(states))return false;
  const r=courtRoute325(states,court);
  if(!r.wave||r.phase==='idle')return false;
- return (kind?[kind]:['res','ko']).some(k=>phaseWave327(c,k)===r.wave&&(r.phase==='all'||r.phase===k));
+ return (kind?[kind]:['res','ko']).some(k=>(key!=null?matchWave330(c,k,key)===r.wave:kindWaves330(c,k).includes(r.wave))&&(r.phase==='all'||r.phase===k));
 }
-function courtActive325(states,i,court,kind){return courtRouteMatches325(states,i,court,kind)&&(!(kind==='ko'&&hasPlan29(states))||groupReady293(states[i]))}
+function courtActive325(states,i,court,kind,key=null){return courtRouteMatches325(states,i,court,kind,key)&&(!(kind==='ko'&&hasPlan29(states))||groupReady293(states[i]))&&(!(kind==='ko'&&lateWave330(states[i])&&courtRoute325(states,court).wave===lateWave330(states[i]))||lateReady330(states[i]))}
 function anyCourtActive325(states,i,station=0,kind){return !!states[i]?.made&&(station?courtActive325(states,i,station,kind):courtIds29(states[i]).some(c=>courtActive325(states,i,c,kind)))}
 function allowedCourtCategory29(states,i,court){return courtActive325(states,i,court)}
-function recordAllowed29(states,i,station,existing=false,kind=null,court=station){
+function recordAllowed29(states,i,station,existing=false,kind=null,court=station,key=null){
  if(!hasPlan29(states))return true;
  if(planError29(states))return false;
  const c=states[i];if(!c?.made)return false;
- if(court?courtActive325(states,i,court,kind):anyCourtActive325(states,i,station,kind))return true;
+ if(court?courtActive325(states,i,court,kind,key):anyCourtActive325(states,i,station,kind))return true;
  // HQ may correct existing results, but may not create or erase results on an inactive stage.
  if(!station&&existing)return !!courtRoutes325(states)||waveBefore323(states,kind?phaseWave327(c,kind):planWave29(c),currentWave29(states));
  return false;
 }
-function courtTaskStats325(c,court,kind){
- const m=recordMatches(c)[kind].filter(x=>x.court===court);
+function courtTaskStats325(c,court,kind,wave=null){
+ const m=recordMatches(c)[kind].filter(x=>x.court===court&&(wave==null||matchWave330(c,kind,x.key)===wave));
  const done=m.filter(x=>kind==='res'?!!c.res[x.key]:!!x.r).length;
  const held=m.some(x=>!!holdFor(c,kind,x));
  return {total:m.length,done,held};
@@ -999,16 +1011,16 @@ function courtTaskOptions325(states,court){
  for(const wave of waveOrder323(states)){
   const i=courtCategory325(states,court,wave);if(i<0)continue;
   const c=states[i];if(readiness(c).code!=='ready')continue;
-  const zero={total:0,done:0,held:false},res=phaseWave327(c,'res')===wave?courtTaskStats325(c,court,'res'):zero,ko=phaseWave327(c,'ko')===wave?courtTaskStats325(c,court,'ko'):zero;
+  const zero={total:0,done:0,held:false},res=phaseWave327(c,'res')===wave?courtTaskStats325(c,court,'res'):zero,ko=kindWaves330(c,'ko').includes(wave)?courtTaskStats325(c,court,'ko',wave):zero;
   if(res.total>res.done)options.push({wave,phase:'res',i,stats:res});
-  if(ko.total>ko.done)options.push({wave,phase:'ko',i,stats:ko,waiting:!groupReady293(c)});
+  if(ko.total>ko.done)options.push({wave,phase:'ko',i,stats:ko,waiting:!groupReady293(c)||(lateWave330(c)===wave&&!lateReady330(c))});
   if((res.total>res.done||ko.total>ko.done)&&categoryWaves327(c).length===1)options.push({wave,phase:'all',i,stats:{total:res.total+ko.total,done:res.done+ko.done},waiting:res.total===res.done&&!groupReady293(c)});
  }
  return options;
 }
 function courtRouteLabel325(states,court,r=courtRoute325(states,court)){
  const i=courtCategory325(states,court,r.wave),c=states[i],phase=r.phase==='all'&&c&&categoryWaves327(c).length>1?(phaseWave327(c,'res')===r.wave?'res':'ko'):r.phase;
- return !r.wave||i<0?'待機 / Standby':'Session '+r.wave+' · '+CATEGORY_LABELS[i]+' · '+({all:'予選＋決勝 / Both',res:'予選 / Group',ko:'決勝 / KO'}[phase]||'待機');
+ return !r.wave||i<0?'待機 / Standby':'Session '+r.wave+' · '+CATEGORY_LABELS[i]+' · '+(phase==='ko'&&lateWave330(c)?(r.wave===lateWave330(c)?'準決勝以降 / SF–Final':'KO前半 / Early KO'):({all:'予選＋決勝 / Both',res:'予選 / Group',ko:'決勝 / KO'}[phase]||'待機'));
 }
 function switchCourtRoutes325(states,changes){
  if(!hasPlan29(states)||planError29(states)||!changes||typeof changes!=='object')throw Error('開催枠を確認してください / Check sessions');
@@ -1048,7 +1060,7 @@ function planInputError29(){const ids=[...document.querySelectorAll('#courtcheck
  return planError29(states,false)
 }
 function ensurePlan29(){if(planLocked29(S)&&!S.courtPlan29)return !hasPlan29(categoryStates);if(planInputError29())return false;updateCourtPlan29(true);return true}
-function waveComplete29(states,w){const cs=states.filter(c=>activeCategory(c)&&categoryWaves327(c).includes(w));return cs.length>0&&cs.every(c=>{if(readiness(c).code!=='ready'||typeof recordMatches!=='function')return false;const m=recordMatches(c);return ['res','ko'].filter(k=>phaseWave327(c,k)===w).every(k=>(k!=='res'||groupReady293(c))&&m[k].every(x=>k==='res'?!!c.res[x.key]:!!x.r)&&!Object.keys(c.matchHolds||{}).some(x=>x.startsWith(k+':')))})}
+function waveComplete29(states,w){const cs=states.filter(c=>activeCategory(c)&&categoryWaves327(c).includes(w));return cs.length>0&&cs.every(c=>{if(readiness(c).code!=='ready'||typeof recordMatches!=='function')return false;const m=recordMatches(c);return ['res','ko'].filter(k=>kindWaves330(c,k).includes(w)).every(k=>(k!=='res'||groupReady293(c))&&m[k].filter(x=>matchWave330(c,k,x.key)===w).every(x=>(k==='res'?!!c.res[x.key]:!!x.r)&&!holdFor(c,k,x)))})}
 function groupReady293(c){return !!c?.made&&(c.made.pre===false||withCategory(c,()=>{const sch=schedule();return c.pools.length>0&&c.pools.every((_,p)=>standings(p,sch).ready)}))}
 function categoryComplete293(c){if(!c?.made||!groupReady293(c))return false;const m=recordMatches(c);return m.res.length+m.ko.length>0&&m.res.every(x=>!!c.res[x.key])&&m.ko.every(x=>!!x.r)&&!Object.keys(c.matchHolds||{}).length}
 function nextWave29(states){const w=currentWave29(states),order=waveOrder323(states),i=order.indexOf(w);return i>=0&&i+1<order.length?order[i+1]:Infinity}
@@ -1062,7 +1074,7 @@ function renderPlan29(){
  if(hqOpen&&window.kendoCompletionReady293?.()){hq.insertAdjacentHTML('beforeend','<button type="button" class="pri" id="hqcomplete293">STEP 12 大会終了・結果保存へ / Complete tournament</button>');$('#hqcomplete293').onclick=()=>window.kendoOpenCompletion293?.()}
  const b=$('#advance29');if(b)b.onclick=()=>{if(station||!allReady()||!waveComplete29(categoryStates,currentWave29(categoryStates))||!confirm('第'+next+'部を開始しますか？ / Start next session?'))return;const c=window.kendoGuideCloudState||{};if(c.busy||c.dirty||c.recordBusy||c.blocked||c.pendingRecords||c.failedRecords||(c.user&&(!c.ready||!c.online)))return;for(const x of categoryStates)if(x.eventCommon)x.eventCommon={...x.eventCommon,activeWave29:next};save();renderHQ()};
 }
-function activeCategory(c){return !!(c.made||c.cfg.list.trim()||c.entries.length)}
+function activeCategory(c){return !!(c.made||c.cfg.list.trim()||c.entries.length||c.courtPlan29?.planned330)}
 // A group + knockout format must have at least two qualifiers in total.
 function knockoutRuleError264(cfg){
  if(String(cfg.fmt)!=='1')return '';
@@ -1196,7 +1208,7 @@ function prepareRestore(text){
   if(c.recordHistory!=null&&(!Array.isArray(c.recordHistory)||c.recordHistory.some(x=>!isObj(x))))throw Error('不正な記録履歴 / Invalid history');
   if(c.recordMeta!=null&&!isObj(c.recordMeta))throw Error('不正な記録履歴 / Invalid metadata');
   if(c.matchHolds!=null&&(!isObj(c.matchHolds)||Object.entries(c.matchHolds).some(([k,h])=>!(/^(res|ko):[0-9_\-]+$/.test(k)||k==='ko:third')||!isObj(h)||!Array.isArray(h.match)||h.match.length!==4||!id(h.match[0])||!id(h.match[1])||!isInt(h.match[2],1,6)||typeof h.match[3]!=='boolean'||typeof h.reason!=='string'||h.reason.length>100||!Number.isFinite(h.at))))throw Error('不正な保留データ / Invalid hold data');
-  if(c.courtPlan29&&(!Number.isInteger(c.courtPlan29.wave)||c.courtPlan29.wave<1||c.courtPlan29.wave>24||(c.courtPlan29.koWave327!==undefined&&(!Number.isInteger(c.courtPlan29.koWave327)||c.courtPlan29.koWave327<1||c.courtPlan29.koWave327>24))||!validCourtIds29(c.courtPlan29.courts,c.cfg.courts,Number(c.eventCommon?.courts)||6)))throw Error('Invalid session assignment');
+  if(c.courtPlan29&&(!Number.isInteger(c.courtPlan29.wave)||c.courtPlan29.wave<1||c.courtPlan29.wave>24||(c.courtPlan29.lateWave330!==undefined&&(!Number.isInteger(c.courtPlan29.lateWave330)||c.courtPlan29.lateWave330<1||c.courtPlan29.lateWave330>24))||(c.courtPlan29.koWave327!==undefined&&(!Number.isInteger(c.courtPlan29.koWave327)||c.courtPlan29.koWave327<1||c.courtPlan29.koWave327>24))||!validCourtIds29(c.courtPlan29.courts,c.cfg.courts,Number(c.eventCommon?.courts)||6)))throw Error('Invalid session assignment');
   if(c.made){
    const m=c.made;if(m.courtIds29&&!validCourtIds29(m.courtIds29,m.courts,Number(c.eventCommon?.courts)||6))throw Error('Invalid physical court assignment');if(!isObj(m)||!isInt(m.courts,1,6)||!isInt(m.adv,1,3)||!['ind','team'].includes(m.type||'ind'))throw Error('不正な抽選データ / Invalid draw');
    const validSlots=a=>Array.isArray(a)&&a.length>=2&&a.length<=65536&&(a.length&(a.length-1))===0;
@@ -1807,7 +1819,7 @@ function hqStats294(rows){
  return {total:rows.length,done,held:rows.filter(x=>!x.done&&x.held).length,waiting:rows.filter(x=>!x.done&&!x.held&&!x.ready).length,remaining:rows.length-done,rate:rows.length?Number(hqProgressPercent(done,rows.length)):null};
 }
 function hqProgressData294(rows,states,n){
- const planned=hasPlan29(states),wave=currentWave29(states),current=rows.filter(x=>!planned||(courtRoutes325(states)?courtRouteMatches325(states,x.i,x.court,x.kind):phaseWave327(states[x.i],x.kind)===wave));
+ const planned=hasPlan29(states),wave=currentWave29(states),current=rows.filter(x=>!planned||(courtRoutes325(states)?courtRouteMatches325(states,x.i,x.court,x.kind,x.key):matchWave330(states[x.i],x.kind,x.key)===wave));
  const courts=Array.from({length:n},(_,k)=>{const court=k+1,all=rows.filter(x=>x.court===court),active=current.filter(x=>x.court===court);return {court,all,active,stats:hqStats294(active)}});
  const comparable=courts.filter(x=>x.stats.total>0).sort((a,b)=>a.stats.rate-b.stats.rate||a.court-b.court);
  const gap=comparable.length>1?Number((comparable.at(-1).stats.rate-comparable[0].stats.rate).toFixed(1)):0;
@@ -1889,9 +1901,9 @@ function recordCourtList(matches,kind){
   return courts.map(court=>{
     const ms=matches.filter(m=>m.court===court&&!m.skip).sort((a,b)=>a.no-b.no);
     const result=m=>ko?m.r:S.res[m.key],activePhase=courtActive325(categoryStates,categoryIndex,court,kind);
-    const next=ms.find(m=>activePhase&&!result(m)&&matchReady(kind,m)&&!holdFor(S,kind,m)&&!window.kendoPendingMatch?.(categoryIndex,kind,m.key)),heldCount=ms.filter(m=>holdFor(S,kind,m)).length;
+    const next=ms.find(m=>courtActive325(categoryStates,categoryIndex,court,kind,m.key)&&!result(m)&&matchReady(kind,m)&&!holdFor(S,kind,m)&&!window.kendoPendingMatch?.(categoryIndex,kind,m.key)),heldCount=ms.filter(m=>holdFor(S,kind,m)).length;
     const rows=ms.map(m=>{
-      const r=result(m),ready=matchReady(kind,m)&&(activePhase||!station&&!!r&&recordAllowed29(categoryStates,categoryIndex,station,true,kind,court)),held=holdFor(S,kind,m),pending=window.kendoPendingMatch?.(categoryIndex,kind,m.key),swap=ko&&m.swap;
+      const r=result(m),ready=matchReady(kind,m)&&(courtActive325(categoryStates,categoryIndex,court,kind,m.key)||!station&&!!r&&recordAllowed29(categoryStates,categoryIndex,station,true,kind,court,m.key)),held=holdFor(S,kind,m),pending=window.kendoPendingMatch?.(categoryIndex,kind,m.key),swap=ko&&m.swap;
       const left=ko?(swap?m.y:m.x):{id:m.a},right=ko?(swap?m.x:m.y):{id:m.b};
       const label=recordStageLabel266(ko,m,ko?S._br.all.length:0);
       const display=x=>x.id!=null?name(x.id):esc(x.label||'TBD / 未確定');
@@ -2172,7 +2184,7 @@ function openDlg(a,b,cur,ko,done,swap){
 /* ---- 操作 ---- */
 function recordCallback(kind,key,m,forHold=false){
  if(!reviewCleared293()){alert('STEP 8で全カテゴリーを確定してください / Confirm all categories in STEP 8');if(!station)window.kendoStep22?.(8);return null}
- if(!recordAllowed29(categoryStates,categoryIndex,station,!!(kind==='ko'?m.r:S.res[key]),kind,m.court)){alert('開催中のカテゴリーを確認してください / Check current session');return null}
+ if(!recordAllowed29(categoryStates,categoryIndex,station,!!(kind==='ko'?m.r:S.res[key]),kind,m.court,key)){alert('開催中のカテゴリーを確認してください / Check current session');return null}
  if(restrictedCategories262()&&!categoryReady262(categoryIndex)){alert('本部でSTEP 8の準備完了を確認してください / Confirm category readiness in STEP 8');return null}
  if(!forHold&&holdFor(S,kind,m)){alert('保留中です。先に保留解除してください / Resume the match first');return null}
  if(station&&!window.cloudRecord){alert('Connect and sign in / ログインしてください');return null}
@@ -2854,7 +2866,7 @@ function withCategory(c,fn){const prev=S;S=c;try{return fn()}finally{S=prev}}
 function recordMatches(c){return withCategory(c,()=>{if(!c.made)return {res:[],ko:[]};const sch=schedule(),br=bracket(c.made.pre===false?[]:c.pools.map((_,i)=>standings(i,sch)));return {res:sch,ko:br.all.flat().concat(br.third?[br.third]:[]).filter(m=>!m.skip)}})}
 function identity(kind,m){return kind==='res'?[m.a,m.b,m.court,false]:[m.x.id??null,m.y.id??null,m.court,!!m.swap]}
 function applyRecordPatch(data,op){
- const c=data.categories[op.category];if(!recordAllowed29(data.categories,op.category,op.station,!!(op.kind==='ko'?c?.ko?.[op.key]?.r:c?.res?.[op.key]),op.kind,op.match?.[2]))throw Error('開催枠が変更されました / Session changed');if(!c?.made||recordShape(c)!==op.shape)throw Error('Draw changed / 組み合わせが変更されました');
+ const c=data.categories[op.category];if(!recordAllowed29(data.categories,op.category,op.station,!!(op.kind==='ko'?c?.ko?.[op.key]?.r:c?.res?.[op.key]),op.kind,op.match?.[2],op.key))throw Error('開催枠が変更されました / Session changed');if(!c?.made||recordShape(c)!==op.shape)throw Error('Draw changed / 組み合わせが変更されました');
  if(recordAt(c,op.kind,op.key)!==op.before||(c.recordMeta?.[op.kind+':'+op.key]?.id||'')!==op.version)throw Error('Match already changed / 同じ試合は他の端末で更新済みです。閉じて最新結果を確認してください');
  const before=recordMatches(c),m=before[op.kind].find(m=>m.key===op.key);
  if(!m||!matchReady(op.kind,m)||JSON.stringify(identity(op.kind,m))!==JSON.stringify(op.match))throw Error('Match changed / 対戦者・赤白・コートが変更されました');
@@ -2875,7 +2887,7 @@ function applyRecordPatch(data,op){
  }
  if(op.result?.lineup&&c.made.type==='team')op.result.lineup=storeMatchOrder(c,op.kind,op.key,op.match[0],op.match[1],op.result.lineup);
  if(op.result!==null&&holdFor(c,op.kind,m))throw Error('保留を解除してから記録してください / Resume the match before recording');
- if(op.result===null&&!op.holdOnly&&hasPlan29(data.categories)&&!courtActive325(data.categories,op.category,m.court,op.kind))throw Error('終了した開催枠の記録は取消できません / Cannot clear completed session');
+ if(op.result===null&&!op.holdOnly&&hasPlan29(data.categories)&&!courtActive325(data.categories,op.category,m.court,op.kind,op.key))throw Error('終了した開催枠の記録は取消できません / Cannot clear completed session');
  if(op.result===null)delete c[op.kind][op.key];else c[op.kind][op.key]=op.kind==='ko'?{a:op.match[0],b:op.match[1],r:op.result}:op.result;
  if(c.matchHolds)delete c.matchHolds[op.kind+':'+op.key];
  // A correction may not invalidate a result which was already recorded further downstream.
@@ -2901,7 +2913,7 @@ function recorderSnapshot31(v,court){
 function checkedGuestOp31(raw,uid,court,event,epoch,data){
  const op=JSON.parse(raw),fail=()=>{throw Error('Invalid submission / 記録形式不正')},hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
  if(!op||!hex(op.id)||op.uid!==uid||op.station!==court||op.event!==event||op.epoch!==epoch||!Number.isInteger(op.category)||!['res','ko'].includes(op.kind)||typeof op.key!=='string'||op.key.length>100||!Array.isArray(op.match)||op.match.length!==4||op.match[2]!==court||typeof op.shape!=='string'||typeof op.before!=='string'||typeof op.version!=='string'||typeof op.lineupBefore!=='string'||typeof op.lineupOnly!=='boolean'||typeof op.holdOnly!=='boolean'||op.lineupOnly&&op.holdOnly)fail();
- const c=data[op.category];if(!c?.made||!courtActive325(data,op.category,court,op.kind))throw Error('Wrong court or session / 担当外・開催枠変更');
+ const c=data[op.category];if(!c?.made||!courtActive325(data,op.category,court,op.kind,op.key))throw Error('Wrong court or session / 担当外・開催枠変更');
  const res=op.result,n=Number(c.made.teamSize)||5;
  const lineup=x=>x&&['a','b'].every(k=>Array.isArray(x[k])&&x[k].length===n&&x[k].every(v=>typeof v==='string'&&v.length<=100));
  function bout(x,limit){if(!x||!['a','b'].every(k=>Array.isArray(x[k])&&x[k].length<=limit&&x[k].every(w=>['メ','コ','ド','ツ','反','〇'].includes(w))))fail();
@@ -2942,7 +2954,7 @@ function publicNode28(serialized,stamp,old){
  const d=JSON.parse(serialized),categories={},active={};
  d.categories.forEach((c,i)=>{if(!c.made)return;const payload=JSON.stringify(c),prev=old?.categories?.[i];
   categories[i]=prev?.payload===payload?prev:{payload,updatedAt:stamp};
-  active[i]={...(c.courtPlan29?{wave29:c.courtPlan29.wave,groupWave327:phaseWave327(c,'res'),koWave327:phaseWave327(c,'ko'),courts29:courtIds29(c)}:{}),entries:c.entries.length,recorded:Object.values(c.res||{}).filter(Boolean).length+Object.values(c.ko||{}).filter(x=>x?.r).length};
+  active[i]={...(c.courtPlan29?{wave29:c.courtPlan29.wave,groupWave327:phaseWave327(c,'res'),koWave327:phaseWave327(c,'ko'),lateWave330:lateWave330(c),courts29:courtIds29(c)}:{}),entries:c.entries.length,recorded:Object.values(c.res||{}).filter(Boolean).length+Object.values(c.ko||{}).filter(x=>x?.r).length};
  });
  const wave29=currentWave29(d.categories),courtRoutes=courtRoutes325(d.categories)||(hasSplit327(d.categories)?Object.fromEntries(Array.from({length:Number(d.categories.find(c=>c.made)?.eventCommon?.courts)||6},(_,i)=>['c'+(i+1),courtRoute325(d.categories,i+1)])):null);return {format:28,index:{active,updatedAt:stamp,...(wave29?{wave29,courts29:Number(d.categories.find(c=>c.made)?.eventCommon?.courts)||6}: {}),...(courtRoutes?{courtRoutes325:courtRoutes}: {})},categories};
 }
@@ -3027,7 +3039,7 @@ async function fixedConfig283(href,fetcher=fetch){
  function invalidate(t){approved=false;closed=true;latest=null;rev=-1;document.body.classList.remove('guest-ready31');g('guestWaiting31').hidden=false;g('guestWaiting31').textContent='本部に確認してください / Contact HQ';if(g('dlg').style.display==='flex')g('dlg').style.display='none';categoryStates=emptyCategories();categoryIndex=0;S=categoryStates[0];state();say(t)}
  window.cloudRefresh=adoptGuest;window.cloudSave=()=>{};window.kendoPendingMatch=(cat,kind,key)=>rows().some(x=>x.category===cat&&x.kind===kind&&x.key===key);
  window.cloudRecord=(kind,key,m)=>{
-  if(!state()||failed||!S.made||m.court!==court||!courtActive325(categoryStates,categoryIndex,court,kind)||window.kendoPendingMatch(categoryIndex,kind,key)){alert('接続・未同期・担当コートを確認してください / Check sync and court');return null}
+  if(!state()||failed||!S.made||m.court!==court||!courtActive325(categoryStates,categoryIndex,court,kind,key)||window.kendoPendingMatch(categoryIndex,kind,key)){alert('接続・未同期・担当コートを確認してください / Check sync and court');return null}
   if(latest?.revision>rev){adoptGuest();alert('最新版を確認し、開き直してください / Reopen match');return null}
   const op={category:categoryIndex,kind,key,shape:recordShape(S),before:recordAt(S,kind,key),version:S.recordMeta?.[kind+':'+key]?.id||'',lineupBefore:matchOrderAt(S,kind,key),match:identity(kind,m),station:court,uid:user.uid,event:ev,epoch:ep};
   const commit=async(r,lineupOnly=false,holdOnly=false)=>{if(!state()||failed||window.kendoPendingMatch(op.category,kind,key))throw Error('先に本部・同期を確認 / Check HQ and sync');const patch={...op,id:id(),time:Date.now(),result:r===null?null:structuredClone(r),lineupOnly,holdOnly};localStorage.setItem(prefix+patch.id,JSON.stringify(patch));state();sendGuest()};
@@ -3698,7 +3710,7 @@ async function fixedConfig283(href,fetcher=fetch){
  // Ver.29: skipped matches remain next candidates. Only show the hold shortcut for actual actionable holds.
  function heldRows267(){
   if(!station||!categoryStates.some((c,i)=>categoryReady262(i)&&Object.values((i===categoryIndex?S:c).matchHolds||{}).some(h=>h?.match?.[2]===station)))return [];
-  return hqFixtures().rows.filter(x=>selectable29(x.i)&&x.court===station&&x.held&&courtActive325(categoryStates,x.i,x.court,x.kind)&&!window.kendoPendingMatch?.(x.i,x.kind,x.key)).sort((a,b)=>a.i-b.i||a.no-b.no);
+  return hqFixtures().rows.filter(x=>selectable29(x.i)&&x.court===station&&x.held&&courtActive325(categoryStates,x.i,x.court,x.kind,x.key)&&!window.kendoPendingMatch?.(x.i,x.kind,x.key)).sort((a,b)=>a.i-b.i||a.no-b.no);
  }
  // Use existing match buttons for hold release and corrections; never change a score automatically.
  function renderCourtPanel26(heldRows){
@@ -3819,7 +3831,7 @@ async function fixedConfig283(href,fetcher=fetch){
  }
  function alternatives25(){
   const current=categoryStates.map((c,i)=>readiness(c).code==='ready'&&recordAllowed29(categoryStates,i,station,false)),groupReady=categoryStates.map((c,i)=>current[i]&&groupReady293(c));
-  const rows=hqFixtures().rows.filter(x=>!x.done&&x.ready&&!x.held&&(!station||x.court===station)&&current[x.i]&&courtActive325(categoryStates,x.i,x.court,x.kind)&&(x.kind!=='ko'||groupReady[x.i])&&!window.kendoPendingMatch?.(x.i,x.kind,x.key));
+  const rows=hqFixtures().rows.filter(x=>!x.done&&x.ready&&!x.held&&(!station||x.court===station)&&current[x.i]&&courtActive325(categoryStates,x.i,x.court,x.kind,x.key)&&(x.kind!=='ko'||groupReady[x.i])&&!window.kendoPendingMatch?.(x.i,x.kind,x.key));
   return rows.sort((a,b)=>Number(a.i!==categoryIndex)-Number(b.i!==categoryIndex)||Number(a.kind==='ko')-Number(b.kind==='ko')||a.court-b.court||a.no-b.no);
  }
  function alternateNext25(){
