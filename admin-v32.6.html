@@ -118,9 +118,13 @@ td.n{text-align:left}tr.q{background:var(--ok)}
 .sb326-swap-selected{outline:3px solid #bf8c21!important;outline-offset:1px;background:#fff1ca!important;color:#543a02!important}.sb326-swap-selected small{color:#543a02!important}
 .sb326-swap-target{outline:2px dashed #2d7b72;outline-offset:1px}.sb326-swap-hint{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}.sb326-swap-hint button{font-size:11px;min-height:36px;padding:5px 8px;flex-shrink:0}
 .sb326-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.sb326-preview>div{display:grid;gap:6px;align-content:start;text-align:center;min-width:0}.sb326-preview-card{min-height:68px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;overflow-wrap:anywhere;background:var(--bg);color:var(--ink)}.sb326-preview-card.is-active{background:#19385e;color:white;border-color:#19385e}.sb326-preview-card small{display:block;margin-top:5px}.sb326-preview-card strong{display:block}
-.sb326-stagecard{display:grid;grid-template-rows:auto 1fr 1fr;gap:5px;text-align:center;min-width:0;padding:3px}
-.sb326-stagecard>.sb326-category{display:flex;flex-direction:column;gap:2px;align-items:center;min-width:0;padding:3px 0}
-.sb326-stagecard>.sb326-category strong{font-size:12px;line-height:1.25}
+.sb326-stagecard{display:grid;grid-template-rows:1fr 1fr;gap:5px;text-align:center;min-width:0;padding:3px}
+.sb326-stage-title{display:block;overflow-wrap:anywhere;line-height:1.25}
+.sb326-stage .sb326-stage-en{font-size:10px;font-weight:650}
+.sb326-stage .sb326-stage-kind{font-size:10px}
+.sb326-stagecard .sb326-both .sb326-stage-title{font-size:11px;font-weight:700}
+.sb326-stagecard .sb326-both small{font-size:10px;line-height:1.2}
+.sb326-stagecard .sb326-both.active small{color:#e8f0fa}
 .sb326-stagecard .sb326-stage{min-height:68px;display:flex;gap:3px;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;white-space:normal;width:100%;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
 .sb326-stage strong{font-size:14px;line-height:1.2}
 .sb326-stage .stage326-count{font-weight:700;font-size:12px}
@@ -1270,19 +1274,24 @@ function boardSwapResolve326(states,first,second,stats=null){
  const destination=ar.source&&br.target?b:br.source&&ar.target?a:null;
  return destination?{court:destination.court,wave:destination.wave,phase:destination.phase}:null;
 }
+function boardStageTitle326(i,phase){
+ const parts=CATEGORY_LABELS[i].split(' · '),category=parts[0].split(' / '),kind=parts[1]||'';
+ const labels=({res:['予選','Group'],ko:['決勝','KO'],all:['予選＋決勝','Both']})[phase];
+ return '<strong class="sb326-stage-title">'+esc(category[0]+'・'+labels[0])+'</strong><small class="sb326-stage-en">'+esc((category[1]||category[0])+' · '+labels[1])+'</small>'+(kind?'<small class="sb326-stage-kind">'+esc(kind)+'</small>':'');
+}
 function boardStageButton326(cell,court,wave,phase,disabled){
  const st=boardStageState326(cell,phase),name=phase==='res'?'予選':'決勝',en=phase==='res'?'Group':'KO';
  const state=st.done?'完了 / Done':!st.exists?'対象なし / N/A':st.reserved?'切替済・予選確定待ち / Reserved':st.waiting?'予選確定待ち / Wait':st.active?'開催中 / Active':'未完了 / Remaining';
  const count=st.exists?'<span class="stage326-count">'+st.tally.done+'/'+st.tally.total+'</span>':'';
  const exact=cell.active&&cell.phase===phase,cls='sb326-stage'+(st.active?' active':st.done?' done':st.waiting?' waiting':!st.exists?' na':'')+(st.reserved?' reserved':'');
  const auto=st.active&&cell.phase==='all'&&!(cell.st.res.total>cell.st.res.done&&cell.st.ko.total>cell.st.ko.done)?'<small>両方モード / Both</small>':'';
- return '<button type="button" class="'+cls+'" data-board-stage326="'+court+':'+wave+':'+phase+'" aria-label="Court '+court+' Session '+wave+' '+name+' / '+en+'" '+(disabled||!(st.actionable||st.active||exact)?'disabled':'')+'><strong>'+name+' / '+en+'</strong>'+count+'<small>'+state+'</small>'+auto+'</button>';
+ return '<button type="button" class="'+cls+'" data-board-stage326="'+court+':'+wave+':'+phase+'" aria-label="Court '+court+' Session '+wave+' '+esc(CATEGORY_LABELS[cell.i])+' · '+name+' / '+en+'" '+(disabled||!(st.actionable||st.active||exact)?'disabled':'')+'>'+boardStageTitle326(cell.i,phase)+count+'<small>'+state+'</small>'+auto+'</button>';
 }
 function boardBothButton326(cell,court,wave,disabled){
  const g=boardStageState326(cell,'res'),k=boardStageState326(cell,'ko');
  const current=cell.active&&cell.phase==='all';
  if(!current&&(!g.exists||g.done||!k.exists||k.done||!cell.st.isReady))return '';
- return '<button type="button" class="sb326-both'+(current?' active':'')+'" data-board-stage326="'+court+':'+wave+':all" '+(disabled?'disabled':'')+' aria-label="Court '+court+' Session '+wave+' 予選＋決勝 / Both">'+(current?'両方モード中 / Both':'両方 / Both')+'</button>';
+ return '<button type="button" class="sb326-both'+(current?' active':'')+'" data-board-stage326="'+court+':'+wave+':all" '+(disabled?'disabled':'')+' aria-label="Court '+court+' Session '+wave+' '+esc(CATEGORY_LABELS[cell.i])+' · 予選＋決勝 / Both">'+boardStageTitle326(cell.i,'all')+(current?'<small>両方モード中 / Both active</small>':'')+'</button>';
 }
 function canExchange326(states,order,i,j){
  if(!Number.isInteger(i)||!Number.isInteger(j)||i===j||i<0||j<0||i>=order.length||j>=order.length)return false;
@@ -1306,7 +1315,7 @@ function sessionBoard326(states,order,{edit=false,selected=null,disabled=false,s
   const cells=routes.map((r,k)=>{
    const court=k+1,c=boardCell326(states,stats,court,w);
    if(!c)return '<td><div class="sb326-cell none" aria-label="配置なし / Unassigned">—</div></td>';
-   if(!edit)return '<td><div class="sb326-stagecard"><div class="sb326-category">'+boardCat326(c.i)+'</div>'+boardStageButton326(c,court,w,'res',disabled)+boardStageButton326(c,court,w,'ko',disabled)+boardBothButton326(c,court,w,disabled)+'</div></td>';
+   if(!edit)return '<td><div class="sb326-stagecard">'+boardStageButton326(c,court,w,'res',disabled)+boardStageButton326(c,court,w,'ko',disabled)+boardBothButton326(c,court,w,disabled)+'</div></td>';
    const status=c.active?'<span class="sb326-status">'+(c.done?'完了 / Done':'開催中 / Active')+'</span><small>'+esc(boardStage326(c.phase))+'</small>':c.done?'<span class="sb326-status">✓ 完了 / Done</span>':!c.created?'<small>抽選前 / Not drawn</small>':!c.remain?'<small>対象なし / N/A</small>':'<span class="sb326-status">未完了 / Remaining</span>';
    const count=c.st.res.total||c.st.ko.total?'<small>'+(c.st.res.total?'予 '+c.st.res.done+'/'+c.st.res.total:'')+(c.st.res.total&&c.st.ko.total?' · ':'')+(c.st.ko.total?'決 '+c.st.ko.done+'/'+c.st.ko.total:'')+'</small>':'';
    const classes='sb326-cell'+(c.active?' active':'')+(c.done?' done':'');
