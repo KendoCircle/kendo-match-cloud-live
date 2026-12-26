@@ -240,6 +240,14 @@ body.start-workflow main > :not(#startstep){display:none!important}
 body.start-workflow header #ttl,body.start-workflow header .category-panel{display:none!important}
 body.start-workflow #guidetext{display:none}
 #startstep h2{margin:0 0 8px}
+#resetnotice326{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+#resetnotice326[hidden]{display:none!important}
+.reset326-dialog{box-sizing:border-box;width:min(94vw,480px);max-height:90dvh;overflow:auto;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.reset326-dialog::backdrop{background:#0a142a99}
+.reset326-dialog .reset-buttons326{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.reset326-dialog .reset-buttons326 button{min-height:46px;white-space:normal}
+.reset326-dialog .reset-warning326{background:#fff3db;border:1px solid #b99348;color:#684914;padding:10px;border-radius:8px}
+
 #starttext{font-size:13px;line-height:1.5}
 #startstep #guideactions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #startstep #guideactions button{min-height:44px;font-size:13px;white-space:normal}
@@ -920,7 +928,7 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
 <section id="startstep" class="card noprint" data-raw hidden>
  <h2 id="starttitle">STEP 1 · Start &amp; restore / 大会開始・復元</h2>
  <p id="starttext"></p><div id="adminLoginStep320"></div>
- <div id="startactions"></div>
+ <div id="startactions"></div><div id="resetnotice326" class="note noprint" role="status" aria-live="polite" hidden></div>
 </section>
 <details id="pdfbar" class="noprint v24detail" hidden data-raw><summary>PDF出力 / Export PDF</summary><div class="row"><button id="pdfone" data-pdf="">表示中のページ / This page</button><button data-pdf="all">選択カテゴリー全体 / Selected category</button><button data-pdf="categories">全カテゴリー / All categories</button></div><div class="note" id="pdfmsg"></div></details>
 <section id="set">
@@ -1538,16 +1546,21 @@ let migratedLegacy=false;
 try{const raw=localStorage.getItem(CATKEY);if(raw){const d=JSON.parse(raw);categoryStates=unpack(d);const i=Math.max(0,Math.min((d.categories?.length||5)-1,Number(d.selected)||0));categoryIndex=d.categories?.length===5?legacyCategoryIndex(i,d.categories[i]):i;}else{const d=JSON.parse(localStorage.getItem(KEY));if(d?.cfg){categoryStates=unpack(d);migratedLegacy=hasData(categoryStates);}}}catch(e){console.error(e)}
 if(migratedLegacy)categoryIndex=Math.max(0,categoryStates.findIndex(c=>c.made||c.cfg.list||c.cfg.title));S=categoryStates[categoryIndex];S.tab=S.tab||'set';
 // Reset every category, including results, draw, history and undo, without touching Firebase settings.
-function resetTournamentData(){
- window.kendoClearDraft25?.();
+function resetTournamentData(cloudCommitted=false){
  const fresh=emptyCategories();
- localStorage.setItem(CATKEY,JSON.stringify({schema:8,categories:fresh.map(singleClean),selected:0}));
- localStorage.removeItem(KEY);
- categoryStates=fresh;categoryIndex=0;S=fresh[0];
+ let storageError=null;
+ try{localStorage.setItem(CATKEY,JSON.stringify({schema:8,categories:fresh.map(singleClean),selected:0}));window.kendoLocalPersistOK=true}
+ catch(e){window.kendoLocalPersistOK=false;storageError=e;if(!cloudCommitted)throw Error('端末保存に失敗しました。前大会は保持しています / Local save failed; previous tournament retained')}
+ // The legacy key is unused once CATKEY is written. Failure to remove it must not undo the new event.
+ if(!storageError)try{localStorage.removeItem(KEY)}catch(e){console.warn(e)}
+ window.kendoClearDraft25?.();
+ categoryStates=fresh;categoryIndex=0;S=fresh[0];S.tab='set';boardSwapPick326=null;clearHomePdf326();
+ if(hqOpen)setHQ(false);
  poolSel=0;armed=false;sure=false;undo=null;regNote='';ed=null;pick=null;edErr='';edKo=false;edOrder=false;orderNotice=null;
  $('#err').textContent='';$('#io').value='';$('#iomsg').textContent='';$('#historybox').replaceChildren();$('#historybox').hidden=true;$('#dbox').replaceChildren();$('#dlg').style.display='none';
  if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null}
  fill();render();
+ if(storageError)throw Error('クラウドの新大会は開始済みですが端末保存に失敗しました。端末容量を確認し、最新版を取得してください / Cloud reset completed; local save failed. Free storage and load latest.');
 }
 function prepareRestore(text){
  const data=JSON.parse(String(text).replace(/^\uFEFF/,''));
@@ -5312,34 +5325,76 @@ async function fixedConfig283(href,fetcher=fetch){
   }finally{busy=false;display();remember();receiveLatest()}
  };
  // A reset is committed to the cloud before local data is discarded.
- window.kendoResetNewEvent=async (fingerprint,takeBackup=true)=>{
-  if(station||ed||pdfBusy||el('dlg').style.display==='flex')throw Error('編集中の操作を終了してください / Finish current edit');
-  const configured=!!app||!!localStorage.getItem(cfgkey);
-  if(!configured){if(fingerprint!==JSON.stringify(cleanState()))throw Error('データが変更されました / Data changed, retry');resetSkipBackup=!takeBackup;try{if(takeBackup)localBackup(true);resetTournamentData();return}finally{resetSkipBackup=false}}
-  if(!ready||!user||!online||blocked||busy||dirty||recordBusy||rotationTarget)throw Error('オンライン同期完了後に再試行してください / Wait for online sync');
-  if(fingerprint!==JSON.stringify(cleanState()))throw Error('データが変更されました / Data changed, retry');
-  if(hasPending())throw Error('未同期記録をすべて解決してください / Resolve pending records');if(validToken(epoch)){const r=(await db.ref('recorders31/'+epoch).once('value')).val();if(Object.values(r||{}).some(x=>x?.invite||x?.request||x?.grant||x?.submission))throw Error('先に記録係の接続をすべて解除してください / Revoke all recorders first')}resetSkipBackup=!takeBackup;if(takeBackup)localBackup(true);
-  busy=true;display();status('SYNC / 新大会へ切替中');
-  const session=active,expected=revision,event=newToken(),payload=JSON.stringify({schema:8,categories:emptyCategories().map(singleClean)});
+ // No-backup means no new backup; existing history survives. Old invites are revoked only
+ // after the operator explicitly confirms all recorders have finished and pending=0.
+ function resetRecorderState326(rows){
+  const records=Object.values(rows||{}).filter(x=>x&&typeof x==='object');
+  return {pending:records.some(x=>!!x.submission),invited:records.some(x=>x.invite||x.request||x.grant)};
+ }
+ function resetCloudMatches326(current,expected,fingerprint,expectedEpoch,expectedEvent){
   try{
-   await ref.once('value');
-   if(session!==active)throw Error('ログイン状態が変更されました');
+   const p=current?.private;
+   return (p?.revision||0)===expected&&(p?.recordEpoch||'')===expectedEpoch&&(p?.event||'')===expectedEvent&&
+    (!p?.payload||canonical(decodeState(p.payload))===fingerprint);
+  }catch{return false}
+ }
+ window.kendoResetNewEvent=async (fingerprint,takeBackup=true,revokeConfirmed=false)=>{
+  if(station||ed||pdfBusy||holdBusy||el('dlg').style.display==='flex')throw Error('編集中の操作を終了してください / Finish current edit');
+  if(fingerprint!==JSON.stringify(cleanState()))throw Error('大会情報が変更されました。再確認してください / Data changed; retry');
+  const configured=!!app||!!localStorage.getItem(cfgkey);
+  if(!configured){resetSkipBackup=!takeBackup;try{if(takeBackup)localBackup(true);resetTournamentData();return}finally{resetSkipBackup=false}}
+  if(hasPending()||boxError)throw Error('本部の未同期記録をすべて解決してください / Resolve HQ pending records');
+  if(!ready||!user||!online||blocked||busy||dirty||recordBusy||recovering||passwordBusy276||rotationTarget||backupBusy)throw Error('オンライン同期・バックアップ処理完了後に再試行してください / Wait for sync and backup');
+  const session=active,expected=revision,oldEpoch=epoch,oldEvent=lastToken,event=newToken(),payload=JSON.stringify({schema:8,categories:emptyCategories().map(singleClean)});
+  let revoked=false,committed=false;
+  resetSkipBackup=!takeBackup;busy=true;
+  try{
+   display();status('SYNC / 新大会へ切替中');
+   // Preflight the exact revision, payload, event and epoch before revoking any access.
+   const prior=await ref.once('value');
+   if(session!==active||!online)throw Error('ログイン・通信状態が変更されました / Sign-in or connection changed');
+   if(!resetCloudMatches326(prior.val(),expected,fingerprint,oldEpoch,oldEvent))throw Error('クラウドが更新されました。最新版を確認し再試行してください / Cloud changed; load latest and retry');
+   if(takeBackup)localBackup(true);
+   if(validToken(oldEpoch)){
+    const oldRef=db.ref('recorders31/'+oldEpoch);
+    const read=await oldRef.once('value'),rows=resetRecorderState326(read.val());
+    if(session!==active||!online)throw Error('ログイン・通信状態が変更されました / Sign-in or connection changed');
+    if(rows.pending)throw Error('記録係の未同期記録があります。記録係を再接続して反映後に開始してください / Sync pending recorder results first');
+    if(rows.invited){
+     if(!revokeConfirmed)throw Error('旧大会の記録係招待が残っています。接続解除を確認してください / Revoke old recorder invitations first');
+     // Use the same epoch transaction as the existing all-court Revoke action.
+     // A new submission appearing during the transaction cancels the revocation.
+     const tx=await oldRef.transaction(current=>{
+      if(session!==active||!online||resetRecorderState326(current).pending)return;
+      return null;
+     },undefined,false);
+     if(!tx.committed)throw Error('記録係に未同期記録があるか、通信が変更されました / Recorder pending or connection changed');
+     revoked=true;
+     el('inviteShare31').hidden=true;
+    }
+    const latestRows=resetRecorderState326((await oldRef.once('value')).val());
+    if(latestRows.pending||latestRows.invited)throw Error('記録係の接続状態が変わりました。再確認してください / Recorder state changed; retry');
+   }
+   if(session!==active||!online||hasPending()||fingerprint!==JSON.stringify(cleanState()))throw Error('同期状態が変わりました。もう一度確認してください / Sync state changed');
    const result=await ref.transaction(current=>{
-    if((current?.private?.revision||0)!==expected)return;
-    // Never discard a newer tournament, even when the operator chooses no backup.
-    if(current?.private?.payload&&canonical(decodeState(current.private.payload))!==fingerprint)return;
+    if(session!==active||!resetCloudMatches326(current,expected,fingerprint,oldEpoch,oldEvent))return;
     const priv={revision:expected+1,payload,event,recordEpoch:event,showNames:false,updatedAt:firebase.database.ServerValue.TIMESTAMP};
     if(takeBackup)addBackup(priv,current?.private,true);
     else if(current?.private?.autoBackups)priv.autoBackups=current.private.autoBackups;
     return {private:priv};
    },undefined,false);
-   if(session!==active)throw Error('ログイン状態が変更されました');
    if(!result.committed)throw Error('クラウドに新しいデータがあります。最新版を取得して再試行してください / Load latest cloud data and retry');
-   revision=expected+1;epoch=event;token=lastToken=event;lastPayload=payload;updateBackupInfo(result.snapshot.val());lastPublic='';enabled=false;showNames=lastPrivacy=false;rotationSerial++;cloudSnapshot=result.snapshot;el('cloudnames').checked=false;el('cloudlink').value='';el('cloudopen').removeAttribute('href');el('cloudqr').replaceChildren();el('cloudqr').hidden=true;
-   // Remember the committed revision so the old state cannot be re-uploaded on reload.
-   resetTournamentData();remember();link();status('READY / 新大会・旧URL無効・配信停止');
-  }catch(e){status('新大会切替エラー: '+e.message);throw e}
-  finally{resetSkipBackup=false;busy=false;display();remember();receiveLatest()}
+   committed=true;
+   if(session!==active)throw Error('ログイン状態が変わりました。再ログインしてクラウド最新版を取得してください / Sign-in changed; load latest');
+   revision=expected+1;epoch=event;token=lastToken=event;lastPayload=payload;lastPublic='';enabled=false;showNames=lastPrivacy=false;rotationSerial++;cloudSnapshot=result.snapshot;
+   el('cloudnames').checked=false;el('cloudlink').value='';el('cloudopen').removeAttribute('href');el('cloudqr').replaceChildren();el('cloudqr').hidden=true;
+   // Persist the new local state before remembering the new revision. Never queue old local data against the new revision.
+   resetTournamentData(true);updateBackupInfo(result.snapshot.val());link();status('READY / 新大会・旧URL無効・配信停止');
+  }catch(e){
+   if(committed){if(session===active){blocked=true;ready=false;dirty=false;status('新大会切替済・端末確認: '+e.message);}throw Error('クラウドでは新大会へ切替済みです。端末の最新版を取得してください。 / Cloud reset committed; load latest. '+e.message)}
+   const message=(revoked?'旧記録係招待は解除済みです。大会データは初期化していません。必要なら再招待してください。 / Old invites revoked; tournament retained. ':'')+e.message;
+   status('新大会切替エラー: '+message);throw Error(message);
+  }finally{resetSkipBackup=false;if(session===active){busy=false;display();remember();receiveLatest()}}
  };
  // Restore only against the current, synchronized, stopped event. Preserve its token and never publish on restore.
  window.kendoRestoreData=async(plan,fingerprint)=>{
@@ -5816,7 +5871,8 @@ async function fixedConfig283(href,fetcher=fetch){
    if(!s.configured)return {title,text:'Firebase接続を確認してください。 / Check Firebase connection.',targets:['cloudcfg','cloudconnect'],next:false};
    if(s.authChecking)return {title,text:'管理者ログイン状態を確認中です。 / Checking sign-in…',targets:['cloudstatus'],next:false};
    if(!s.user)return {title,text:'管理者としてログインしてください。「係員招待・LIVE配信」でも同じログインを使用します。 / Sign in once for setup and live sharing.',targets:['cloudemail','cloudpass','cloudsignin'],next:false};
-   if(!s.ready||s.blocked||s.rotationPending||s.busy||s.dirty||!s.online)return {title,text:'接続・同期完了を確認してください。 / Wait for online sync. '+stat,targets:['cloudstatus'],next:false};
+   if(s.pendingRecords||s.failedRecords||s.boxError)return {title,text:'本部に未同期・要確認の記録があります。先に同期してください。 / Resolve pending records first.',targets:['cloudstatus'],next:false};
+   if(!s.ready||s.blocked||s.rotationPending||s.busy||s.dirty||s.recordBusy||s.recovering||!s.online)return {title,text:'接続・同期完了を確認してください。 / Wait for online sync. '+stat,targets:['cloudstatus'],next:false};
   }
   const downloaded=backupRequested&&backupFingerprint===JSON.stringify(cleanState());
   return {title:'STEP 1 | New event / 新大会開始',text:downloaded?'ダウンロードしたJSONを保存したことを確認してください。 / Confirm that the downloaded backup was saved.':'前大会のバックアップを保存するか選んでください。どちらも前大会の全カテゴリーを初期化し、STEP 2へ進みます。既存の自動バックアップ履歴は残ります。 / Choose whether to save a backup before starting.',targets:['guidebackup','guidebackupok'],next:false};
@@ -6032,6 +6088,7 @@ async function fixedConfig283(href,fetcher=fetch){
   g('v24category').hidden=n<4||n>6;g('v24category').textContent=CATEGORY_LABELS[categoryIndex];
   g('v24notice').textContent=start?'':guideNotice;
   g('v24notice').hidden=start||!guideNotice;
+  const resetNotice=g('resetnotice326');resetNotice.textContent=guideNotice;resetNotice.hidden=!start||!guideNotice;
   document.body.classList.toggle('start-workflow',start);
   g('startstep').hidden=!start;
   const actions=g('guideactionslot'),host=start?g('startactions'):g('guidebody');
@@ -6072,8 +6129,8 @@ async function fixedConfig283(href,fetcher=fetch){
   g('guideevent').hidden=!!(ed&&edOrder)||current.targets.includes('guideevent');g('guideevent').textContent=mode==='new'?'新大会を中止 / Cancel new event':'新大会を開始 / New event';
   g('guidefilerestore').hidden=resetting||!!station||!!ed||mode==='new'||n!==1;
   g('guidefiledownload').hidden=resetting||!!station||!!ed||mode==='new'||n!==1;
-  g('guidebackup').hidden=true;g('guidebackupok').hidden=!plan.backupOK;g('guideskipbackup').hidden=!!station||!!ed||resetting||mode!=='new'||!current.targets.includes('guidebackup')||(backupRequested&&backupFingerprint===JSON.stringify(cleanState()));g('guideskipshare').hidden=true;
-  if(mode!=='setup'){const message=g('cloudstatus').textContent;g('guidefeedback').textContent=guideNotice||(message.includes('コピー')||message.includes('ERROR')||message.includes('エラー')||message.includes('失敗')?message:'')}else g('guidefeedback').textContent=guideNotice;
+  g('guidebackup').hidden=true;g('guidebackupok').hidden=!plan.backupOK;g('guideskipbackup').hidden=!!station||!!ed||resetting||mode!=='new'||!current.targets.includes('guidebackup');g('guideskipshare').hidden=true;
+  if(mode!=='setup'){const message=g('cloudstatus').textContent;g('guidefeedback').textContent=guideNotice||(message.includes('コピー')||message.includes('ERROR')||message.includes('エラー')||message.includes('失敗')?message:'')}else g('guidefeedback').textContent=guideNotice;g('guidefeedback').hidden=start&&!!guideNotice;
   window.kendoMode22Update?.();if(visible)for(const id of current.targets){const e=g(id);if(e&&e.getClientRects().length){e.classList.add('guide-target');highlight.push(e)}}
  }
  function scheduleGuide(){if(!pending){pending=true;queueMicrotask(refresh)}}
@@ -6085,7 +6142,8 @@ async function fixedConfig283(href,fetcher=fetch){
   lastCategory=categoryIndex;lastMade=madeKey();recordReturnTab=S.tab==='pool'||S.tab==='ko'?S.tab:null;
   eventChoiceMade=true;focusSerial++;backupFingerprint=null;backupRequested=false;guideMessage('');scheduleGuide()
  };
- function guideMessage(message){guideNotice=message;const e=g('guidefeedback');if(e)e.textContent=message;const n=g('v24notice');if(n){n.textContent=message;n.hidden=!message||navStep()===1}}
+ function guideMessage(message){guideNotice=message;const e=g('guidefeedback');if(e)e.textContent=message;const n=g('v24notice');if(n){n.textContent=message;n.hidden=!message||navStep()===1}const r=g('resetnotice326');if(r){r.textContent=message;r.hidden=!message||navStep()!==1}}
+
  function prepareTarget(id){
   if(!id)return null;
   const tabs={eventcommon:'set',categorystep:'set',entrystep:'set',drawstep:'set',categoryreview:'set',reviewcontinue:'set',eventapply:'set','guide-rulecard':'set',list:'set',err:'set',make:'set',ord:'ord','order-edit':'ord','order-edit-apply':'ord','order-edit-cancel':'ord','order-share':'ord','order-record':'ord',pool:'pool',playoff:'pool',ko:'ko' };
@@ -6232,15 +6290,37 @@ async function fixedConfig283(href,fetcher=fetch){
   catch(e){restoreMessage('ファイルを読み込めません / Could not read file: '+e.message)}
   finally{restoreReading=false;g('restorefile').value=''}
  };
+ let resetPrompt326=null;
+ function confirmNewReset326(takeBackup){
+  const message=(takeBackup?'バックアップを保存しましたか？ / Have you saved the backup?':'新しいバックアップは作成しません。 / No new backup will be created.')+'\n全カテゴリーの選手・抽選・試合記録を初期化し、旧閲覧URLと記録係招待を無効にします。既存のバックアップ履歴は残ります。 / Clear the current tournament and old access. Existing backups remain.\n全記録係が試合入力を終了し、各端末の未同期が0であることを確認してください。 / Confirm all recorders have stopped and pending=0.';
+  if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return Promise.resolve(confirm(message));
+  return new Promise(resolve=>{
+   const d=document.createElement('dialog');d.className='reset326-dialog';d.dataset.raw='';
+   const heading=document.createElement('h2');heading.textContent='新大会開始の最終確認 / Confirm new tournament';
+   const warning=document.createElement('p');warning.className='reset-warning326';warning.textContent=message;warning.style.whiteSpace='pre-line';
+   const controls=document.createElement('div');controls.className='reset-buttons326';
+   const yes=document.createElement('button');yes.type='button';yes.className='pri';yes.textContent='初期化して新大会開始 / Clear & start';
+   const no=document.createElement('button');no.type='button';no.textContent='キャンセル / Cancel';no.autofocus=true;
+   controls.append(yes,no);d.append(heading,warning,controls);document.body.append(d);resetPrompt326=d;
+   let settled=false;const done=value=>{if(settled)return;settled=true;resetPrompt326=null;d.remove();resolve(value)};
+   yes.onclick=()=>done(true);no.onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.onclose=()=>done(false);
+   try{d.showModal();no.focus()}catch{done(confirm(message))}
+  });
+ }
  async function completeNewEvent(takeBackup){
-  if(resetting||mode!=='new'||!newEventStage().targets.includes('guidebackup')){refresh();return}
+  if(resetting||resetPrompt326)return;
+  if(mode!=='new'){guideMessage('新大会開始画面を開き直してください / Reopen new tournament');refresh();return}
+  const stage=newEventStage();
+  if(!stage.targets.includes('guidebackup')){guideMessage(stage.text);refresh();return}
   const fingerprint=JSON.stringify(cleanState());
   if(takeBackup&&(!backupRequested||backupFingerprint!==fingerprint)){guideMessage('最新のバックアップを保存してください / Download latest backup');refresh();return}
-  const warning=takeBackup?'バックアップを保存しましたか？ / Have you saved the backup?':'新しいバックアップを作成せず開始します。 / Start without creating a new backup?';
-  if(!confirm(warning+'\n\n全種目・カテゴリーの登録・抽選・試合結果・記録履歴を初期化し、旧閲覧URLを無効にします。既存の自動バックアップ履歴は残ります。 / Clear current data and disable the old viewer URL? Existing automatic backups remain.'))return;
-  resetting=true;const locks=[document.querySelector('main'),document.querySelector('header'),g('cloudpanel'),g('guidebacktop')];locks.forEach(e=>e.inert=true);refresh();
+  if(!await confirmNewReset326(takeBackup))return;
+  if(resetting||mode!=='new'||fingerprint!==JSON.stringify(cleanState())){guideMessage('大会情報が更新されました。もう一度確認してください / Data changed; retry');refresh();return}
+  if(!newEventStage().targets.includes('guidebackup')){guideMessage(newEventStage().text);refresh();return}
+  resetting=true;const locks=[document.querySelector('main'),document.querySelector('header'),g('cloudpanel'),g('guidebacktop')].filter(Boolean);
   try{
-   await window.kendoResetNewEvent(fingerprint,takeBackup);
+   locks.forEach(e=>e.inert=true);guideMessage('新大会へ切替中です / Resetting tournament…');refresh();
+   await window.kendoResetNewEvent(fingerprint,takeBackup,true);
    mode='setup';step=0;recordReturnTab=null;newReady=false;eventChoiceMade=true;preparingNew=false;lastCategory=categoryIndex;lastMade=madeKey();backupFingerprint=null;backupRequested=false;focusSerial++;
    if(destination)destination.classList.remove('guide-destination');destination=null;clearTimeout(destinationTimer);
    guideMessage('✓ STEP 1 完了：'+(takeBackup?'バックアップ保存確認済':'バックアップ省略')+'・前大会データを初期化しました。 / Previous tournament cleared.');show(visible);window.scrollTo({top:0,behavior:'auto'});updateGuideTop();
