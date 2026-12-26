@@ -928,7 +928,7 @@ function waveOrder323(states){
  const order=Array.isArray(stored)?[...new Set(stored.filter(w=>ids.includes(w)))]:[];
  return order.concat(ids.filter(w=>!order.includes(w)));
 }
-function currentWave29(states){if(!hasPlan29(states))return 0;const order=waveOrder323(states),w=Number(states.find(c=>c.eventCommon)?.eventCommon?.activeWave29);return order.includes(w)?w:order[0]||0}
+function currentWave29(states){const common=states.find(c=>c.eventCommon)?.eventCommon,w=Number(common?.activeWave29);if(common?.recorderProjection31===true&&Number.isInteger(w)&&w>=1&&w<=24)return w;if(!hasPlan29(states))return 0;const order=waveOrder323(states);return order.includes(w)?w:order[0]||0}
 function waveRank323(states,w){return waveOrder323(states).indexOf(w)}
 function waveBefore323(states,w,cur){const a=waveRank323(states,w),b=waveRank323(states,cur);return a>=0&&b>=0&&a<b}
 function sessionRecorded323(c){return !!(Object.values(c.res||{}).some(Boolean)||Object.values(c.ko||{}).some(x=>x?.r)||Object.keys(c.recordMeta||{}).length||c.recordHistory?.length||Object.keys(c.matchHolds||{}).length||Object.keys(c.matchLineups||{}).length||Object.keys(c.fix||{}).length)}
@@ -2887,7 +2887,11 @@ function applyRecordPatch(data,op){
 }
 // Recorder bridge: password-authenticated HQ alone writes tournament.
 function recorderSnapshot31(v,court){
- const data=decodeState(v.private.payload), baseCommon=data.find(c=>c.eventCommon)?.eventCommon;const common=baseCommon?{...baseCommon,...(hasPlan29(data)?{activeWave29:currentWave29(data)}:{})}:null;
+ const data=decodeState(v.private.payload), baseCommon=data.find(c=>c.eventCommon)?.eventCommon;
+ const routes=hasPlan29(data)?Object.fromEntries(Array.from({length:Number(baseCommon?.courts)||6},(_,i)=>{const court=i+1,r=courtRoute325(data,court);return ['c'+court,courtCategory325(data,court,r.wave)>=0?r:{wave:0,phase:'idle'}]})):null;
+ // The projected category list does not contain other courts' earlier sessions.
+ // Carry the global wave and authoritative route, rather than deriving from the subset.
+ const common=baseCommon?{...baseCommon,...(routes?{activeWave29:currentWave29(data),courtRoutes325:routes,recorderProjection31:true}:{})}:null;
  const categories=data.map((c,i)=>{
   if(c.made&&courtIds29(c).includes(court)){const x=singleClean(c);delete x.recordHistory;delete x.reviewSeal292;if(common)x.eventCommon=structuredClone(common);return x}
   const x=blankCategory(i);if(common){x.eventCommon=structuredClone(common);x.cfg.title=common.title;x.cfg.courts=common.courts}return singleClean(x)

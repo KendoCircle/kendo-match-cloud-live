@@ -1101,7 +1101,7 @@ function waveOrder323(states){
  const order=Array.isArray(stored)?[...new Set(stored.filter(w=>ids.includes(w)))]:[];
  return order.concat(ids.filter(w=>!order.includes(w)));
 }
-function currentWave29(states){if(!hasPlan29(states))return 0;const order=waveOrder323(states),w=Number(states.find(c=>c.eventCommon)?.eventCommon?.activeWave29);return order.includes(w)?w:order[0]||0}
+function currentWave29(states){const common=states.find(c=>c.eventCommon)?.eventCommon,w=Number(common?.activeWave29);if(common?.recorderProjection31===true&&Number.isInteger(w)&&w>=1&&w<=24)return w;if(!hasPlan29(states))return 0;const order=waveOrder323(states);return order.includes(w)?w:order[0]||0}
 function waveRank323(states,w){return waveOrder323(states).indexOf(w)}
 function waveBefore323(states,w,cur){const a=waveRank323(states,w),b=waveRank323(states,cur);return a>=0&&b>=0&&a<b}
 function sessionRecorded323(c){return !!(Object.values(c.res||{}).some(Boolean)||Object.values(c.ko||{}).some(x=>x?.r)||Object.keys(c.recordMeta||{}).length||c.recordHistory?.length||Object.keys(c.matchHolds||{}).length||Object.keys(c.matchLineups||{}).length||Object.keys(c.fix||{}).length)}
@@ -1188,9 +1188,11 @@ function courtBatchOptions325(states){
  const n=Number(states.find(c=>c.eventCommon)?.eventCommon?.courts)||6,options=[];
  const per=Array.from({length:n},(_,i)=>courtTaskOptions325(states,i+1));
  for(const wave of waveOrder323(states))for(const phase of ['res','ko','all']){
-  const candidates=per.map(xs=>xs.find(x=>x.wave===wave&&x.phase===phase));
+  // All means every court follows its own scheduled phase in the selected session.
+  const candidates=per.map(xs=>xs.find(x=>x.wave===wave&&x.phase===phase)||(phase==='all'?(xs.find(x=>x.wave===wave&&x.phase==='res')||xs.find(x=>x.wave===wave&&x.phase==='ko')):null));
   if(!candidates.some(Boolean))continue;
-  const changes=Object.fromEntries(candidates.map((x,k)=>['c'+(k+1),x?{wave,phase}:{wave:0,phase:'idle'}]));
+  if(phase==='all'&&!candidates.some(x=>x?.phase==='all')&&new Set(candidates.filter(Boolean).map(x=>x.phase)).size<2)continue;
+  const changes=Object.fromEntries(candidates.map((x,k)=>['c'+(k+1),x?{wave,phase:x.phase}:{wave:0,phase:'idle'}]));
   options.push({wave,phase,changes,waiting:candidates.some(x=>x?.waiting),courts:candidates.map((x,k)=>x?k+1:0).filter(Boolean)});
  }
  options.push({wave:0,phase:'idle',changes:Object.fromEntries(Array.from({length:n},(_,k)=>['c'+(k+1),{wave:0,phase:'idle'}])),waiting:false,courts:[]});
@@ -1213,28 +1215,34 @@ function switchCourtRoutes325(states,changes){
  return next;
 }
 function planLocked29(c){return !!(Object.keys(c.res||{}).length||Object.keys(c.ko||{}).length||Object.keys(c.matchHolds||{}).length||c.recordHistory?.length||window.kendoGuideCloudState?.enabled||commonInfo().activeWave29||courtRoutes325(categoryStates)||categoryStates.some(x=>Object.keys(x.res||{}).length||Object.keys(x.ko||{}).length))}
+// A completed or live draw must not be invalidated through entry or rule editing.
+function setupEditLocked328(c=S){return !!(window.kendoGuideCloudState?.enabled||sessionRecorded323(c)||c.made&&planLocked29(c))}
+const setupLockMessage328='配信・記録中の登録・大会条件は変更できません / Entries and rules are locked during the tournament';
 function planDefault29(c){const n=Number(commonInfo().courts)||1;return c.courtPlan29||{wave:Math.min(24,1+Math.max(0,...categoryStates.filter(x=>x!==c).flatMap(categoryWaves327))),courts:courtIds29(c).filter(id=>id<=n)}}
 function fillCourtPlan29(){
  const panel=$('#courtplan29');if(!panel)return;const p=planDefault29(S),n=+commonInfo().courts;const locked=planLocked29(S);
- $('#wave29').value=String(p.wave);$('#wave29').disabled=locked;
- const g=String($('#fmt').value)==='1';$('#waveLabel327').textContent=g?'予選 / Group · Session':'決勝 / KO · Session';$('#koWaveLabel327').hidden=!g;const ks=$('#koWave327');ks.innerHTML=$('#wave29').innerHTML;ks.value=String(p.koWave327??p.wave);ks.disabled=locked;$('#phaseSessionsStep327').hidden=!!station||!categoryStates.some(c=>activeCategory(c)&&c.courtPlan29);$('#phaseSessionsStep327').onclick=openPhaseSessions327;
+ const g=String($('#fmt').value)==='1';$('#wave29').value=String(g?p.wave:p.koWave327??p.wave);$('#wave29').disabled=locked;
+ $('#waveLabel327').textContent=g?'予選 / Group · Session':'決勝 / KO · Session';$('#koWaveLabel327').hidden=!g;const ks=$('#koWave327');ks.innerHTML=$('#wave29').innerHTML;ks.value=String(p.koWave327??p.wave);ks.disabled=locked;$('#phaseSessionsStep327').hidden=!!station||!categoryStates.some(c=>activeCategory(c)&&c.courtPlan29);$('#phaseSessionsStep327').onclick=openPhaseSessions327;
  const order=waveOrder323(categoryStates),b=$('#sessionOrderStep323'),hint=$('#sessionOrderHint323');b.hidden=!!station||order.length<2;b.onclick=openSessionOrder323;hint.hidden=b.hidden||!order.includes(p.wave);hint.textContent=sessionLabel327(S)+' · '+(order.length||1)+' Sessions';
  $('#courtchecks29').innerHTML=Array.from({length:n},(_,i)=>'<label class="courtcheck29"><input type="checkbox" value="'+(i+1)+'" '+(p.courts.includes(i+1)?'checked':'')+(locked?' disabled':'')+'>Court '+(i+1)+' / 第'+(i+1)+'コート</label>').join('');
  updateCourtPlan29(false);
 }
 function stepPlan327(wave,courts){const k=String($('#fmt').value)==='1'?Number($('#koWave327').value)||wave:wave;return {wave,courts,...(k!==wave?{koWave327:k}:{})}}
+// Validate the intended draw format, not the old draw that will be replaced.
+function draftPlanCategory328(c,fmt,plan){return {...c,cfg:{...c.cfg,fmt,courts:String(plan.courts.length)},...(c.made?{made:{...c.made,pre:fmt==='1'}}:{}),courtPlan29:plan}}
+
 function updateCourtPlan29(commit=true){
  const ids=[...document.querySelectorAll('#courtchecks29 input:checked')].map(x=>+x.value),wave=+$('#wave29').value;
  if(ids.length)$('#courts').value=String(ids.length);$('#courtplanhint29').textContent=ids.length+' コート / Courts'+(ids.length?' · '+ids.join(', '):'')+(planLocked29(S)?' · 記録・配信中のため変更不可 / Locked':'');
  if(!commit)return;
- if(planLocked29(S))return;
+ if(station||planLocked29(S))return;
  if(!ids.length||!Number.isInteger(wave)||wave<1||wave>24){$('#courtplanhint29').textContent='コートを1つ以上・開催枠1〜24 / Select courts and session';return}
- const candidate={...S,cfg:{...S.cfg,courts:String(ids.length)},courtPlan29:stepPlan327(wave,ids)},states=categoryStates.slice();states[categoryIndex]=candidate;const err=planError29(states,false);if(err){$('#courtplanhint29').textContent=err;window.refreshSetupGuide?.();return}if(JSON.stringify(S.courtPlan29)===JSON.stringify(candidate.courtPlan29))return;S.courtPlan29=candidate.courtPlan29;S.cfg.courts=candidate.cfg.courts;save();fillCourtPlan29();window.refreshSetupGuide?.();
+ const candidate=draftPlanCategory328(S,String($('#fmt').value),stepPlan327(wave,ids)),states=categoryStates.slice();states[categoryIndex]=candidate;const err=planError29(states,false);if(err){$('#courtplanhint29').textContent=err;window.refreshSetupGuide?.();return}if(JSON.stringify(S.courtPlan29)===JSON.stringify(candidate.courtPlan29))return;S.courtPlan29=candidate.courtPlan29;S.cfg.courts=candidate.cfg.courts;save();fillCourtPlan29();window.refreshSetupGuide?.();
 }
 function selectedCourtCount293(){return document.querySelectorAll('#courtchecks29 input:checked').length}
 function planInputError29(){const ids=[...document.querySelectorAll('#courtchecks29 input:checked')].map(x=>+x.value),wave=+$('#wave29').value;
  if(planLocked29(S)&&!S.courtPlan29)return hasPlan29(categoryStates)?'大会進行中の開催枠追加は不可 / Cannot add sessions during tournament':'';if(!ids.length||!Number.isInteger(wave)||wave<1||wave>24)return '開催枠と使用コートを指定 / Select session and courts';
- const states=categoryStates.slice();states[categoryIndex]={...S,cfg:{...S.cfg,courts:String(ids.length)},courtPlan29:stepPlan327(wave,ids)};
+ const states=categoryStates.slice();states[categoryIndex]=draftPlanCategory328(S,String($('#fmt').value),stepPlan327(wave,ids));
  return planError29(states,false)
 }
 function ensurePlan29(){if(planLocked29(S)&&!S.courtPlan29)return !hasPlan29(categoryStates);if(planInputError29())return false;updateCourtPlan29(true);return true}
@@ -1431,7 +1439,7 @@ function openCourtRoute325(court,targetWave=null,targetPhase=null,swapPreview=fa
   }
   choices.innerHTML=opts.length?opts.map((o,k)=>{
    const same=!batch&&o.wave===current.wave&&o.phase===current.phase,detail=batch?(o.wave?'対象 / Courts '+o.courts.join(', '):'全コート待機 / All standby'):(o.stats?o.stats.done+'/'+o.stats.total+' 記録済 / Recorded':'');
-   return '<button type="button" class="sb326-phase" data-phase326="'+k+'" aria-pressed="'+(selected===k)+'" '+(saving||same?'disabled':'')+'><strong>'+esc((targetWave===null&&o.wave?'Session '+o.wave+' · ':'')+boardStage326(o.phase))+'</strong><small>'+esc(detail+(o.waiting?' · 予選確定待ち（切替可能） / Can reserve before rankings':same?' · 選択済み / Current':''))+'</small></button>';
+   return '<button type="button" class="sb326-phase" data-phase326="'+k+'" aria-pressed="'+(selected===k)+'" '+(saving||same?'disabled':'')+'><strong>'+esc((targetWave===null&&o.wave?'Session '+o.wave+' · ':'')+(batch&&o.phase==='all'?'予定どおり（全コート） / All scheduled stages':boardStage326(o.phase)))+'</strong><small>'+esc(detail+(o.waiting?' · 予選確定待ち（切替可能） / Can reserve before rankings':same?' · 選択済み / Current':''))+'</small></button>';
   }).join(''):'<p class="note">切替可能な未終了試合はありません / No remaining matches</p>';
   if(opts[selected]?.waiting)choices.insertAdjacentHTML('beforeend','<p class="note">決勝枠を先に設定できます。全予選・順位確定まで決勝記録は不可です。対象コートに未終了の予選があれば、必要時に予選枠へ戻してください。 / Reserve KO now; scoring is locked until rankings are final.</p>');
   save.disabled=saving||selected<0;cancel.disabled=saving;
@@ -2638,7 +2646,7 @@ function recordCallback(kind,key,m,forHold=false){
  if(team()){done.lineup=matchOrderFor(S,kind,key,a,b,n,cur);done.saveLineup=value=>commit(value,true)}
  return done;
 }
-function readCfg(){for(const k in S.cfg)if(k!=='courts'||!S.courtPlan29)S.cfg[k]=$('#'+k).value;if(S.courtPlan29)S.cfg.courts=String(S.courtPlan29.courts.length);S.cfg.type=eventType(categoryIndex)}
+function readCfg(){if(station||setupEditLocked328())return;for(const k in S.cfg)if(k!=='courts'||!S.courtPlan29)S.cfg[k]=$('#'+k).value;if(S.courtPlan29)S.cfg.courts=String(S.courtPlan29.courts.length);S.cfg.type=eventType(categoryIndex)}
 function fill(){for(const k in S.cfg)$('#'+k).value=S.cfg[k];fillCommon();fillCourtPlan29()}
 function showPre(){$('#type').value=eventType(categoryIndex);$('#teamSizeLabel').hidden=$('#type').value!=='team';const off=$('#fmt').value==='0';document.querySelectorAll('.pre').forEach(x=>x.hidden=off);const t=S.made&&alignedDraw(S)?'再抽選（必要時のみ） / Redraw if needed':off?'抽選 → STEP 7 試合順確認 / Draw knockout':'抽選 → STEP 7 試合順確認 / Draw tournament',b=$('#make');if(b.dataset.t!==t){b.dataset.t=t;b.textContent=t}}
 /* ---- 登録の削除 ---- */
@@ -2662,14 +2670,15 @@ function renderTeamDefaults(all){
  renderTeamDefaultFields();$('#teamdefaultmsg').textContent='';
 }
 function regList(){
-  refreshReceptionLinks27();
+  refreshReceptionLinks27();const locked=setupEditLocked328(),disabled=locked?' disabled':'';
   const all=parseList($('#list').value);renderTeamDefaults(all);const raw=t=>`<span data-raw>${esc(t)}</span>`;
-  $('#reg').innerHTML=`<div class="row" style="margin-top:10px"><b>Registered: ${all.length}</b>${all.length||S.made?`<button id="rmAll" data-rmall="1" class="danger">${sure?'Tap again to delete all':'Delete all'}</button>`:''}${undo?'<button data-undo="1">Undo</button>':''}</div>`+
+  $('#reg').innerHTML=`<div class="row" style="margin-top:10px"><b>Registered: ${all.length}</b>${all.length||S.made?`<button id="rmAll" data-rmall="1" class="danger"${disabled}>${sure?'Tap again to delete all':'Delete all'}</button>`:''}${undo?'<button data-undo="1"'+disabled+'>Undo</button>':''}</div>`+
   (regNote?`<div class="msg">${regNote}</div>`:'')+
-  (all.length?`<div class="reglist">${all.map((e,i)=>`<div><span><b class="num">${esc(e.no)}</b> ${raw(e.name)} <small>${raw(e.aff)}</small></span><div class="row"><button type="button" data-v26editentry="${i}" data-raw>編集 / Edit</button><button data-rm="${i}" class="danger">Delete</button></div></div>`).join('')}</div>`:'');
+  (all.length?`<div class="reglist">${all.map((e,i)=>`<div><span><b class="num">${esc(e.no)}</b> ${raw(e.name)} <small>${raw(e.aff)}</small></span><div class="row"><button type="button" data-v26editentry="${i}" data-raw${disabled}>編集 / Edit</button><button data-rm="${i}" class="danger"${disabled}>Delete</button></div></div>`).join('')}</div>`:'');
 }
 const snapshot=()=>{const{_br,...d}=S;return JSON.stringify(d)};
 function regAction(d){
+  if(station||setupEditLocked328()){sure=false;regNote=setupLockMessage328;regList();return;}
   if(d.rmall&&!sure){sure=true;regNote='This deletes all competitors, the draw and all results.';regList();return}
   if(d.undo){const serial=entrySequence268(categoryIndex);S=JSON.parse(undo);S.autoEntrySerial=Math.max(serial,S.autoEntrySerial||0);undo=null;regNote=''}
   else{
@@ -2724,6 +2733,7 @@ document.addEventListener('click',e=>{
     const done=recordCallback('ko',d.k,m);if(done){done.court276=m.court;done.category276=categoryIndex;openDlg(m.x.id,m.y.id,m.r,true,done,m.swap);}
   }
   if(d.tiewin||d.tieup||d.tieconfirm||d.tieclear){
+    if(phaseRecorded327(S,'ko')){alert('決勝の記録があるため予選順位は変更できません / Group ranking locked after KO recording');return;}
     const [group,key,id0]=(d.tiewin||d.tieup||d.tieconfirm||d.tieclear).split(','),i=+group,id=+id0;
     const s=standings(i,schedule()),b=(d.tieclear?s.decisions:s.ties).find(x=>x.key===key);
     if(!b||!s.complete)return;
@@ -2756,8 +2766,8 @@ $('#teamdefaultsave').onclick=()=>{
 };
 $('#make').onclick=make;
 $('#courtplan29').addEventListener('change',()=>updateCourtPlan29(true));
-$('#list').oninput=$('#set').onchange=(e)=>{if(e?.target?.id==='fmt'){$('#waveLabel327').textContent=$('#fmt').value==='1'?'予選 / Group · Session':'決勝 / KO · Session';$('#koWaveLabel327').hidden=$('#fmt').value!=='1'}if(station||e?.target?.closest('#eventcommon,#categorystep,#backupcard,#teamdefaults,#v25entryform,#courtplan29'))return;armed=false;sure=false;undo=null;regNote='';readCfg();showPre();save();regList()};
-$('#sample').onclick=()=>{if(station||window.kendoEntryDraft25?.())return;if($('#list').value.trim()&&!confirm('登録内容をサンプルで置き換えますか？ / Replace current entries with sample data?'))return;const samples=['Aoki,East Dojo','Inoue,East Dojo','Ueda,East Dojo','Eguchi,West Dojo','Okada,West Dojo','Kato,West Dojo','Kimura,South Dojo','Kudo,South Dojo','Kobayashi,South Dojo','Sasaki,North Dojo','Shimizu,North Dojo','Suzuki,North Dojo','Takahashi,Central Dojo','Tanaka,Central Dojo','Nakamura,Central Dojo','Nishikawa,Central Dojo'].map((x,i)=>{const [name,aff]=x.split(',');return {name:S.cfg.type==='team'?'Team '+String.fromCharCode(65+i):name,aff}});$('#list').value=allocateEntries268(samples).join('\n');readCfg();save();undo=null;regNote='';regList()};
+$('#list').oninput=$('#set').onchange=(e)=>{if(station||e?.target?.closest('#eventcommon,#categorystep,#backupcard,#teamdefaults,#v25entryform,#courtplan29'))return;if(setupEditLocked328()){fill();regNote=setupLockMessage328;regList();return}if(e?.target?.id==='fmt'){const g=$('#fmt').value==='1';if(g&&S.cfg.fmt!=='1')$('#koWave327').value=$('#wave29').value;else if(!g&&S.cfg.fmt==='1')$('#wave29').value=$('#koWave327').value||$('#wave29').value;$('#waveLabel327').textContent=g?'予選 / Group · Session':'決勝 / KO · Session';$('#koWaveLabel327').hidden=!g}armed=false;sure=false;undo=null;regNote='';readCfg();showPre();save();regList()};
+$('#sample').onclick=()=>{if(station||window.kendoEntryDraft25?.())return;if(setupEditLocked328()){alert(setupLockMessage328);return}if($('#list').value.trim()&&!confirm('登録内容をサンプルで置き換えますか？ / Replace current entries with sample data?'))return;const samples=['Aoki,East Dojo','Inoue,East Dojo','Ueda,East Dojo','Eguchi,West Dojo','Okada,West Dojo','Kato,West Dojo','Kimura,South Dojo','Kudo,South Dojo','Kobayashi,South Dojo','Sasaki,North Dojo','Shimizu,North Dojo','Suzuki,North Dojo','Takahashi,Central Dojo','Tanaka,Central Dojo','Nakamura,Central Dojo','Nishikawa,Central Dojo'].map((x,i)=>{const [name,aff]=x.split(',');return {name:S.cfg.type==='team'?'Team '+String.fromCharCode(65+i):name,aff}});$('#list').value=allocateEntries268(samples).join('\n');readCfg();save();undo=null;regNote='';regList()};
 $('#copy').onclick=async()=>{$('#io').value=JSON.stringify(cleanState());try{await navigator.clipboard.writeText($('#io').value);$('#iomsg').textContent='Copied.'}catch(e){$('#io').select();$('#iomsg').textContent='Please copy the selected text manually.'}};
 $('#load').onclick=()=>window.kendoRestoreText?.($('#io').value);
 // Commit immediately on input, with change as a fallback (including programmatic navigation).
@@ -4977,7 +4987,11 @@ function applyRecordPatch(data,op){
 }
 // Recorder bridge: password-authenticated HQ alone writes tournament.
 function recorderSnapshot31(v,court){
- const data=decodeState(v.private.payload), baseCommon=data.find(c=>c.eventCommon)?.eventCommon;const common=baseCommon?{...baseCommon,...(hasPlan29(data)?{activeWave29:currentWave29(data)}:{})}:null;
+ const data=decodeState(v.private.payload), baseCommon=data.find(c=>c.eventCommon)?.eventCommon;
+ const routes=hasPlan29(data)?Object.fromEntries(Array.from({length:Number(baseCommon?.courts)||6},(_,i)=>{const court=i+1,r=courtRoute325(data,court);return ['c'+court,courtCategory325(data,court,r.wave)>=0?r:{wave:0,phase:'idle'}]})):null;
+ // The projected category list does not contain other courts' earlier sessions.
+ // Carry the global wave and authoritative route, rather than deriving from the subset.
+ const common=baseCommon?{...baseCommon,...(routes?{activeWave29:currentWave29(data),courtRoutes325:routes,recorderProjection31:true}:{})}:null;
  const categories=data.map((c,i)=>{
   if(c.made&&courtIds29(c).includes(court)){const x=singleClean(c);delete x.recordHistory;delete x.reviewSeal292;if(common)x.eventCommon=structuredClone(common);return x}
   const x=blankCategory(i);if(common){x.eventCommon=structuredClone(common);x.cfg.title=common.title;x.cfg.courts=common.courts}return singleClean(x)
@@ -6479,7 +6493,7 @@ async function fixedConfig283(href,fetcher=fetch){
    const a=drafts.get(last)||{fields:['','',''],edit:null};editEntry=a.edit;fields.forEach((id,i)=>g(id).value=a.fields[i]);
    g('v25add').textContent=editEntry?'変更を保存 / Save changes':'＋ 追加 / Add entry';g('v26editcancel').hidden=!editEntry;g('v25entrymsg').textContent=editEntry?'編集中 / Editing':'';g('bulkMsg268').textContent='';
   }
-  const team=S.cfg.type==='team';g('v25name').placeholder=team?'Team name / チーム名':'Taro Yamada';
+  const locked=setupEditLocked328();g('v25add').disabled=locked;g('bulkAdd268').disabled=locked;g('sample').disabled=locked;const team=S.cfg.type==='team';g('v25name').placeholder=team?'Team name / チーム名':'Taro Yamada';
   g('v25namelabel').firstChild.nodeValue=team?'Team / チーム名':'Name / 氏名';
   g('bulkNames268').placeholder=team?'Team A,East Dojo\nTeam B,West Dojo':'Taro Yamada,East Dojo\nJiro Sato,West Dojo';
   g('autoentryhint').textContent=editEntry?'番号は変更しません / Keep No. '+editEntry.no:'自動付与 / Next automatic No. '+nextEntryNo268();
@@ -6489,7 +6503,7 @@ async function fixedConfig283(href,fetcher=fetch){
  }
  function commit(){g('list').dispatchEvent(new Event('input',{bubbles:true}));sync()}
  function add(){
-  sync();if(station)return;
+  sync();if(station)return;if(setupEditLocked328()){g('v25entrymsg').textContent=setupLockMessage328;return;}
   const [name,aff]=values().map(x=>x.trim()),msg=g('v25entrymsg');
   if(!name||/[,，、\t\r\n]/.test(name+aff)){msg.textContent='氏名・チーム名を入力してください（区切り文字不可） / Enter a name without separators';g('v25name').focus();return}
   if(editEntry&&editEntry.original!==g('list').value){msg.textContent='登録内容が変更されました。編集を取り消し、再選択してください / Entries changed; cancel & select again';return}
@@ -6506,7 +6520,7 @@ async function fixedConfig283(href,fetcher=fetch){
  }
  g('v25add').onclick=add;
  g('bulkAdd268').onclick=()=>{
-  sync();if(station)return;const msg=g('bulkMsg268');
+  sync();if(station)return;const msg=g('bulkMsg268');if(setupEditLocked328()){msg.textContent=setupLockMessage328;return;}
   if(editEntry){msg.textContent='先に編集中の変更を保存・取消してください / Finish editing first';return}
   try{
    const items=parseBulk268(g('bulkNames268').value);if(!items.length){msg.textContent='氏名を入力してください / Enter names';return}
@@ -6514,7 +6528,7 @@ async function fixedConfig283(href,fetcher=fetch){
   }catch(e){msg.textContent=e.message}
  };
  g('v26editcancel').onclick=()=>{editEntry=null;drafts.delete(last);g('v25name').value='';g('v25aff').value='';g('v25add').textContent='＋ 追加 / Add entry';g('v26editcancel').hidden=true;g('v25entrymsg').textContent='編集取消 / Edit cancelled';sync()};
- document.addEventListener('click',e=>{const b=e.target.closest('[data-v26editentry]');if(!b||station)return;sync();if(values().slice(0,2).some(x=>x.trim())&&!confirm('入力中の内容を取り消して、登録済みの選手を編集しますか？ / Discard draft and edit?'))return;const idx=Number(b.dataset.v26editentry),v=parseList(g('list').value)[idx];if(!v)return;editEntry={index:idx,no:v.no,original:g('list').value};g('v25name').value=v.name;g('v25aff').value=v.aff;g('v25add').textContent='変更を保存 / Save changes';g('v26editcancel').hidden=false;g('v25entrymsg').textContent='編集中 / Editing '+v.no;sync();g('v25name').focus()});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-v26editentry]');if(!b||station)return;sync();if(setupEditLocked328()){g('v25entrymsg').textContent=setupLockMessage328;return;}if(values().slice(0,2).some(x=>x.trim())&&!confirm('入力中の内容を取り消して、登録済みの選手を編集しますか？ / Discard draft and edit?'))return;const idx=Number(b.dataset.v26editentry),v=parseList(g('list').value)[idx];if(!v)return;editEntry={index:idx,no:v.no,original:g('list').value};g('v25name').value=v.name;g('v25aff').value=v.aff;g('v25add').textContent='変更を保存 / Save changes';g('v26editcancel').hidden=false;g('v25entrymsg').textContent='編集中 / Editing '+v.no;sync();g('v25name').focus()});
  g('v25entryform').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.tagName==='INPUT'){e.preventDefault();add()}});
  window.kendoEntryDraft25=()=>{sync();if(!editEntry&&!values().some(x=>x.trim()))return false;g('v25entrymsg').textContent=editEntry?'変更を保存するか編集を取り消してください / Save or cancel edit':'入力中の選手を追加するか、欄を空にしてください / Add or clear unfinished entries';g('v25add').focus();return true};
  window.kendoClearDraft25=()=>{drafts.clear();editEntry=null;g('v25add').textContent='＋ 追加 / Add entry';g('v26editcancel').hidden=true;try{localStorage.removeItem('kendo-v25-started');localStorage.removeItem('kendo-v25-checkpoint');localStorage.removeItem('kendo-v26-complete')}catch{}window.kendoResetCompletion26?.();fields.forEach(id=>g(id).value='');g('v25entrymsg').textContent='';g('bulkMsg268').textContent='';};
