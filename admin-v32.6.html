@@ -183,7 +183,7 @@ td.n{text-align:left}tr.q{background:var(--ok)}
 .sb326-phase:disabled{opacity:.5}
 @media(prefers-color-scheme:dark){.sb326-grid .sb326-lock{color:#e6b373}.sb326-cell.active small,.sb326-cell.done small,.sb326-phase[aria-pressed="true"] small{color:#465a70}.sb326-grid tr.sb326-selected td{background:#253c56}.sb326-grid tr.sb326-target td{background:#454126}}
 .duration329{font-weight:750;line-height:1.25;color:inherit}
-.sb326-dialog [hidden]{display:none!important}.puzzle-grid331 th:first-child{width:74px}.puzzle-grid331 td{padding:3px}
+.sb326-dialog [hidden]{display:none!important}.sb326-inline333{position:static!important;display:block!important;width:100%;max-width:none;max-height:none;overflow:visible;margin:12px 0;box-sizing:border-box}.sb326-inline333 .sb326-footer{position:static}.sb326-inline333 .stage-plan327{margin-bottom:10px}#categorystep:has(.sb326-inline333) #categorypanel,#categorystep:has(.sb326-inline333) #categoryconfirm{display:none!important}.puzzle-grid331 th:first-child{width:74px}.puzzle-grid331 td{padding:3px}
 .puzzle-grid331 button{width:100%;min-height:52px;white-space:normal;overflow-wrap:anywhere;font-size:12px;padding:6px 3px;margin:0}
 .puzzle-grid331 .puzzle-card331{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--puzzle-color);color:#19395d;border:1px solid #b6c4d3;border-radius:8px;margin-bottom:3px}
 .puzzle-grid331 .puzzle-card331 small{color:#354960}.puzzle-grid331 .puzzle-row331{border:0;background:transparent}.puzzle-grid331 .puzzle-row331 b{font-size:21px}
@@ -950,9 +950,9 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
  <button type="button" class="pri" id="eventapply">Save common settings / 共通設定を確定</button><div id="eventmsg" class="msg" role="status"></div><button type="button" class="v24prev" data-v24back="1" data-raw>← 大会開始・復元 / Back</button>
 </div>
 <div class="card noprint" id="categorystep" data-raw>
- <h2>STEP 3 · Categories & sessions / 種目・カテゴリー・開催順</h2>
+ <h2>STEP 3 · Category details / 開催カテゴリー・詳細設定</h2>
 <div id="categorypanel" class="category-panel noprint"><div class="note">Event &amp; category / 種目・カテゴリー</div><div id="categorybuttons" style="display:block" data-raw><select id="category" aria-label="Event and category / 種目・カテゴリー" style="width:100%;min-height:44px;font-weight:700"><optgroup label="個人戦 / Individual"><option value="0">個人 / Ind. · 一般男子 / Men&#x27;s Open</option><option value="1">個人 / Ind. · 一般女子 / Women&#x27;s Open</option><option value="2">個人 / Ind. · 中高生男子 A / JHS/HS Men A</option><option value="12">個人 / Ind. · 中高生男子 B / JHS/HS Men B</option><option value="18">個人 / Ind. · 中高生男子 C / JHS/HS Men C</option><option value="3">個人 / Ind. · 中高生女子 A / JHS/HS Women A</option><option value="13">個人 / Ind. · 中高生女子 B / JHS/HS Women B</option><option value="19">個人 / Ind. · 中高生女子 C / JHS/HS Women C</option><option value="4">個人 / Ind. · 小学生 A / Elementary A</option><option value="14">個人 / Ind. · 小学生 B / Elementary B</option><option value="20">個人 / Ind. · 小学生 C / Elementary C</option><option value="5">個人 / Ind. · その他（混合可） / Other (Mixed/Open)</option></optgroup><optgroup label="団体戦 / Team"><option value="6">団体 / Team · 一般男子 / Men&#x27;s Open</option><option value="7">団体 / Team · 一般女子 / Women&#x27;s Open</option><option value="8">団体 / Team · 中高生男子 A / JHS/HS Men A</option><option value="15">団体 / Team · 中高生男子 B / JHS/HS Men B</option><option value="21">団体 / Team · 中高生男子 C / JHS/HS Men C</option><option value="9">団体 / Team · 中高生女子 A / JHS/HS Women A</option><option value="16">団体 / Team · 中高生女子 B / JHS/HS Women B</option><option value="22">団体 / Team · 中高生女子 C / JHS/HS Women C</option><option value="10">団体 / Team · 小学生 A / Elementary A</option><option value="17">団体 / Team · 小学生 B / Elementary B</option><option value="23">団体 / Team · 小学生 C / Elementary C</option><option value="11">団体 / Team · その他（混合可） / Other (Mixed/Open)</option></optgroup></select></div><div id="categorynote" class="note" hidden></div></div>
-<p class="note" data-raw>部門を分けない場合はAのみ選択。必要なB・Cは後から追加できます。 / Use A only, or add B and C as needed.</p><button type="button" id="categoryconfirm" class="pri">開催条件を設定 / Set categories &amp; courts</button><button type="button" class="v24prev" data-v24back="2" data-raw>← 大会共通設定 / Back</button>
+<p class="note" data-raw>部門を分けない場合はAのみ選択。必要なB・Cは後から追加できます。 / Use A only, or add B and C as needed.</p><button type="button" id="categoryconfirm" class="pri">開催条件を開く / Open category details</button><div id="categoryplanhost333" data-raw></div><p id="categoryplanmsg333" class="msg" role="status"></p><button type="button" class="v24prev" data-v24back="2" data-raw>← 大会共通設定 / Back</button>
 </div>
 <div class="card" id="entrystep">
 <h2>STEP 4 · Entries / 選手・チーム登録</h2>
@@ -1684,18 +1684,22 @@ function puzzleClick331(e,selected,items,order,locked,validate,onUpdate,onSelect
  }catch(err){onError(err.message)}
 }
 
-function openNewPlan330(onDone){
- if(station||ed||pdfBusy||holdBusy||window.kendoGuideCloudState?.enabled||document.querySelector('.sb326-dialog[open]'))return;
+function openNewPlan330(onDone,inlineHost=null){
+ if(station||ed||pdfBusy||holdBusy||window.kendoGuideCloudState?.enabled)return false;
+ const existing=document.querySelector('.sb326-dialog[open]');if(existing){existing.scrollIntoView?.({block:'nearest'});return false}
+
  const fingerprint=JSON.stringify(cleanState()),snapshot=structuredClone(categoryStates),n=Number(commonInfo().courts)||1;
  let items=puzzleItems331(snapshot).map(x=>({...x,second:x.second||2,courts:x.courts.filter(k=>k<=n)})),selected=null,step=0,extra=0,generated=[];
  function add(i){if(!items.some(x=>x.i===i))items.push({i,fmt:'1',wave:1,second:2,courts:Array.from({length:n},(_,j)=>j+1)})}
  snapshot.forEach((c,i)=>{if(activeCategory(c)&&!items.some(x=>x.i===i))items.push({i,fmt:String(c.cfg.fmt),wave:1,second:2,courts:planIds29(c).filter(k=>k<=n)})});
- if(!items.length)add(categoryIndex);
+ if(!items.some(x=>x.i===categoryIndex))add(categoryIndex);
  const conditions=x=>JSON.stringify(x.map(z=>[z.i,z.fmt,z.courts]));let plannedKey=null,plannedItems=null;
  if(snapshot.some(c=>c.courtPlan29?.planned330)){try{const oldOrder=waveOrder323(snapshot),numeric=oldOrder.slice().sort((a,b)=>a-b);if(oldOrder.join()!==numeric.join()){const rank=new Map(oldOrder.map((w,j)=>[w,numeric[j]]));items=puzzleAssign331(items,puzzleTasks331(items).map(t=>({...t,w:rank.get(t.w)||t.w})));}applyNewPlan330(snapshot,items);plannedKey=conditions(items);plannedItems=structuredClone(items);generated=puzzleAuto331(items)}catch{generated=structuredClone(items)}}
- const d=document.createElement('dialog');d.className='sb326-dialog';d.dataset.raw='';
- d.innerHTML='<h2>大会開催計画 / Tournament plan</h2><section id="config331"><h3>1. カテゴリー・開催条件 / Categories & format</h3><div class="stage-plan327"><label>カテゴリー追加 / Add category<select id="planAdd330"></select></label><button type="button" id="planAddBtn330">追加 / Add</button></div><div id="planRows330"></div></section><section id="board331" hidden><h3>2. 開催順 / Schedule</h3><p class="note">カードを選び、移動先をタップ。開催順の番号を選ぶと行全体を交換。複数コートのカードはまとめて移動します。 / Tap source and destination; select order numbers to swap rows.</p><div id="planPreview330"></div><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="reset331">自動配置に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">所要時間は抽選後に表示 / Estimates after draw</p></section><p class="msg" role="status"></p><div class="sb326-footer sb326-actions"><button type="button" id="back331" hidden>← 開催条件 / Conditions</button><button type="button" class="pri" id="planNext331">自動配置 → / Create schedule</button><button type="button" class="pri" id="planSave330" hidden>確定 → 選手登録 / Confirm → Entries</button><button type="button" id="planCancel330">キャンセル / Cancel</button></div>';
- document.body.append(d);const q=s=>d.querySelector(s),rows=q('#planRows330'),preview=q('#planPreview330'),msg=q('.msg'),saveBtn=q('#planSave330'),select=q('#planAdd330'),nextBtn=q('#planNext331');
+ const d=document.createElement(inlineHost?'section':'dialog');d.className='sb326-dialog'+(inlineHost?' sb326-inline333':'');d.dataset.raw='';
+ d.innerHTML='<h2>大会開催計画 / Tournament plan</h2><section id="config331"><h3>開催カテゴリー・詳細設定 / Categories & format</h3><div class="stage-plan327"><label>カテゴリー追加 / Add category<select id="planAdd330"></select></label><button type="button" id="planAddBtn330">追加 / Add</button></div><div id="planRows330"></div></section><section id="board331" hidden><h3>2. 開催順 / Schedule</h3><p class="note">カードを選び、移動先をタップ。開催順の番号を選ぶと行全体を交換。複数コートのカードはまとめて移動します。 / Tap source and destination; select order numbers to swap rows.</p><div id="planPreview330"></div><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="reset331">自動配置に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">所要時間は抽選後に表示 / Estimates after draw</p></section><p class="msg" role="status"></p><div class="sb326-footer sb326-actions"><button type="button" id="back331" hidden>← 開催条件 / Conditions</button><button type="button" class="pri" id="planNext331">自動配置 → / Create schedule</button><button type="button" class="pri" id="planSave330" hidden>確定 → 選手登録 / Confirm → Entries</button><button type="button" id="planCancel330">キャンセル / Cancel</button></div>';
+ if(inlineHost){inlineHost.append(d);d.setAttribute('open','');}else document.body.append(d);
+ const dismiss=()=>{if(d.open&&typeof d.close==='function')d.close();d.remove();};d.dismissPlan333=dismiss;
+ const q=s=>d.querySelector(s),rows=q('#planRows330'),preview=q('#planPreview330'),msg=q('.msg'),saveBtn=q('#planSave330'),select=q('#planAdd330'),nextBtn=q('#planNext331');
  const order=()=>[...new Set(puzzleTasks331(items).map(t=>t.w))].sort((a,b)=>a-b);
  function paint(){
   q('#config331').hidden=!!step;q('#board331').hidden=!step;nextBtn.hidden=!!step;saveBtn.hidden=!step;q('#back331').hidden=!step;
@@ -1717,9 +1721,10 @@ function openNewPlan330(onDone){
  q('#reset331').onclick=()=>{items=structuredClone(generated);selected=null;extra=0;msg.textContent='';paint()};
  q('#clear331').onclick=()=>{selected=null;msg.textContent='';paint()};
  preview.onclick=e=>puzzleClick331(e,selected,items,puzzleDisplayOrder332(order(),extra),[],x=>applyNewPlan330(snapshot,x),x=>{items=x},x=>{selected=x;msg.textContent=x?'移動先を選択 / Select destination':'';paint()},x=>{msg.textContent=x});
- q('#planCancel330').onclick=()=>d.close();d.onclose=()=>d.remove();
- saveBtn.onclick=()=>{if(saveBtn.disabled)return;try{if(JSON.stringify(cleanState())!==fingerprint)throw Error('大会データが更新されました / Data changed; reopen planning');const next=applyNewPlan330(snapshot,items),old=categoryStates,oldS=S;categoryStates=next;S=categoryStates[categoryIndex];persist();if(window.kendoLocalPersistOK===false){categoryStates=old;S=oldS;fill();render();throw Error('端末保存に失敗しました / Local save failed')}fill();categoryUI();window.cloudSave?.();render();const first=items.slice().sort((a,b)=>a.wave-b.wave||a.i-b.i)[0].i;d.close();onDone(first)}catch(e){msg.textContent=e.message}};
- paint();d.showModal();
+ q('#planCancel330').onclick=dismiss;d.onclose=()=>d.remove();
+ saveBtn.onclick=()=>{if(saveBtn.disabled)return;try{if(JSON.stringify(cleanState())!==fingerprint)throw Error('大会データが更新されました / Data changed; reopen planning');const next=applyNewPlan330(snapshot,items),old=categoryStates,oldS=S;categoryStates=next;S=categoryStates[categoryIndex];persist();if(window.kendoLocalPersistOK===false){categoryStates=old;S=oldS;fill();render();throw Error('端末保存に失敗しました / Local save failed')}fill();categoryUI();window.cloudSave?.();render();const first=items.slice().sort((a,b)=>a.wave-b.wave||a.i-b.i)[0].i;dismiss();onDone(first)}catch(e){msg.textContent=e.message}};
+ try{paint();if(!inlineHost){try{d.showModal()}catch(e){const host=document.getElementById('categoryplanhost333');if(!host||!host.getClientRects().length)throw e;d.classList.add('sb326-inline333');host.append(d);d.setAttribute('open','')}}}catch(e){dismiss();throw e}
+ return true;
 }
 
 function activeCategory(c){return !!(c.made||c.cfg.list.trim()||c.entries.length||c.courtPlan29?.planned330)}
@@ -2974,7 +2979,7 @@ $('#sample').onclick=()=>{if(station||window.kendoEntryDraft25?.())return;if(set
 $('#copy').onclick=async()=>{$('#io').value=JSON.stringify(cleanState());try{await navigator.clipboard.writeText($('#io').value);$('#iomsg').textContent='Copied.'}catch(e){$('#io').select();$('#iomsg').textContent='Please copy the selected text manually.'}};
 $('#load').onclick=()=>window.kendoRestoreText?.($('#io').value);
 // Commit immediately on input, with change as a fallback (including programmatic navigation).
-$('#category').oninput=$('#category').onchange=()=>{const val=$('#category').value;if(val==='')return;const next=Number(val),tab=S.tab;if(!categoryStates[next]||next===categoryIndex)return;if(pdfBusy||holdBusy||$('#dlg').style.display==='flex'||ed){categoryChoices262(true);alert('Close or save the current edit first / 編集を先に終了してください');return}if(restrictedCategories262()&&!selectable29(next)){categoryChoices262(true);alert('このカテゴリーは準備未完了です / Category not ready');return;}readCfg();persist();categoryIndex=next;S=categoryStates[categoryIndex];S.tab=!S.made?'set':tab==='pool'&&S.made.pre===false?'ko':tab;poolSel=0;armed=false;sure=false;undo=null;regNote='';pick=null;$('#err').textContent='';fill();render();persist()};
+$('#category').oninput=$('#category').onchange=()=>{const val=$('#category').value;if(val==='')return;const next=Number(val),tab=S.tab;if(!categoryStates[next]||next===categoryIndex)return;if(document.querySelector('#categoryplanhost333 .sb326-inline333')){categoryChoices262(true);$('#categoryplanmsg333').textContent='開催条件の追加欄からカテゴリーを選択してください / Add categories in the planner below';return}if(pdfBusy||holdBusy||$('#dlg').style.display==='flex'||ed){categoryChoices262(true);alert('Close or save the current edit first / 編集を先に終了してください');return}if(restrictedCategories262()&&!selectable29(next)){categoryChoices262(true);alert('このカテゴリーは準備未完了です / Category not ready');return;}readCfg();persist();categoryIndex=next;S=categoryStates[categoryIndex];S.tab=!S.made?'set':tab==='pool'&&S.made.pre===false?'ko':tab;poolSel=0;armed=false;sure=false;undo=null;regNote='';pick=null;$('#err').textContent='';fill();render();persist()};
 if(migratedLegacy) { const note=document.createElement('p');note.className='note';note.textContent='旧版の大会は一般男子の個人戦または団体戦に引き継ぎました。';$('#categorynote').after(note); }
 
 /* 以前の版で作った表：予選の組と結果はそのままに、決勝の配置だけ作り直す */
@@ -6239,7 +6244,7 @@ async function fixedConfig283(href,fetcher=fetch){
   else if(has('cloudstatus')){if(s.blocked&&s.user){openField('cloudrecovery','同期復旧・最新版取得 / Resolve sync');}else if(!s.ready)openField('cloudstatus','接続状態を確認 / Check connection');else if(!s.online&&!s.busy&&!s.dirty){openField('cloudstatus','接続を確認 / Check connection')}else{p.label='同期完了を待っています / Syncing…';p.disabled=true;field('cloudstatus','同期状況を表示 / Show sync status')}}
   else if(has('eventapply')){direct('eventapply','共通設定を確定 / Confirm event setup');field('eventcommon','共通設定欄を表示 / Edit event details')}
   else if(has('reviewcontinue')){if(allReady())direct('reviewcontinue','全カテゴリー確認・確定 → STEP 9 / Confirm all');else if(!g('reviewnext').hidden)direct('reviewnext','次の未完了カテゴリー / Next pending category');else openField('categoryreview','準備状況を確認 / Review readiness')}
-  else if(mode==='setup'&&step===1){direct('categoryconfirm','開催条件を設定 / Set categories & courts');field('categorystep','カテゴリー選択 / Select category')}
+  else if(mode==='setup'&&step===1){direct('categoryconfirm','開催条件を開く / Open category details');field('categorystep','カテゴリー選択 / Select category')}
   else if(mode==='setup'&&step===2){if(current.next){direct('entrycontinue','登録確定 → STEP 5 / Confirm entries');field('entrystep','登録欄を表示 / Edit entries')}else openField('entrystep','選手・チームを登録 / Enter competitors')}
   else if(mode==='setup'&&step===3){if(current.next){direct('rulesnext','条件確定 → STEP 6 / Confirm rules');field('guide-rulecard','設定欄を表示 / Edit rules')}else if(registrationCheck().err){p.label='STEP 4 登録を修正 / Fix entries';p.run=()=>navigateStep(4,true)}else openField('guide-rulecard','大会条件を修正 / Fix rules')}
   else if(has('order-edit-apply')){direct('order-edit-apply','入替を確定 / Apply swaps');const run=p.run;p.run=()=>{run();if(!ed)reveal('ord');else if(edErr)guideMessage(edErr)};field('order-edit-cancel','取消 / Cancel')}
@@ -6272,9 +6277,15 @@ async function fixedConfig283(href,fetcher=fetch){
   if(ed||pdfBusy||g('dlg').style.display==='flex'){guideMessage('編集中の内容を確定・取消してから移動してください。 / Finish the current edit before navigating.');return false}
   return true
  }
+ function openCategoryDetails333(inline=true){
+  const status=g('categoryplanmsg333');if(status)status.textContent='';
+  try{const host=inline?g('categoryplanhost333'):null;const ok=openNewPlan330(i=>pickCategory(i,4),host);if(!ok&&!document.querySelector('.sb326-dialog[open]'))throw Error('編集中の操作を終了してください / Finish current edit');return ok}
+  catch(e){if(status)status.textContent=e.message;guideMessage(e.message);return false}
+ }
  function navigateStep(n,keepGuideVisibility=true){
   if(!canNavigate(n)||!guideNavReady()){refresh();return false}
-  if(n>=4&&n<=6&&!categoryStates.some(c=>c.made||c.courtPlan29?.planned330||c.cfg.list.trim())){openNewPlan330(i=>pickCategory(i,4));return false}
+  if(n>=4&&n<=6&&!categoryStates.some(c=>c.made||c.courtPlan29?.planned330||c.cfg.list.trim())){if(navStep()===3)openCategoryDetails333(true);else openCategoryDetails333(false);return false}
+  if(n!==3)g('categoryplanhost333')?.querySelector('.sb326-inline333')?.dismissPlan333?.();
   if(n===12){setHQ(false);window.kendoMode22?.('complete');window.scrollTo(0,0);return true}
   setHQ(false);if(n>=10)window.kendoMode22?.('record');else if(n!==7||window.kendoMode22Get?.()!=='record')window.kendoMode22?.('setup');
   if(n===1){mode='setup';step=-1;backupFingerprint=null;backupRequested=false;focusSerial++;lastCategory=categoryIndex;lastMade=madeKey();guideMessage('');show(visible);window.scrollTo({top:0,behavior:'auto'});return true}
@@ -6287,7 +6298,9 @@ async function fixedConfig283(href,fetcher=fetch){
   lastCategory=categoryIndex;lastMade=madeKey();show(visible);
   const target={2:'eventcommon',3:'categorystep',4:'entrystep',5:'guide-rulecard',6:'drawstep',7:'ord',8:'categoryreview',9:'cloudpanel',10:'pool',11:'ko'}[n];
   if(n>=3&&n<=6)try{localStorage.setItem('kendo-v25-checkpoint',JSON.stringify({event:commonInfo(),i:categoryIndex,step:n}))}catch{}
-  reveal(target);return true
+  reveal(target);
+  if(n===3&&!categoryStates.some(c=>c.made)&&!window.kendoGuideCloudState?.enabled&&!g('categoryplanhost333').querySelector('.sb326-inline333'))openCategoryDetails333(true);
+  return true
  }
  window.kendoStep22=n=>navigateStep(n,true);
  window.kendoHQGo=(i,kind,key)=>{
@@ -6552,7 +6565,7 @@ async function fixedConfig283(href,fetcher=fetch){
  g('guidehide').onclick=()=>show(false);
  g('guidealternate').onclick=()=>navigateStep(2);
  g('eventapply').onclick=()=>{if(applyCommon())navigateStep(3,true);else refresh()};
- g('categoryconfirm').onclick=()=>{if(!guideNavReady())return;if(!categoryStates.some(c=>c.made)&&!window.kendoGuideCloudState?.enabled){openNewPlan330(i=>pickCategory(i,4));return}navigateStep(4,true)};
+ g('categoryconfirm').onclick=()=>{if(!guideNavReady())return;if(!categoryStates.some(c=>c.made)&&!window.kendoGuideCloudState?.enabled){openCategoryDetails333(true);return}navigateStep(4,true)};
  g('rulesnext').onclick=()=>{if(!guideNavReady())return;const check=entryCheck();g('rulesmsg').textContent=check.err;if(!check.err&&ensurePlan29()){readCfg();save();navigateStep(6,true)}};
  g('entrycontinue').onclick=()=>{if(!guideNavReady()||window.kendoEntryDraft25?.())return;const check=registrationCheck();g('entrymsg').textContent=check.err;if(!check.err){readCfg();save();navigateStep(5,true)}};
  g('existingorder').onclick=()=>{if(S.made&&alignedDraw(S)&&!entryCheck().err)navigateStep(7,true)};
@@ -6858,7 +6871,7 @@ async function fixedConfig283(href,fetcher=fetch){
  function apply(next){
   mode=next;for(const x of ['home','setup','hq','record','cloud','complete'])document.body.classList.toggle('ux-'+x,x===next);
   g('uxhome').hidden=next!=='home';g('v26completion').hidden=next!=='complete';g('v26courttools').hidden=next!=='record'||!station;if(next!=='record'){courtPanelMode='';courtPanelSignature='';g('v26courtpanel').hidden=true}g('uxbar').hidden=next!=='record';g('uxhomebtn').hidden=next==='home';g('uxbackbtn').hidden=next!=='cloud'||previous==='home';
-  g('uxmode').textContent={home:'Ver.32.6',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STEP 12 / 大会終了'}[next];
+  g('uxmode').textContent={home:'Ver.32.6-r3',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STEP 12 / 大会終了'}[next];
   g('uxhomeevent').textContent=commonInfo().title||'剣道大会管理';
   const pdf=g('pdfbar'),main=document.querySelector('main');main.append(pdf);if(next!=='record')pdf.open=false;
   update();
