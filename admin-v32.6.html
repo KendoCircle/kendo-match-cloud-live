@@ -615,6 +615,25 @@ body.ux-setup.admin-login-inline320 #cloudpanel{display:none!important}
 .plan-check334 input{width:20px!important;height:20px!important;min-height:0!important;flex:0 0 auto;margin:0!important}
 #planAck334{accent-color:#285784}
 #entryPlan334{margin:8px 0 16px}
+</style><style>
+.puzzle-modebar335{margin:10px 0}
+.puzzle-modes335{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.puzzle-modes335 button{min-height:64px;line-height:1.25;white-space:normal;font-size:13px;padding:8px 5px;border:2px solid var(--line,#c7d1df);border-radius:8px}
+.puzzle-modes335 button strong,.puzzle-modes335 button small{display:block}
+.puzzle-modes335 button small{font-size:11px;margin-top:4px}
+.puzzle-modes335 button[aria-pressed="true"]{background:#244d78;color:#fff;border-color:#244d78}
+.puzzle-modes335 button[aria-pressed="true"] small{color:#fff}
+.puzzle-instruction335{background:var(--card,#fff);border:1px solid var(--line,#bbc9da);border-radius:7px;padding:9px;margin:7px 0;color:var(--ink,#19395d);font-size:13px;font-weight:650}
+.puzzle-instruction335.active{background:#e8f1fc;color:#163d65;border:2px solid #285f98}
+.puzzle-instruction335 small{display:block;font-size:11px;margin-top:4px}
+.puzzle-grid331 .puzzle-row331{border:2px solid #8ca8c6;background:#f3f7fb;border-radius:8px;color:#183c63;padding:7px 2px}
+.puzzle-grid331 .puzzle-row331 small{color:#385575}
+.puzzle-grid331 .puzzle-rowaction335{display:block;margin-top:6px;font-size:10px;line-height:1.2;font-weight:750;color:#285784}
+.puzzle-grid331 .puzzle-row-selected335 th,.puzzle-grid331 .puzzle-row-selected335 td{background:#d6e6fa}
+.puzzle-grid331 .puzzle-row-selected335 .puzzle-row331{background:#244d78;color:#fff;border-color:#244d78}
+.puzzle-grid331 .puzzle-row-selected335 .puzzle-row331 small,.puzzle-grid331 .puzzle-row-selected335 .puzzle-rowaction335{color:white}
+.puzzle-grid331 .puzzle-mode-stage335 button:disabled{opacity:.66}
+@media(prefers-color-scheme:dark){.puzzle-grid331 .puzzle-row-selected335 th,.puzzle-grid331 .puzzle-row-selected335 td{background:#294769}}
 </style></head>
 <style>
 #guidesteps{display:flex;align-items:center;gap:6px;margin:7px 0}
@@ -1538,21 +1557,21 @@ function openPhaseSessions327(){
  if(station||ed||pdfBusy||holdBusy||window.kendoEntryDraft25?.()||document.querySelector('.sb326-dialog[open]'))return;
  const fingerprint=JSON.stringify(cleanState()),snapshot=structuredClone(categoryStates),initial=puzzleItems331(snapshot),n=boardCourtCount326(snapshot),durations=durationPlan329(snapshot).categories,locked=waveOrder323(snapshot).filter(w=>sessionLocked323(snapshot,w));
  if(!initial.length)return alert('開催枠を設定してください / Assign sessions first');
- let items=structuredClone(initial),selected=null,extra=0,saving=false;
+ let items=structuredClone(initial),selected=null,extra=0,saving=false,moveMode335='row';
  const validate=x=>stageSessionAssignments327(snapshot,puzzleCloudAssign331(x)),order=()=>waveOrder323(validate(items)),cost=x=>puzzleMinutes331(puzzleTasks331(x,durations)),stored=snapshot.find(c=>c.eventCommon)?.eventCommon?.sessionOrder323;
  try{validate(initial)}catch(e){return alert(e.message)}
  const d=document.createElement('dialog');d.className='sb326-dialog';d.dataset.raw='';
- d.innerHTML='<h2>開催枠・所要時間 / Schedule planner</h2><p class="note">カードまたは行番号をタップしてから移動先を選択。コート割当・対戦順は維持します。 / Tap source, then destination. Courts and match order are unchanged.</p><div id="phasePreview327"></div><p id="cost331" class="note"></p><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="recommend331">効率化案 / Optimize</button><button type="button" id="reset331">元に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">'+durationNote329()+'</p><p class="msg" role="status"></p><div class="sb326-footer sb326-actions"><button type="button" class="pri" id="phaseSave327">変更を確定 / Confirm</button><button type="button" id="phaseCancel327">キャンセル / Cancel</button></div>';
+ d.innerHTML='<h2>開催枠・所要時間 / Schedule planner</h2><p class="note">使用コート・対戦順は変更されません。 / Court assignments and match order stay unchanged.</p><div id="phasePreview327"></div><p id="cost331" class="note"></p><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="recommend331">効率化案 / Optimize</button><button type="button" id="reset331">元に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">'+durationNote329()+'</p><p class="msg" role="status"></p><div class="sb326-footer sb326-actions"><button type="button" class="pri" id="phaseSave327">変更を確定 / Confirm</button><button type="button" id="phaseCancel327">キャンセル / Cancel</button></div>';
  document.body.append(d);const q=s=>d.querySelector(s),preview=q('#phasePreview327'),msg=q('.msg'),save=q('#phaseSave327'),cancel=q('#phaseCancel327');
  function paint(){
   const o=order(),scroll=preview.querySelector('.sb326-scroll')?.scrollLeft||0;if(o.includes(extra))extra=0;
-  preview.innerHTML=puzzleBoard331(items,puzzleDisplayOrder332(o,extra,stored),n,{selected,extra,locked,durations,busy:saving});preview.querySelector('.sb326-scroll').scrollLeft=scroll;
+  preview.innerHTML=puzzleBoard331(items,puzzleDisplayOrder332(o,extra,stored),n,{selected,extra,locked,durations,busy:saving,mode:moveMode335});preview.querySelector('.sb326-scroll').scrollLeft=scroll;
   q('#cost331').textContent='大会所要時間（概算） / Estimated total: '+durationText329(cost(items));
   q('#extra331').disabled=saving||!!extra||!puzzleExtra331(o);q('#reset331').disabled=saving;q('#clear331').disabled=saving||!selected;
   q('#recommend331').disabled=saving||locked.length>0||!!window.kendoGuideCloudState?.enabled||cost(items)==null;
   save.disabled=saving||!!selected||JSON.stringify(items)===JSON.stringify(initial);cancel.disabled=saving;
  }
- preview.onclick=e=>{if(!saving)puzzleClick331(e,selected,items,puzzleDisplayOrder332(order(),extra,stored),locked,validate,x=>{items=x},x=>{selected=x;msg.textContent=x?'移動先を選択 / Select destination':'';paint()},x=>{msg.textContent=x})};
+ preview.onclick=e=>{if(saving)return;const m=e.target.closest('[data-puzzle-mode335]');if(m){if(moveMode335!==m.dataset.puzzleMode335){moveMode335=m.dataset.puzzleMode335;selected=null;msg.textContent='';paint()}return}puzzleClick331(e,selected,items,puzzleDisplayOrder332(order(),extra,stored),locked,validate,x=>{items=x},x=>{selected=x;msg.textContent='';paint()},x=>{msg.textContent=x;alert(x)},moveMode335)};
  q('#extra331').onclick=()=>{extra=puzzleExtra331(order());paint()};
  q('#reset331').onclick=()=>{items=structuredClone(initial);selected=null;extra=0;msg.textContent='';paint()};
  q('#clear331').onclick=()=>{selected=null;msg.textContent='';paint()};
@@ -1668,31 +1687,41 @@ function puzzleMove331(items,source,target,order,locked=[]){
  return puzzleAssign331(items,tasks.map(t=>({...t,w:s.has(t.id)?to:d.has(t.id)?from:t.w})));
 }
 function puzzleStageName331(i){return CATEGORY_LABELS[i].split(' · ')[0]}
-function puzzleBoard331(items,order,n,{selected=null,locked=[],durations=null,extra=0,busy=false}={}){
+function puzzleModeBar335(mode,selected,display,tasks,busy){
+ const row=mode==='row',num=w=>display.indexOf(w)+1,source=selected?(selected.kind==='row'?'開催順 '+num(selected.w)+' / Order '+num(selected.w):puzzleStageName331(tasks.find(t=>t.id===selected.id)?.i??0)+' · '+(tasks.find(t=>t.id===selected.id)?.label||'')):'';
+ const action=selected?source+' 選択中 / Selected — '+(row?'入替先の行をタップ / Tap destination row':'移動先をタップ / Tap destination'):(row?'① 入れ換える行をタップ（番号・カードどちらでも可） / Tap any part of a row':'① 移動するカードをタップ / Tap a category card');
+ return '<div class="puzzle-modebar335"><div class="puzzle-modes335" role="group" aria-label="移動方法 / Move mode">'+[['row','↕ Session全体の入替','Swap entire sessions'],['stage','↔ カード単体の移動','Move individual stage']].map(([v,j,e])=>'<button type="button" data-puzzle-mode335="'+v+'" aria-pressed="'+(mode===v)+'" '+(busy?'disabled':'')+'><strong>'+j+'</strong><small>'+e+'</small></button>').join('')+'</div><p class="puzzle-instruction335'+(selected?' active':'')+'" role="status">'+esc(action)+(selected?'<small>同じ場所を再タップすると解除 / Tap again to deselect</small>':'')+'</p></div>';
+}
+function puzzleBoard331(items,order,n,{selected=null,locked=[],durations=null,extra=0,busy=false,mode='row'}={}){
  const tasks=puzzleTasks331(items,durations),display=extra&&!order.includes(extra)?order.concat(extra):order,dis=busy?' disabled':'';
  const color=i=>['#dce9f9','#f6e2ec','#dff0e3','#fff0d0','#e8e1f8','#e0eef4'][i%6];
  const head='<thead><tr><th>開催順<small>Order</small></th>'+Array.from({length:n},(_,j)=>'<th>第'+(j+1)+'コート<small>Court '+(j+1)+'</small></th>').join('')+'</tr></thead>';
  const rows=display.map((w,pos)=>{
   const ts=tasks.filter(t=>t.w===w),fixed=locked.includes(w),sel=selected?.kind==='row'&&selected.w===w;
   const sums=new Map();for(const t of ts)sums.set(t.i,(sums.get(t.i)||0)+(t.minutes||0));const time=ts.length&&ts.every(t=>t.minutes!=null)?Math.max(0,...sums.values()):null;
-  const label='<b>'+(ts.length?pos+1:'＋')+'</b><small>Session '+w+'</small>'+(ts.length&&time!=null?'<small>'+durationText329(time)+'</small>':'')+(fixed?'<small>🔒 固定 / Locked</small>':'');
-  const row='<th scope="row"><button type="button" class="puzzle-row331'+(sel?' puzzle-selected331':'')+'" data-puzzle-kind331="row" data-puzzle-wave331="'+w+'" '+(fixed||busy?'disabled':'')+'>'+label+'</button></th>';
+  const action=fixed?'':sel?'✓ 選択中 / Selected':mode==='row'?(selected?'入替先 / Swap here':ts.length?'↕ 入替 / Swap':'移動先 / Target'):'移動先 / Target';
+  const label='<b>'+(ts.length?pos+1:'＋')+'</b><small>Session '+w+'</small>'+(action?'<span class="puzzle-rowaction335">'+action+'</span>':'')+(ts.length&&time!=null?'<small>'+durationText329(time)+'</small>':'')+(fixed?'<small>🔒 固定 / Locked</small>':'');
+  const row='<th scope="row"><button type="button" class="puzzle-row331'+(sel?' puzzle-selected331':'')+'" data-puzzle-kind331="row" data-puzzle-wave331="'+w+'" aria-pressed="'+sel+'" '+(fixed||busy?'disabled':'')+'>'+label+'</button></th>';
   const cells=Array.from({length:n},(_,j)=>{
    const ct=ts.filter(t=>t.courts.includes(j+1));
-   return '<td>'+(!ct.length?'<button type="button" class="puzzle-empty331" data-puzzle-kind331="empty" data-puzzle-court331="'+(j+1)+'" data-puzzle-wave331="'+w+'" '+(fixed||busy?'disabled':'')+'>空き / Free</button>':ct.map(t=>'<button type="button" class="puzzle-card331'+(selected?.id===t.id?' puzzle-selected331':'')+'" style="--puzzle-color:'+color(t.i)+'" data-puzzle-kind331="stage" data-puzzle-wave331="'+w+'" data-puzzle-id331="'+t.id+'" '+(fixed||busy?'disabled':'')+'><strong>'+esc(puzzleStageName331(t.i))+'</strong><small>'+esc(CATEGORY_LABELS[t.i].split(' · ').at(-1))+'</small><b>'+esc(t.label)+'</b>'+(t.minutes!=null?'<small>'+durationText329(t.minutes)+'</small>':'')+(t.courts.length>1?'<small>C'+t.courts.join(', ')+'</small>':'')+'</button>').join(''))+'</td>';
-  }).join('');return '<tr>'+row+cells+'</tr>';
+   return '<td>'+(!ct.length?'<button type="button" class="puzzle-empty331" data-puzzle-kind331="empty" data-puzzle-court331="'+(j+1)+'" data-puzzle-wave331="'+w+'" '+(fixed||busy?'disabled':'')+'>空き / Free</button>':ct.map(t=>'<button type="button" class="puzzle-card331'+(sel||selected?.id===t.id?' puzzle-selected331':'')+'" style="--puzzle-color:'+color(t.i)+'" data-puzzle-kind331="stage" data-puzzle-wave331="'+w+'" data-puzzle-id331="'+t.id+'" aria-pressed="'+(sel||selected?.id===t.id)+'" '+(fixed||busy?'disabled':'')+'><strong>'+esc(puzzleStageName331(t.i))+'</strong><small>'+esc(CATEGORY_LABELS[t.i].split(' · ').at(-1))+'</small><b>'+esc(t.label)+'</b>'+(t.minutes!=null?'<small>'+durationText329(t.minutes)+'</small>':'')+(t.courts.length>1?'<small>C'+t.courts.join(', ')+'</small>':'')+'</button>').join(''))+'</td>';
+  }).join('');return '<tr class="'+(sel?'puzzle-row-selected335':'')+'">'+row+cells+'</tr>';
  }).join('');
- return '<div class="sb326-scroll puzzle-scroll331" tabindex="0"><table class="sb326-grid puzzle-grid331" style="--sb-width:'+(80+n*106)+'px">'+head+'<tbody>'+rows+'</tbody></table></div>';
+ return puzzleModeBar335(mode,selected,display,tasks,busy)+'<div class="sb326-scroll puzzle-scroll331" tabindex="0"><table class="sb326-grid puzzle-grid331" style="--sb-width:'+(80+n*106)+'px">'+head+'<tbody>'+rows+'</tbody></table></div>';
 }
 function puzzleTarget331(b){return {kind:b.dataset.puzzleKind331,w:Number(b.dataset.puzzleWave331),id:b.dataset.puzzleId331||null,court:Number(b.dataset.puzzleCourt331)||0}}
 function puzzleExtra331(order){const last=Math.max(0,...order);return last<24?last+1:Array.from({length:24},(_,i)=>i+1).find(w=>!order.includes(w))||0}
 function puzzleDisplayOrder332(order,extra,stored=[]){const ids=[...new Set(extra?order.concat(extra):order)].sort((a,b)=>a-b),prefix=Array.isArray(stored)?[...new Set(stored.filter(w=>ids.includes(w)))]:[];return prefix.concat(ids.filter(w=>!prefix.includes(w)))}
-function puzzleClick331(e,selected,items,order,locked,validate,onUpdate,onSelect,onError){
- const b=e.target.closest('[data-puzzle-kind331]');if(!b||b.disabled)return;const target=puzzleTarget331(b);
+function puzzleClick331(e,selected,items,order,locked,validate,onUpdate,onSelect,onError,mode='row'){
+ const b=e.target.closest('[data-puzzle-kind331]');if(!b)return;if(b.disabled){if(!b.closest?.('[aria-busy="true"]'))onError('この開催枠は固定されています / This session is locked');return}
+ let target=puzzleTarget331(b);
+ // In row mode every cell belongs to the entire row, avoiding accidental stage selection.
+ if(mode==='row')target={kind:'row',w:target.w,id:null,court:0};
+ else if(!selected&&target.kind!=='stage'){onError('カード単体の移動モードです。移動するカードを先に選択してください。 / Select a category card first, or switch to Swap entire sessions.');return}
  if(!selected){if(target.kind==='empty'||!puzzleTasks331(items).some(t=>t.w===target.w)){onError('移動するカード・開催順を先に選択 / Select a card or row first');return}onSelect(target);return}
  if(selected.kind===target.kind&&selected.w===target.w&&(selected.id||null)===(target.id||null)){onSelect(null);return}
  try{const next=puzzleMove331(items,selected,target,order,locked);validate(next);
-  const label=t=>{const task=puzzleTasks331(items).find(z=>z.id===t.id);return task?CATEGORY_LABELS[task.i]+' · '+task.label+' · Session '+t.w:'Session '+t.w};
+  const label=t=>{const task=puzzleTasks331(items).find(z=>z.id===t.id);return task?CATEGORY_LABELS[task.i]+' · '+task.label+' · Session '+t.w:'開催順 '+(order.indexOf(t.w)+1)+' / Order '+(order.indexOf(t.w)+1)+' (Session '+t.w+')'};
   const swapping=selected.kind==='row'?puzzleTasks331(items).some(t=>t.w===target.w):target.kind==='stage';
   if(!confirm(label(selected)+(swapping?' ↔ ':' → ')+label(target)+'\n使用コートは変更しません。開催枠を変更しますか？ / Confirm schedule change (courts unchanged)?'))return;
   onUpdate(next);onSelect(null);
@@ -1704,14 +1733,14 @@ function openNewPlan330(onDone,inlineHost=null){
  const existing=document.querySelector('.sb326-dialog[open]');if(existing){existing.scrollIntoView?.({block:'nearest'});return false}
 
  const fingerprint=JSON.stringify(cleanState()),snapshot=structuredClone(categoryStates),n=Number(commonInfo().courts)||1;
- let items=puzzleItems331(snapshot).map(x=>({...x,second:x.second||2,courts:x.courts.filter(k=>k<=n)})),selected=null,step=0,extra=0,generated=[];
+ let items=puzzleItems331(snapshot).map(x=>({...x,second:x.second||2,courts:x.courts.filter(k=>k<=n)})),selected=null,step=0,extra=0,generated=[],moveMode335='row';
  function add(i){if(!items.some(x=>x.i===i))items.push({i,fmt:'1',wave:1,second:2,courts:Array.from({length:n},(_,j)=>j+1)})}
  snapshot.forEach((c,i)=>{if(activeCategory(c)&&!items.some(x=>x.i===i))items.push({i,fmt:String(c.cfg.fmt),wave:1,second:2,courts:planIds29(c).filter(k=>k<=n)})});
  const mandatory=i=>!!(snapshot[i].made||snapshot[i].cfg.list.trim()||snapshot[i].entries.length);
  const conditions=x=>JSON.stringify(x.map(z=>[z.i,z.fmt,z.courts]));let plannedKey=null,plannedItems=null;
  if(snapshot.some(c=>c.courtPlan29?.planned330)){try{const oldOrder=waveOrder323(snapshot),numeric=oldOrder.slice().sort((a,b)=>a-b);if(oldOrder.join()!==numeric.join()){const rank=new Map(oldOrder.map((w,j)=>[w,numeric[j]]));items=puzzleAssign331(items,puzzleTasks331(items).map(t=>({...t,w:rank.get(t.w)||t.w})));}applyNewPlan330(snapshot,items);plannedKey=conditions(items);plannedItems=structuredClone(items);generated=puzzleAuto331(items)}catch{generated=structuredClone(items)}}
  const d=document.createElement(inlineHost?'section':'dialog');d.className='sb326-dialog'+(inlineHost?' sb326-inline333':'');d.dataset.raw='';
- d.innerHTML='<h2>大会開催計画 / Tournament plan</h2><p id="planProgress334" class="note" role="status"></p><section id="select334"><h3>1. 全開催カテゴリー選択 / Select all categories</h3><p class="note">今回開催するカテゴリーをすべて選んでください。開催しないカテゴリーは選択不要です。 / Select every category to be held; leave unused categories unchecked.</p><div id="planChecklist334"></div></section><section id="config331" hidden><h3>2. 開催形式・使用コート / Format & courts</h3><p class="note">選択した全カテゴリーを設定してください。 / Configure every selected category.</p><div id="planRows330"></div></section><section id="board331" hidden><h3>3. 全体の開催順 / Full schedule</h3><p class="note">カードを選び、移動先をタップ。開催順の番号を選ぶと行全体を交換。複数コートのカードはまとめて移動します。 / Tap source and destination; select order numbers to swap rows.</p><div id="planPreview330"></div><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="reset331">自動配置に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">所要時間は抽選後に表示 / Estimates after draw</p><label class="plan-check334"><input type="checkbox" id="planAck334">全カテゴリーの開催順・コートを確認しました / I reviewed the full schedule and courts</label></section><p class="msg" role="status"></p><div class="sb326-footer sb326-actions"><button type="button" id="back334" hidden>← カテゴリー選択 / Categories</button><button type="button" id="back331" hidden>← 開催条件 / Conditions</button><button type="button" class="pri" id="planSelect334">選択確定 → 詳細設定 / Confirm categories</button><button type="button" class="pri" id="planNext331" hidden>自動配置 → / Create schedule</button><button type="button" class="pri" id="planSave330" hidden>全体確定 → 選手登録 / Confirm all → Entries</button><button type="button" id="planCancel330">キャンセル / Cancel</button></div>';
+ d.innerHTML='<h2>大会開催計画 / Tournament plan</h2><p id="planProgress334" class="note" role="status"></p><section id="select334"><h3>1. 全開催カテゴリー選択 / Select all categories</h3><p class="note">今回開催するカテゴリーをすべて選んでください。開催しないカテゴリーは選択不要です。 / Select every category to be held; leave unused categories unchecked.</p><div id="planChecklist334"></div></section><section id="config331" hidden><h3>2. 開催形式・使用コート / Format & courts</h3><p class="note">選択した全カテゴリーを設定してください。 / Configure every selected category.</p><div id="planRows330"></div></section><section id="board331" hidden><h3>3. 全体の開催順 / Full schedule</h3><p class="note">使用コートは維持したまま開催順を変更できます。 / Change the schedule without changing courts.</p><div id="planPreview330"></div><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="reset331">自動配置に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">所要時間は抽選後に表示 / Estimates after draw</p><label class="plan-check334"><input type="checkbox" id="planAck334">全カテゴリーの開催順・コートを確認しました / I reviewed the full schedule and courts</label></section><p class="msg" role="status"></p><div class="sb326-footer sb326-actions"><button type="button" id="back334" hidden>← カテゴリー選択 / Categories</button><button type="button" id="back331" hidden>← 開催条件 / Conditions</button><button type="button" class="pri" id="planSelect334">選択確定 → 詳細設定 / Confirm categories</button><button type="button" class="pri" id="planNext331" hidden>自動配置 → / Create schedule</button><button type="button" class="pri" id="planSave330" hidden>全体確定 → 選手登録 / Confirm all → Entries</button><button type="button" id="planCancel330">キャンセル / Cancel</button></div>';
  if(inlineHost){inlineHost.append(d);d.setAttribute('open','');}else document.body.append(d);
  const dismiss=()=>{if(d.open&&typeof d.close==='function')d.close();d.remove();};d.dismissPlan333=dismiss;
  const q=s=>d.querySelector(s),rows=q('#planRows330'),preview=q('#planPreview330'),msg=q('.msg'),saveBtn=q('#planSave330'),checklist=q('#planChecklist334'),nextBtn=q('#planNext331'),ack=q('#planAck334');
@@ -1728,7 +1757,7 @@ function openNewPlan330(onDone,inlineHost=null){
    nextBtn.disabled=!items.length||items.some(x=>!x.courts.length);nextBtn.textContent=plannedKey===conditions(items)?'開催順を確認 → / Review schedule':'自動配置 → / Create schedule';return;
   }
   const o=order(),scroll=preview.querySelector('.sb326-scroll')?.scrollLeft||0;if(o.includes(extra))extra=0;
-  preview.innerHTML=puzzleBoard331(items,puzzleDisplayOrder332(o,extra),n,{selected,extra});preview.querySelector('.sb326-scroll').scrollLeft=scroll;
+  preview.innerHTML=puzzleBoard331(items,puzzleDisplayOrder332(o,extra),n,{selected,extra,mode:moveMode335});preview.querySelector('.sb326-scroll').scrollLeft=scroll;
   q('#extra331').disabled=!!extra||!puzzleExtra331(o);saveBtn.disabled=!!selected||!ack.checked;q('#clear331').disabled=!selected;
  }
  rows.onchange=e=>{const row=e.target.closest('[data-plan-row330]'),x=row&&items.find(a=>a.i===+row.dataset.planRow330);if(!x)return;if(e.target.dataset.planField330){x.fmt=e.target.value;x.second=2}else if(e.target.dataset.planCourt330)x.courts=[...row.querySelectorAll('[data-plan-court330]:checked')].map(b=>+b.dataset.planCourt330);msg.textContent='';paint()};
@@ -1741,7 +1770,7 @@ function openNewPlan330(onDone,inlineHost=null){
  q('#extra331').onclick=()=>{extra=puzzleExtra331(order());paint()};
  q('#reset331').onclick=()=>{items=structuredClone(generated);selected=null;extra=0;ack.checked=false;msg.textContent='';paint()};
  q('#clear331').onclick=()=>{selected=null;msg.textContent='';paint()};
- preview.onclick=e=>puzzleClick331(e,selected,items,puzzleDisplayOrder332(order(),extra),[],x=>applyNewPlan330(snapshot,x),x=>{items=x;ack.checked=false},x=>{selected=x;msg.textContent=x?'移動先を選択 / Select destination':'';paint()},x=>{msg.textContent=x});
+ preview.onclick=e=>{const m=e.target.closest('[data-puzzle-mode335]');if(m){if(moveMode335!==m.dataset.puzzleMode335){moveMode335=m.dataset.puzzleMode335;selected=null;msg.textContent='';paint()}return}puzzleClick331(e,selected,items,puzzleDisplayOrder332(order(),extra),[],x=>applyNewPlan330(snapshot,x),x=>{items=x;ack.checked=false},x=>{selected=x;msg.textContent='';paint()},x=>{msg.textContent=x;alert(x)},moveMode335)};
  q('#planCancel330').onclick=dismiss;d.onclose=()=>d.remove();
  saveBtn.onclick=()=>{if(saveBtn.disabled||step!==2||!ack.checked)return;try{if(JSON.stringify(cleanState())!==fingerprint)throw Error('大会データが更新されました / Data changed; reopen planning');const next=applyNewPlan330(snapshot,items),old=categoryStates,oldS=S;categoryStates=next;S=categoryStates[categoryIndex];persist();if(window.kendoLocalPersistOK===false){categoryStates=old;S=oldS;fill();render();throw Error('端末保存に失敗しました / Local save failed')}fill();categoryUI();window.cloudSave?.();render();const first=items.slice().sort((a,b)=>a.wave-b.wave||a.i-b.i)[0].i;dismiss();onDone(first)}catch(e){msg.textContent=e.message}};
  try{paint();if(!inlineHost){try{d.showModal()}catch(e){const host=document.getElementById('categoryplanhost333');if(!host||!host.getClientRects().length)throw e;d.classList.add('sb326-inline333');host.append(d);d.setAttribute('open','')}}}catch(e){dismiss();throw e}
@@ -6898,7 +6927,7 @@ async function fixedConfig283(href,fetcher=fetch){
  function apply(next){
   mode=next;for(const x of ['home','setup','hq','record','cloud','complete'])document.body.classList.toggle('ux-'+x,x===next);
   g('uxhome').hidden=next!=='home';g('v26completion').hidden=next!=='complete';g('v26courttools').hidden=next!=='record'||!station;if(next!=='record'){courtPanelMode='';courtPanelSignature='';g('v26courtpanel').hidden=true}g('uxbar').hidden=next!=='record';g('uxhomebtn').hidden=next==='home';g('uxbackbtn').hidden=next!=='cloud'||previous==='home';
-  g('uxmode').textContent={home:'Ver.32.6-r4',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STEP 12 / 大会終了'}[next];
+  g('uxmode').textContent={home:'Ver.32.6-r5',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STEP 12 / 大会終了'}[next];
   g('uxhomeevent').textContent=commonInfo().title||'剣道大会管理';
   const pdf=g('pdfbar'),main=document.querySelector('main');main.append(pdf);if(next!=='record')pdf.open=false;
   update();
