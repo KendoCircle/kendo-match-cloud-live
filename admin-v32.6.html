@@ -440,9 +440,20 @@ body.ux-home #stationbar select{min-height:44px}
 #uxhome .uxchoice.primary .home-en,#uxhome .uxchoice.primary small{color:#e1eaf6}
 #uxhome .uxchoice.primary span[aria-hidden]{color:#fff}
 #homePdf326[hidden],#homePdf326 [hidden]{display:none!important}
-#uxhome .home-pdf326{margin:10px 0 8px;padding:12px;border:1.5px solid #b5c7d9;border-radius:11px;background:var(--card)}
-#homePdf326 h2{font-size:16px;color:var(--ink);margin:0 0 9px;line-height:1.4}
-#homePdf326 h2 span{font-size:12px;font-weight:600;color:var(--sub)}
+#uxhome .home-pdf326{margin:6px 0;border:1px solid #d4dce6;border-radius:10px;background:var(--card);box-shadow:0 1px 2px rgba(17,32,58,.05)}
+#homePdf326>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;min-height:62px;padding:10px 12px;list-style:none;cursor:pointer;border-radius:10px;color:var(--ink)}
+#homePdf326>summary::-webkit-details-marker{display:none}
+#homePdf326>summary::marker{content:""}
+#homePdf326>summary:focus-visible{outline:3px solid #7192b6;outline-offset:2px}
+#homePdf326 .home-pdf-title326{min-width:0;flex:1}
+#homePdf326 .home-pdf-heading326{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:16px;line-height:1.35;font-weight:750;overflow-wrap:anywhere}
+#homePdf326 .home-pdf-heading326 .home-en{font-size:12px;font-weight:600;color:var(--sub)}
+#homePdf326 .home-pdf-title326 small{margin-top:3px;font-size:12px;color:var(--sub)}
+#homePdf326 .home-pdf-chevron326{flex:0 0 9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;color:var(--sub);transform:rotate(45deg);margin:0 4px 4px 0}
+#homePdf326[open] .home-pdf-chevron326{transform:rotate(225deg);margin-bottom:-4px}
+#homePdf326 .home-pdf-body326{padding:0 12px 12px}
+@media(max-width:360px){#homePdf326>summary{padding:9px 11px}#homePdf326 .home-pdf-heading326{font-size:15px}#homePdf326 .home-pdf-heading326 .home-en{font-size:11px}}
+@media(prefers-color-scheme:dark){#uxhome .home-pdf326{border-color:#3b4b60}}
 #homePdf326 .home-pdf-button326{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;text-align:left;gap:8px;padding:8px 10px;margin:6px 0;background:var(--card);border:1px solid #c4d3e2;border-radius:8px;color:var(--ai)}
 #homePdf326 strong,#homePdf326 small{display:block;line-height:1.4;overflow-wrap:anywhere}
 #homePdf326 strong{font-size:14px}#homePdf326 small{font-size:11px;color:var(--sub)}
@@ -775,8 +786,9 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
  <button type="button" class="uxchoice" data-ux="restore"><div><b>バックアップから復元 <span class="home-en">Restore backup</span></b><small>保存したJSONで再開（大会本部）</small></div><span aria-hidden="true">›</span></button>
  <button type="button" class="uxchoice" data-ux="hq"><div><b>大会本部 <span class="home-en">HQ dashboard</span></b><small>全コートの進捗・保留・記録確認</small></div><span aria-hidden="true">›</span></button>
  <button type="button" class="uxchoice" data-ux="record"><div><b>試合記録 <span class="home-en">Match recording</span></b><small>担当コート・次の試合・得点入力</small></div><span aria-hidden="true">›</span></button>
- <section id="homePdf326" class="home-pdf326" aria-labelledby="homePdfTitle326" hidden data-raw>
-  <h2 id="homePdfTitle326">PDF出力・共有 <span>PDF &amp; share</span></h2>
+ <details id="homePdf326" class="home-pdf326" hidden data-raw>
+  <summary id="homePdfTitle326"><span class="home-pdf-title326"><span class="home-pdf-heading326">大会PDF出力・共有 <span class="home-en">Tournament PDF &amp; share</span></span><small>進行表・受付名簿・試合記録</small></span><span class="home-pdf-chevron326" aria-hidden="true"></span></summary>
+  <div class="home-pdf-body326">
   <button type="button" class="home-pdf-button326" data-home-pdf="schedule"><span><strong>大会全体の進行表</strong><small>Tournament schedule</small></span><span class="home-pdf-tag326">PDF ↓</span></button>
   <button type="button" class="home-pdf-button326" data-home-pdf="roster"><span><strong>受付名簿（全カテゴリー）</strong><small>All check-in lists</small></span><span class="home-pdf-tag326">PDF ↓</span></button>
   <button type="button" class="home-pdf-button326" data-home-pdf="records"><span><strong>試合記録（全カテゴリー）</strong><small>All match records &amp; results</small></span><span class="home-pdf-tag326">PDF ↓</span></button>
@@ -786,7 +798,8 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
    <div id="homePdfActions326" hidden><a id="homePdfDownload326" class="home-pdf-action326" download>保存 / Save PDF</a><button id="homePdfShare326" type="button" class="home-pdf-action326" hidden>共有 / Share PDF</button></div>
    <p id="homePdfPrivacy326" class="note" hidden>氏名・所属を含むため、必要な担当者にのみ共有してください。 / Contains personal data; share only with authorised staff.</p>
   </div>
- </section>
+  </div>
+ </details>
  <button type="button" class="uxchoice" data-ux="complete" hidden><div><b>大会終了 <span class="home-en">Completion</span></b><small>全試合・同期確認・PDF・最終バックアップ</small></div><span aria-hidden="true">›</span></button>
  <button type="button" class="uxchoice" data-ux="cloud"><div><b>配信・同期 <span class="home-en">Cloud & backup</span></b><small>配信・未同期・バックアップ</small></div><span aria-hidden="true">›</span></button>
 </section>
