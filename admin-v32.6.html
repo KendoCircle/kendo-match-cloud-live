@@ -8,10 +8,10 @@
 <meta name="application-name" content="Kendo HQ">
 <meta name="apple-mobile-web-app-title" content="Kendo HQ">
 <meta name="theme-color" content="#19385e">
-<link rel="icon" type="image/png" sizes="192x192" href="./kendo-hq-192-en-v326-r21.png">
-<link rel="icon" type="image/png" sizes="512x512" href="./kendo-hq-512-en-v326-r21.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./kendo-hq-180-en-v326-r21.png">
-<link rel="manifest" href="./kendo-hq-en-v326-r21.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./kendo-hq-192-en-v326-r22.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./kendo-hq-512-en-v326-r22.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./kendo-hq-180-en-v326-r22.png">
+<link rel="manifest" href="./kendo-hq-en-v326-r22.webmanifest">
 <meta name="claude:search" content="Kendo tournament manager that builds a group stage and a knockout stage. Enter competitors to draw groups, set match order by court, record scores and advance winners. For individual and team events.">
 <style>
 :root{--bg:#f5f3ee;--card:#fff;--ink:#1c2230;--sub:#667085;--line:#d8d3c8;--ai:#1f3a68;--aka:#b3261e;--ok:#e8f0e4}
@@ -862,7 +862,7 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
 
 <body class="ux-home">
 <header>
-<div id="uxhead" class="noprint" data-raw><button id="uxhomebtn" type="button" hidden>⌂ ホーム / Home</button><button id="uxbackbtn" type="button" hidden>← 戻る / Back</button><span id="uxmode">Ver.32.6-r21</span><button type="button" id="uxlogout" hidden>ログアウト / Sign out</button></div>
+<div id="uxhead" class="noprint" data-raw><button id="uxhomebtn" type="button" hidden>⌂ ホーム / Home</button><button id="uxbackbtn" type="button" hidden>← 戻る / Back</button><span id="uxmode">Ver.32.6-r22</span><button type="button" id="uxlogout" hidden>ログアウト / Sign out</button></div>
 <button type="button" id="guideopen" class="noprint" hidden data-raw>Setup guide / 操作ガイド</button>
 <div id="guidepanel" class="noprint" data-raw>
  <div id="guidehead"><strong id="guidetitle">Setup guide / 操作ガイド</strong><div class="guide-head-buttons"><button type="button" id="guidefirst">STEP 1 / 最初へ</button><button type="button" id="guidehide">Hide / 非表示</button></div></div>
@@ -2229,7 +2229,7 @@ function poolMatches(ids){
 function normalize(){
   schedule().forEach(m=>{const k=m.b+'-'+m.a;if(!S.res[m.key]&&S.res[k]){S.res[m.key]=flip(S.res[k]);delete S.res[k]}});
 }
-// Ver.32.6-r21: deterministic multi-court round robin for individual and team events. r10: display and backup consistency fixes.
+// Ver.32.6-r22: deterministic multi-court round robin for individual and team events. r10: display and backup consistency fixes.
 function roundRobinMulti339(c=S){return !!c.made&&roundRobin337(c)&&Number(c.made.courts)>1}
 function roundRobinSchedule339(c){
  const courts=courtIds29(c),nums=courts.map(()=>0),prev=new Map(),list=[];
@@ -7108,7 +7108,7 @@ async function fixedConfig283(href,fetcher=fetch){
  function apply(next){
   mode=next;for(const x of ['home','setup','hq','record','cloud','complete'])document.body.classList.toggle('ux-'+x,x===next);
   g('uxhome').hidden=next!=='home';g('v26completion').hidden=next!=='complete';g('v26courttools').hidden=next!=='record'||!station;if(next!=='record'){courtPanelMode='';courtPanelSignature='';g('v26courtpanel').hidden=true}g('uxbar').hidden=next!=='record';g('uxhomebtn').hidden=next==='home';g('uxbackbtn').hidden=next!=='cloud'||previous==='home';
-  g('uxmode').textContent={home:'Ver.32.6-r21',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STEP 12 / 大会終了'}[next];
+  g('uxmode').textContent={home:'Ver.32.6-r22',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STEP 12 / 大会終了'}[next];
   g('uxhomeevent').textContent=commonInfo().title||'剣道大会管理';
   const pdf=g('pdfbar'),main=document.querySelector('main');main.append(pdf);if(next!=='record')pdf.open=false;
   update();
