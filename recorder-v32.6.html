@@ -649,7 +649,7 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
 
 <body class="ux-home guest31"><section id="guestPanel31" class="card" data-raw><b id="guestCourt31">記録係 / Recorder</b><p id="guestStatus31" role="status">接続中 / Connecting…</p><p id="guestWaiting31">本部の承認を待っています / Awaiting HQ approval</p><p id="guestRelay311" role="status"></p><p id="guestPending31"></p><div class="row"><button id="guestRetry31">再接続 / Reconnect</button><button id="guestExport31" hidden>未同期保存 / Export pending</button><button id="guestDismiss31" hidden>確認して解除 / Dismiss</button></div></section>
 <header>
-<div id="uxhead" class="noprint" data-raw><button id="uxhomebtn" type="button" hidden>⌂ ホーム / Home</button><button id="uxbackbtn" type="button" hidden>← 戻る / Back</button><span id="uxmode">Ver.32.6-r15</span><button type="button" id="uxlogout" hidden>ログアウト / Sign out</button></div>
+<div id="uxhead" class="noprint" data-raw><button id="uxhomebtn" type="button" hidden>⌂ ホーム / Home</button><button id="uxbackbtn" type="button" hidden>← 戻る / Back</button><span id="uxmode">Ver.32.6-r17</span><button type="button" id="uxlogout" hidden>ログアウト / Sign out</button></div>
 <button type="button" id="guideopen" class="noprint" hidden data-raw>Setup guide / 操作ガイド</button>
 <div id="guidepanel" class="noprint" data-raw>
  <div id="guidehead"><strong id="guidetitle">Setup guide / 操作ガイド</strong><div class="guide-head-buttons"><button type="button" id="guidefirst">STEP 1 / 最初へ</button><button type="button" id="guidehide">Hide / 非表示</button></div></div>
@@ -964,6 +964,7 @@ function planError29(states,requireAll=true){
  const used=new Map();
  for(let i=0;i<states.length;i++){const c=states[i];if(!activeCategory(c))continue;
   const p=c.courtPlan29;if(!p){if(requireAll)return '開催枠未設定 / Assign session: '+CATEGORY_LABELS[i];continue}
+  if(p.format343!==undefined&&(!['0','1','2'].includes(p.format343)||p.format343!==String(c.cfg.fmt)))return '対戦方式が開催計画と一致しません。STEP 3で確認してください / Format differs from confirmed schedule: '+CATEGORY_LABELS[i];
   if(!Number.isInteger(p.wave)||p.wave<1||p.wave>24||!validCourtIds29(p.courts,c.cfg.courts,Number(c.eventCommon?.courts)||6))return 'コート・開催枠が不正 / Invalid session or courts: '+CATEGORY_LABELS[i];
   if(roundRobin337(c)&&(p.koWave327!==undefined||p.lateWave330!==undefined))return '総当たりは開催枠1つのみ（決勝Tなし） / Round robin needs one session and no knockout';
   if(p.lateWave330!==undefined&&(!Number.isInteger(p.lateWave330)||p.lateWave330<1||p.lateWave330>24))return '準決勝以降の開催枠が不正 / Invalid SF session';
@@ -1225,7 +1226,12 @@ function prepareRestore(text){
    const bout=b=>isObj(b)&&Array.isArray(b.a)&&Array.isArray(b.b)&&[...b.a,...b.b].every(x=>typeof x==='string');
    const result=r=>m.type==='team'?isObj(r)&&(r.bouts==null?['wa','wb','pa','pb'].every(k=>Number.isFinite(r[k])):Array.isArray(r.bouts)&&[5,7].includes(r.bouts.length)&&r.bouts.every(bout)&&(!r.rep||bout(r.rep))):bout(r);
    if(Object.values(c.res).some(x=>!result(x))||Object.values(c.ko).some(x=>!isObj(x)||!id(x.a)||!id(x.b)||!result(x.r)))throw Error('不正な試合結果 / Invalid match results');
-   if(typeof recordMatches==='function'){const fixtures=recordMatches(c);if(roundRobinMulti339(c)){const keys=new Set(fixtures.res.map(m=>m.key));if(Object.keys(c.res).some(k=>!keys.has(k)))throw Error('総当たりに存在しない試合結果 / Unknown round robin match result');if(fixtures.res.some(m=>c.res[m.key]&&m.rrPrev339.some(key=>!c.res[key])))throw Error('前試合未記録の総当たりデータ / Invalid round robin record sequence');}} // Exercise match/ranking construction without changing live state.
+   if(typeof recordMatches==='function'){const fixtures=recordMatches(c);if(roundRobin337(c)){
+    const keys=new Set(fixtures.res.map(m=>m.key)),multi=roundRobinMulti339(c),seen=new Set();
+    // Accept legacy reversed red/white keys on one court, but never unknown or duplicate matches.
+    for(const key of Object.keys(c.res)){const [a,b]=key.split('-'),reverse=b+'-'+a,canonicalKey=keys.has(key)?key:!multi&&/^\d+-\d+$/.test(key)&&keys.has(reverse)?reverse:null;if(!canonicalKey||seen.has(canonicalKey))throw Error('総当たりに存在しない、または重複した試合結果 / Unknown round robin match result or duplicate');seen.add(canonicalKey)}
+    if(multi&&fixtures.res.some(m=>c.res[m.key]&&m.rrPrev339.some(key=>!c.res[key])))throw Error('前試合未記録の総当たりデータ / Invalid round robin record sequence');
+   }} // Exercise match/ranking construction without changing live state.
   }
   // Preserve saved draws and confirmations but invalidate in-flight edits from the pre-restore tournament.
   if((all||i===categoryIndex)&&c.made){const confirmed=c.orderVerified===orderKey(c);c.made.drawId=crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random();if(confirmed)c.orderVerified=orderKey(c);else delete c.orderVerified}
@@ -1392,7 +1398,7 @@ function poolMatches(ids){
 function normalize(){
   schedule().forEach(m=>{const k=m.b+'-'+m.a;if(!S.res[m.key]&&S.res[k]){S.res[m.key]=flip(S.res[k]);delete S.res[k]}});
 }
-// Ver.32.6-r15: deterministic multi-court round robin for individual and team events. r10: display and backup consistency fixes.
+// Ver.32.6-r17: deterministic multi-court round robin for individual and team events. r10: display and backup consistency fixes.
 function roundRobinMulti339(c=S){return !!c.made&&roundRobin337(c)&&Number(c.made.courts)>1}
 function roundRobinSchedule339(c){
  const courts=courtIds29(c),nums=courts.map(()=>0),prev=new Map(),list=[];
@@ -1734,6 +1740,7 @@ function parallelKnockout321(seed,c,pre,thirdFlag,finalCourt){
   return plan;
 }
 
+function matchFormat343(fmt){return String(fmt)==='1'?'予選リーグ ＋ 決勝トーナメント / Group + knockout':String(fmt)==='2'?'総当たりのみ / Round robin only':String(fmt)==='0'?'トーナメントのみ / Knockout only':'対戦方式未設定 / Format not set'}
 function roundRobin337(c=S){return c.made?c.made.roundRobin337===true:String(c.cfg?.fmt)==='2'}
 function bracket(st){
   if(roundRobin337(S)){const last=new Map();let changes=0;for(const m of schedule())for(const [id,col] of [[m.a,1],[m.b,2]]){if(last.has(id)&&last.get(id)!==col)changes++;last.set(id,col)}return {all:[],third:null,champ:{id:st[0]?.ready?st[0].rows[0]?.id:null},changes,rr:st[0]||null};}
@@ -1963,7 +1970,7 @@ function renderOrder(st){
   const finalMatch=br.all.at(-1)?.[0];
   const balanceSummary=roundRobin337(S)?`<div class="card"><b>総当たり / Round robin</b><p>${list.length} 試合 / matches</p><p>${counts.map(x=>'Court '+x[0]+': '+x[3]).join(' · ')}</p>${roundRobinMulti339(S)?(team()?'<p class="note">両チームの前試合記録が完了すると次の試合を案内します。 / Next match becomes available after both teams’ previous results.</p>':'<p class="note">両選手の前試合記録が完了すると次の試合を案内します。 / Next match becomes available after both players’ previous results.</p>'):''}</div>`:`<div class="card"><b>Court workload / コート別試合数</b>${finalMatch&&!finalMatch.skip?`<p data-raw style="font-weight:700;color:var(--ai)">Final / 決勝戦：Court ${finalMatch.court} / 第${finalMatch.court}コート</p>`:''}<div class="scroll"><table><tr><th>Court / コート</th><th>Group / 予選</th><th>KO / 決勝T</th><th>Total / 合計</th></tr>${counts.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></div><p class="note">決勝T試合数差 / KO gap: <b>${koGap}</b> · 合計試合数差 / Total gap: ${gap}</p><p class="note">${S.made.balanceVersion===18?'準決勝まで複数コート・決勝は中央 / Parallel rounds, central final':S.made.balanceVersion===17||S.made.balanceVersion===16?'決勝Tの試合数を均等化済 / Balanced knockout allocation':'既存割当 / Existing allocation'}</p>${rebalanceButton}</div>`;
   const swapReason=orderSwapReason(false),adjust=!station?`<div class="card order-adjust noprint" data-raw><h2>Adjust draw / 選手入替</h2><p class="note">${orderNotice&&orderNotice.category===categoryIndex?esc(orderNotice.message):'抽選後、配信前に選手・チームの位置を入れ替えできます。 / Swap players or teams before sharing.'}</p><button class="pri" id="order-edit" data-edit="${S.made.pre===false?'ko':'pool'}" data-order-edit="1" ${swapReason?'disabled':''}>Swap players / 選手入替</button><p id="order-edit-reason" class="note" ${swapReason?'':'hidden'}>${esc(swapReason)}</p></div>`:'';
-  $('#ord').innerHTML='<div class="card noprint" data-raw><h2>STEP 7 · Order / 試合順確認</h2>'+(!station?'<p class="note">選手入替・各コートの試合順を確認後、確定してください。 / Review assignments and match order.</p>':'')+'</div>'+adjust+balanceSummary+`<details class="card v24detail"><summary>赤白交換回数 / Marker changes: ${br.changes}</summary><div class="note">${roundRobin337(S)?'全試合の予定赤白交換回数 / Planned changes across all round robin matches.':'Counts matches already decided. In the knockout, colours are set once both competitors are known, to minimise changes.'}</div></details>`+(moves.length?`<details class="card v24detail"><summary>決勝のコート移動 / Court transfers</summary><div class="note">${moves.sort().join('<br>')}</div></details>`:'')+
+  $('#ord').innerHTML='<div class="card noprint" data-raw><h2>STEP 7 · Order / 試合順確認</h2><p data-raw style="font-weight:700;color:var(--ai)">'+matchFormat343(S.made.roundRobin337?'2':S.made.pre===false?'0':'1')+'</p>'+(!station?'<p class="note">選手入替・各コートの試合順を確認後、確定してください。 / Review assignments and match order.</p>':'')+'</div>'+adjust+balanceSummary+`<details class="card v24detail"><summary>赤白交換回数 / Marker changes: ${br.changes}</summary><div class="note">${roundRobin337(S)?'全試合の予定赤白交換回数 / Planned changes across all round robin matches.':'Counts matches already decided. In the knockout, colours are set once both competitors are known, to minimise changes.'}</div></details>`+(moves.length?`<details class="card v24detail"><summary>決勝のコート移動 / Court transfers</summary><div class="note">${moves.sort().join('<br>')}</div></details>`:'')+
   courtIds29(S).map(k=>{
     if(station&&k!==station)return '';const rows=list.filter(m=>m.court===k).sort((x,y)=>x.no-y.no).map(m=>`<tr><td>${m.no}</td><td>${roundRobin337(S)?'総当たり / Round robin'+(m.batch?' · Batch '+m.batch:''):m.kind}</td><td class="n" style="white-space:normal">${m.a}</td><td class="n" style="white-space:normal">${m.b}</td><td>${m.res?(team()?teamScoreHTML(m.res):text(m.res)):m.held?'<span class="on-hold" data-raw>Hold / 保留</span>':''}${team()?teamDetail(m.res,true):''}</td></tr>`).join('');
     return`<div class="card"><h2 style="margin-top:0">Court ${k}</h2>${rows?`<div class="scroll"><table><tr><th>No.</th><th>Stage</th><th>Red</th><th>White</th><th>Result</th></tr>${rows}</table></div>`:'<div class="note">No matches.</div>'}</div>`}).join('')+
@@ -2242,9 +2249,9 @@ function recordCallback(kind,key,m,forHold=false){
  if(team()){done.lineup=matchOrderFor(S,kind,key,a,b,n,cur);done.saveLineup=value=>commit(value,true)}
  return done;
 }
-function readCfg(){for(const k in S.cfg)if(k!=='courts'||!S.courtPlan29)S.cfg[k]=$('#'+k).value;if(S.courtPlan29)S.cfg.courts=String(S.courtPlan29.courts.length);S.cfg.type=eventType(categoryIndex);if(S.cfg.fmt==='2')Object.assign(S.cfg,{pools:'1',adv:'1',third:'0'})}
+function readCfg(){for(const k in S.cfg)if((k!=='courts'||!S.courtPlan29)&&!(k==='fmt'&&S.courtPlan29?.planned330))S.cfg[k]=$('#'+k).value;if(S.courtPlan29)S.cfg.courts=String(S.courtPlan29.courts.length);S.cfg.type=eventType(categoryIndex);if(S.cfg.fmt==='2')Object.assign(S.cfg,{pools:'1',adv:'1',third:'0'})}
 function fill(){for(const k in S.cfg)$('#'+k).value=S.cfg[k];fillCommon();fillCourtPlan29()}
-function showPre(){$('#type').value=eventType(categoryIndex);$('#teamSizeLabel').hidden=$('#type').value!=='team';const rr=$('#fmt').value==='2',off=$('#fmt').value!=='1';const rrOption=$('#fmt').querySelector('option[value="2"]');if(rrOption){rrOption.hidden=false;rrOption.disabled=false;}if($('#third'))$('#third').closest('label').hidden=rr;document.querySelectorAll('.pre').forEach(x=>x.hidden=off&&!(rr&&x.id==='leagueactual'));const t=S.made&&alignedDraw(S)?'再抽選（必要時のみ） / Redraw if needed':rr?'抽選 → STEP 7 試合順確認 / Draw round robin':off?'抽選 → STEP 7 試合順確認 / Draw knockout':'抽選 → STEP 7 試合順確認 / Draw tournament',b=$('#make');if(b.dataset.t!==t){b.dataset.t=t;b.textContent=t}}
+function showPre(){$('#type').value=eventType(categoryIndex);$('#teamSizeLabel').hidden=$('#type').value!=='team';const rr=$('#fmt').value==='2',off=$('#fmt').value!=='1';const rrOption=$('#fmt').querySelector('option[value="2"]');if(rrOption){rrOption.hidden=false;rrOption.disabled=false;}if($('#third'))$('#third').closest('label').hidden=rr;document.querySelectorAll('.pre').forEach(x=>x.hidden=off&&!(rr&&x.id==='leagueactual'));const t=S.made&&alignedDraw(S)?'再抽選（必要時のみ） / Redraw if needed':rr?'抽選 → STEP 7 試合順確認 / Draw round robin':off?'抽選 → STEP 7 試合順確認 / Draw knockout':'予選＋決勝Tを抽選 / Draw group + knockout',b=$('#make');if(b.dataset.t!==t){b.dataset.t=t;b.textContent=t}}
 /* ---- 登録の削除 ---- */
 let undo=null,sure=false,regNote='';
 const lines=()=>$('#list').value.split('\n').filter(l=>l.trim());
@@ -2292,8 +2299,9 @@ function regAction(d){
 function make(){
   if(station)return;if(window.kendoGuideCloudState?.enabled){$('#err').textContent='配信停止後に抽選してください / Stop sharing before drawing';return}if(!ensurePlan29()){$('#err').textContent=planInputError29();return}readCfg();
   if(!commonReady()){$('#err').textContent='先に大会共通設定を確定してください / Confirm common settings first';return}
+  const fmt=String(S.cfg.fmt);if(!['0','1','2'].includes(fmt)||S.courtPlan29?.format343!==undefined&&S.courtPlan29.format343!==fmt){$('#err').textContent='対戦方式が開催計画と一致しません。STEP 3で確認してください / Format differs from confirmed schedule';return}
   const entries=parseList(S.cfg.list);
-  const rr=S.cfg.fmt==='2',pre=S.cfg.fmt!=='0',n=rr?1:pre?+S.cfg.pools:0,adv=rr?1:+S.cfg.adv,courts=+S.cfg.courts,need=Math.max(2,adv);
+  const rr=fmt==='2',pre=fmt!=='0',n=rr?1:pre?+S.cfg.pools:0,adv=rr?1:+S.cfg.adv,courts=+S.cfg.courts,need=Math.max(2,adv);
   let e=listError(entries);
   if(e){$('#err').textContent=e;return}
   if(pre&&knockoutRuleError264(S.cfg))e=knockoutRuleError264(S.cfg);
@@ -3321,7 +3329,7 @@ async function fixedConfig283(href,fetcher=fetch){
   const cap=leagueSizes(total,groups),num=n=>n*(n-1)/2,matchTotal=cap.reduce((v,n)=>v+num(n),0);
   const min=groups*Math.max(2,adv),maxGroups=Math.min(16,Math.floor(total/Math.max(2,adv))),warning=total<min?'この条件では最低 '+min+unit+' が必要です。現在の登録数で設定できるリーグ数：最大 '+maxGroups+'。 / Need '+min+' entries; up to '+maxGroups+' groups with current entries.':'';
   const rows=cap.map((n,i)=>'<tr><td>'+P(i)+'</td><td>'+n+'</td><td>'+Math.max(0,n-1)+'</td><td>'+num(n)+'</td></tr>').join('');
-  return '<p class="league-summary">'+source+' '+total+unit+' / '+groups+'リーグ · 予選合計 '+matchTotal+'試合</p><table><thead><tr><th>Group<br>リーグ</th><th>'+entry+'<br>'+unit+'数</th><th>Matches<br>'+per+'</th><th>Total<br>リーグ合計</th></tr></thead><tbody>'+rows+'</tbody></table>'+(warning?'<p class="league-warn">'+warning+'</p>':'')+'<p class="league-note">総当たり（各対戦1回）の試合数。決勝トーナメント・決定戦は含みません。 / Round robin only.</p>';
+  return '<p class="league-summary">'+source+' '+total+unit+' / '+groups+'リーグ · 予選合計 '+matchTotal+'試合</p><table><thead><tr><th>Group<br>リーグ</th><th>'+entry+'<br>'+unit+'数</th><th>Matches<br>'+per+'</th><th>Total<br>リーグ合計</th></tr></thead><tbody>'+rows+'</tbody></table>'+(warning?'<p class="league-warn">'+warning+'</p>':'')+'<p class="league-note">上位 '+(groups*adv)+' 組・名が決勝トーナメントへ進みます。表は予選試合数のみ（決勝T・決定戦を除く）。 / '+(groups*adv)+' qualifiers advance to knockout. Table counts group-stage matches only.</p>';
  }
  function updateLeaguePreviews(count){
   const pre=g('fmt').value==='1',isTeam=g('type').value==='team',groups=Number(g('pools').value),adv=Number(g('adv').value);
@@ -3341,7 +3349,7 @@ async function fixedConfig283(href,fetcher=fetch){
   g('entrycontinue').disabled=!hc;
   g('entryprogress').textContent=reg.count+(g('type').value==='team'?' チーム登録 / teams registered':' 名登録 / players registered')+(reg.err?' · '+reg.err:' ✓');
   updateLeaguePreviews(check.count);
-  const assigned=S.courtPlan29,drawInfo=check.count+' 組・名 / entries · '+(assigned?sessionLabel327(S)+' · Court '+assigned.courts.join(', '):'Court '+courtIds29(S).join(', '))+' · '+(g('fmt').value==='2'?'総当たりのみ / Round robin only · '+check.count*(check.count-1)/2+' 試合 / matches':(g('fmt').value==='1'?g('pools').value+' リーグ / groups · '+g('adv').value+' 通過 / qualifiers':'決勝Tのみ / Knockout only')+' · '+(g('third').value==='1'?'3位決定戦あり / 3rd place':'3位決定戦なし / No 3rd place'));
+  const assigned=S.courtPlan29,drawInfo=matchFormat343(S.cfg.fmt)+' · '+check.count+' 組・名 / entries · '+(assigned?sessionLabel327(S)+' · Court '+assigned.courts.join(', '):'Court '+courtIds29(S).join(', '))+' · '+(g('fmt').value==='2'?'総当たりのみ / Round robin only · '+check.count*(check.count-1)/2+' 試合 / matches':(g('fmt').value==='1'?g('pools').value+' リーグ / groups · '+g('adv').value+' 通過 / qualifiers':'決勝Tのみ / Knockout only')+' · '+(g('third').value==='1'?'3位決定戦あり / 3rd place':'3位決定戦なし / No 3rd place'));
   g('drawsummary').textContent=check.err||(drawInfo+(drawn?' · 抽選済。既存の試合順を確認できます。 / Draw complete.':' · 抽選後STEP 7へ / Draw to continue.'));
   g('existingorder').hidden=!drawn;
   g('make').classList.toggle('pri',!drawn);
@@ -3808,7 +3816,7 @@ async function fixedConfig283(href,fetcher=fetch){
  function apply(next){
   mode=next;for(const x of ['home','setup','hq','record','cloud','complete'])document.body.classList.toggle('ux-'+x,x===next);
   g('uxhome').hidden=next!=='home';g('v26completion').hidden=next!=='complete';g('v26courttools').hidden=next!=='record'||!station;if(next!=='record'){courtPanelMode='';courtPanelSignature='';g('v26courtpanel').hidden=true}g('uxbar').hidden=next!=='record';g('uxhomebtn').hidden=next==='home';g('uxbackbtn').hidden=next!=='cloud'||previous==='home';
-  g('uxmode').textContent={home:'Ver.32.6-r15',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'Cloud / 配信・同期',complete:'STEP 12 / 大会終了'}[next];
+  g('uxmode').textContent={home:'Ver.32.6-r17',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'Cloud / 配信・同期',complete:'STEP 12 / 大会終了'}[next];
   g('uxhomeevent').textContent=commonInfo().title||'剣道大会管理';
   const pdf=g('pdfbar'),main=document.querySelector('main');main.append(pdf);if(next!=='record')pdf.open=false;
   update();
