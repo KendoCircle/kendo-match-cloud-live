@@ -850,7 +850,7 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
 
 <body class="ux-home">
 <header>
-<div id="uxhead" class="noprint" data-raw><button id="uxhomebtn" type="button" hidden>⌂ ホーム / Home</button><button id="uxbackbtn" type="button" hidden>← 戻る / Back</button><span id="uxmode">Ver.32.6-r10</span><button type="button" id="uxlogout" hidden>ログアウト / Sign out</button></div>
+<div id="uxhead" class="noprint" data-raw><button id="uxhomebtn" type="button" hidden>⌂ ホーム / Home</button><button id="uxbackbtn" type="button" hidden>← 戻る / Back</button><span id="uxmode">Ver.32.6-r11</span><button type="button" id="uxlogout" hidden>ログアウト / Sign out</button></div>
 <button type="button" id="guideopen" class="noprint" hidden data-raw>Setup guide / 操作ガイド</button>
 <div id="guidepanel" class="noprint" data-raw>
  <div id="guidehead"><strong id="guidetitle">Setup guide / 操作ガイド</strong><div class="guide-head-buttons"><button type="button" id="guidefirst">STEP 1 / 最初へ</button><button type="button" id="guidehide">Hide / 非表示</button></div></div>
@@ -1650,15 +1650,30 @@ function applyNewPlan330(states,items){
  if(!items.length)throw Error('カテゴリーを追加してください / Add a category');
  const ids=new Set();for(const x of items){
   if(!Number.isInteger(x.i)||!next[x.i]||ids.has(x.i))throw Error('Invalid category');ids.add(x.i);
-  if(!['0','1','2'].includes(x.fmt)||!Number.isInteger(x.wave)||x.wave<1||x.wave>24||!Number.isInteger(x.second)||(x.fmt==='2'?x.second!==0:x.second<1||x.second>24)||!validCourtIds29(x.courts,x.courts.length,n))throw Error('開催枠・コートを確認 / Check sessions and courts');
-  if(x.fmt==='0'&&x.second<=x.wave||x.fmt==='1'&&x.second<x.wave)throw Error('後半のSessionは前半以降に設定（KOのみは別枠） / Later stage must follow first');
+  if(!['0','1','2'].includes(x.fmt)||!Number.isInteger(x.wave)||x.wave<1||x.wave>24||!Number.isInteger(x.second)||(x.fmt==='2'?x.second!==0:x.second<1||x.second>24)||!validCourtIds29(x.courts,x.courts.length,n))throw Error(CATEGORY_LABELS[x.i]+'：開催条件で使用コートを選び、開催順を確認してください / Check sessions and courts');
+  if(x.fmt==='0'&&x.second<=x.wave||x.fmt==='1'&&x.second<x.wave)throw Error(CATEGORY_LABELS[x.i]+'：後半を前半以降に移動してください（KOのみは別枠） / Later stage must follow first');
   if(x.fmt==='2'&&eventType(x.i)!=='team')throw Error('総当たりは団体戦のみ / Round robin requires team event');
-  const c=next[x.i];if(c.made&&(String(c.cfg.fmt)!==x.fmt||JSON.stringify(planIds29(c))!==JSON.stringify(x.courts)))throw Error('抽選済みの形式・コートは変更できません / Drawn format and courts are locked');if(x.fmt==='2')Object.assign(c.cfg,{pools:'1',adv:'1',third:'0'});else if(c.cfg.fmt==='2')Object.assign(c.cfg,{pools:'4',adv:'2',third:'0'});c.cfg.fmt=x.fmt;c.cfg.courts=String(x.courts.length);c.courtPlan29={wave:x.wave,courts:x.courts.slice(),planned330:true,...(x.fmt==='0'?{lateWave330:x.second}:x.fmt==='1'&&x.second!==x.wave?{koWave327:x.second}:{})};
+  const c=next[x.i];if(c.made&&(String(c.cfg.fmt)!==x.fmt||JSON.stringify(planIds29(c))!==JSON.stringify(x.courts)))throw Error(CATEGORY_LABELS[x.i]+'：抽選済みの形式・コートは変更できません。元の設定に戻してください / Drawn format and courts are locked');if(x.fmt==='2')Object.assign(c.cfg,{pools:'1',adv:'1',third:'0'});else if(c.cfg.fmt==='2')Object.assign(c.cfg,{pools:'4',adv:'2',third:'0'});c.cfg.fmt=x.fmt;c.cfg.courts=String(x.courts.length);c.courtPlan29={wave:x.wave,courts:x.courts.slice(),planned330:true,...(x.fmt==='0'?{lateWave330:x.second}:x.fmt==='1'&&x.second!==x.wave?{koWave327:x.second}:{})};
  }
- for(const [i,c] of next.entries())if(!ids.has(i)){if(c.made||c.cfg.list.trim()||c.entries.length)throw Error('登録済みカテゴリーを除外できません / Keep registered categories');if(c.courtPlan29)delete c.courtPlan29}
+ for(const [i,c] of next.entries())if(!ids.has(i)){if(c.made||c.cfg.list.trim()||c.entries.length)throw Error(CATEGORY_LABELS[i]+'：登録済みカテゴリーです。開催条件 → カテゴリー選択で追加してください / Keep registered categories');if(c.courtPlan29)delete c.courtPlan29}
  // The initial plan uses the numerical execution order.
  for(const c of next)if(c.eventCommon){c.eventCommon={...c.eventCommon,planConfirmed334:true};delete c.eventCommon.sessionOrder323;delete c.eventCommon.activeWave29;delete c.eventCommon.courtRoutes325}
  const err=planError29(next);if(err)throw Error(err);return next;
+}
+// r11: revalidate the reviewed plan on the latest state, never overwrite a stale tournament snapshot.
+function planEventKey341(states){
+ const c=states.find(x=>x.eventCommon)?.eventCommon;
+ return JSON.stringify(c?[String(c.title||''),String(c.date||''),Number(c.courts)||0]:null);
+}
+function planSignature341(states){
+ const c=states.find(x=>x.eventCommon)?.eventCommon;
+ return JSON.stringify([!!c?.planConfirmed334,waveOrder323(states),states.flatMap((x,i)=>x.courtPlan29?[[i,String(x.cfg.fmt),Number(x.courtPlan29.wave)||0,Number(x.courtPlan29.koWave327)||0,Number(x.courtPlan29.lateWave330)||0,(x.courtPlan29.courts||[]).map(Number),!!x.courtPlan29.planned330]]:[])]);
+}
+function planCommit341(snapshot,latest,items,originalIdentity,currentIdentity){
+ if(originalIdentity!==currentIdentity||planEventKey341(snapshot)!==planEventKey341(latest))throw Error('大会・共通設定が変更されました。下の「最新の開催計画を開く」で確認してください。 / Tournament or common settings changed. Open latest plan below.');
+ if(latest.some(c=>sessionRecorded323(c)||c.eventCommon?.activeWave29||c.eventCommon?.courtRoutes325)||legacyDraw334(latest))throw Error('試合記録・進行開始済みのため、設定を上書きできません。大会本部で確認してください。 / Records or play already started. Check HQ.');
+ const next=applyNewPlan330(latest,items),changed=planSignature341(snapshot)!==planSignature341(latest)&&planSignature341(latest)!==planSignature341(next);
+ return {next,changed};
 }
 // Shared task model for the setup and post-draw planning board. Courts never change on a move.
 function puzzleTasks331(items,durations=null){
@@ -1767,7 +1782,7 @@ function openNewPlan330(onDone,inlineHost=null){
  if(station||ed||pdfBusy||holdBusy||window.kendoGuideCloudState?.enabled||categoryStates.some(sessionRecorded323)||commonInfo().activeWave29||courtRoutes325(categoryStates)||legacyDraw334())return false;
  const existing=document.querySelector('.sb326-dialog[open]');if(existing){existing.scrollIntoView?.({block:'nearest'});return false}
 
- const fingerprint=JSON.stringify(cleanState()),snapshot=structuredClone(categoryStates),n=Number(commonInfo().courts)||1;
+ const fingerprint=JSON.stringify(cleanState()),snapshot=structuredClone(categoryStates),n=Number(commonInfo().courts)||1,identity341=window.kendoPlanIdentity341?.()||null;
  let items=puzzleItems331(snapshot).map(x=>({...x,second:x.fmt==='2'?0:x.second||2,courts:x.courts.filter(k=>k<=n)})),selected=null,step=0,extra=0,generated=[],moveMode335='row';
  function add(i){if(!items.some(x=>x.i===i))items.push({i,fmt:'1',wave:1,second:2,courts:Array.from({length:n},(_,j)=>j+1)})}
  snapshot.forEach((c,i)=>{if(activeCategory(c)&&!items.some(x=>x.i===i))items.push({i,fmt:String(c.cfg.fmt),wave:1,second:roundRobin337(c)?0:2,courts:planIds29(c).filter(k=>k<=n)})});
@@ -1775,7 +1790,7 @@ function openNewPlan330(onDone,inlineHost=null){
  const conditions=x=>JSON.stringify(x.map(z=>[z.i,z.fmt,z.courts]));let plannedKey=null,plannedItems=null;
  if(snapshot.some(c=>c.courtPlan29?.planned330)){try{const oldOrder=waveOrder323(snapshot),numeric=oldOrder.slice().sort((a,b)=>a-b);if(oldOrder.join()!==numeric.join()){const rank=new Map(oldOrder.map((w,j)=>[w,numeric[j]]));items=puzzleAssign331(items,puzzleTasks331(items).map(t=>({...t,w:rank.get(t.w)||t.w})));}applyNewPlan330(snapshot,items);plannedKey=conditions(items);plannedItems=structuredClone(items);generated=puzzleAuto331(items)}catch{generated=structuredClone(items)}}
  const d=document.createElement(inlineHost?'section':'dialog');d.className='sb326-dialog'+(inlineHost?' sb326-inline333':'');d.dataset.raw='';
- d.innerHTML='<h2>大会開催計画 / Tournament plan</h2><p id="planProgress334" class="note" role="status"></p><section id="select334"><h3>1. 全開催カテゴリー選択 / Select all categories</h3><p class="note">今回開催するカテゴリーをすべて選んでください。開催しないカテゴリーは選択不要です。 / Select every category to be held; leave unused categories unchecked.</p><div id="planChecklist334"></div></section><section id="config331" hidden><h3>2. 開催形式・使用コート / Format & courts</h3><p class="note">選択した全カテゴリーを設定してください。 / Configure every selected category.</p><div id="planRows330"></div></section><section id="board331" hidden><h3>3. 全体の開催順 / Full schedule</h3><p class="note">使用コートは維持したまま開催順を変更できます。 / Change the schedule without changing courts.</p><div id="planPreview330"></div><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="reset331">自動配置に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">所要時間は抽選後に表示 / Estimates after draw</p><label class="plan-check334"><input type="checkbox" id="planAck334">全カテゴリーの開催順・コートを確認しました / I reviewed the full schedule and courts</label></section><p class="msg" role="status"></p><div class="sb326-footer sb326-actions"><button type="button" id="back334" hidden>← カテゴリー選択 / Categories</button><button type="button" id="back331" hidden>← 開催条件 / Conditions</button><button type="button" class="pri" id="planSelect334">選択確定 → 詳細設定 / Confirm categories</button><button type="button" class="pri" id="planNext331" hidden>自動配置 → / Create schedule</button><button type="button" class="pri" id="planSave330" hidden>全体確定 → 選手登録 / Confirm all → Entries</button><button type="button" id="planCancel330">キャンセル / Cancel</button></div>';
+ d.innerHTML='<h2>大会開催計画 / Tournament plan</h2><p id="planProgress334" class="note" role="status"></p><section id="select334"><h3>1. 全開催カテゴリー選択 / Select all categories</h3><p class="note">今回開催するカテゴリーをすべて選んでください。開催しないカテゴリーは選択不要です。 / Select every category to be held; leave unused categories unchecked.</p><div id="planChecklist334"></div></section><section id="config331" hidden><h3>2. 開催形式・使用コート / Format & courts</h3><p class="note">選択した全カテゴリーを設定してください。 / Configure every selected category.</p><div id="planRows330"></div></section><section id="board331" hidden><h3>3. 全体の開催順 / Full schedule</h3><p class="note">使用コートは維持したまま開催順を変更できます。 / Change the schedule without changing courts.</p><div id="planPreview330"></div><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="reset331">自動配置に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">所要時間は抽選後に表示 / Estimates after draw</p><label class="plan-check334"><input type="checkbox" id="planAck334">全カテゴリーの開催順・コートを確認しました / I reviewed the full schedule and courts</label></section><p class="msg" role="status"></p><button type="button" id="planReload341" hidden>最新の開催計画を開く / Open latest plan</button><div class="sb326-footer sb326-actions"><button type="button" id="back334" hidden>← カテゴリー選択 / Categories</button><button type="button" id="back331" hidden>← 開催条件 / Conditions</button><button type="button" class="pri" id="planSelect334">選択確定 → 詳細設定 / Confirm categories</button><button type="button" class="pri" id="planNext331" hidden>自動配置 → / Create schedule</button><button type="button" class="pri" id="planSave330" hidden>全体確定 → 選手登録 / Confirm all → Entries</button><button type="button" id="planCancel330">キャンセル / Cancel</button></div>';
  if(inlineHost){inlineHost.append(d);d.setAttribute('open','');}else document.body.append(d);
  const dismiss=()=>{if(d.open&&typeof d.close==='function')d.close();d.remove();};d.dismissPlan333=dismiss;
  const q=s=>d.querySelector(s),rows=q('#planRows330'),preview=q('#planPreview330'),msg=q('.msg'),saveBtn=q('#planSave330'),checklist=q('#planChecklist334'),nextBtn=q('#planNext331'),ack=q('#planAck334');
@@ -1801,13 +1816,32 @@ function openNewPlan330(onDone,inlineHost=null){
  q('#back334').onclick=()=>{step=0;msg.textContent='';paint()};
  ack.onchange=()=>{saveBtn.disabled=!!selected||!ack.checked};
  nextBtn.onclick=()=>{try{const key=conditions(items);if(plannedKey!==key){const candidate=puzzleAuto331(items);applyNewPlan330(snapshot,candidate);items=candidate;generated=structuredClone(items);plannedKey=key;plannedItems=structuredClone(items)}else{items=structuredClone(plannedItems);applyNewPlan330(snapshot,items)}step=2;selected=null;extra=0;ack.checked=false;msg.textContent='';paint()}catch(e){msg.textContent=e.message}};
- q('#back331').onclick=()=>{plannedItems=structuredClone(items);step=1;selected=null;ack.checked=false;msg.textContent='';paint()};
+ q('#back331').onclick=()=>{plannedItems=structuredClone(items);step=1;selected=null;ack.checked=false;msg.textContent='';q('#planReload341').hidden=true;paint()};
  q('#extra331').onclick=()=>{extra=puzzleExtra331(order());paint()};
  q('#reset331').onclick=()=>{items=structuredClone(generated);selected=null;extra=0;ack.checked=false;msg.textContent='';paint()};
  q('#clear331').onclick=()=>{selected=null;msg.textContent='';paint()};
  preview.onclick=e=>{const m=e.target.closest('[data-puzzle-mode335]');if(m){if(moveMode335!==m.dataset.puzzleMode335){moveMode335=m.dataset.puzzleMode335;selected=null;msg.textContent='';paint()}return}puzzleClick331(e,selected,items,puzzleDisplayOrder332(order(),extra),[],x=>applyNewPlan330(snapshot,x),x=>{items=x;ack.checked=false},x=>{selected=x;msg.textContent='';paint()},x=>{msg.textContent=x;alert(x)},moveMode335)};
  q('#planCancel330').onclick=dismiss;d.onclose=()=>d.remove();
- saveBtn.onclick=()=>{if(saveBtn.disabled||step!==2||!ack.checked)return;try{if(JSON.stringify(cleanState())!==fingerprint)throw Error('大会データが更新されました / Data changed; reopen planning');const next=applyNewPlan330(snapshot,items),old=categoryStates,oldS=S;categoryStates=next;S=categoryStates[categoryIndex];persist();if(window.kendoLocalPersistOK===false){categoryStates=old;S=oldS;fill();render();throw Error('端末保存に失敗しました / Local save failed')}fill();categoryUI();window.cloudSave?.();render();const first=items.slice().sort((a,b)=>a.wave-b.wave||a.i-b.i)[0].i;dismiss();onDone(first)}catch(e){msg.textContent=e.message}};
+ const reload341=q('#planReload341');
+ const locked341=()=>station||ed||pdfBusy||holdBusy||window.kendoGuideCloudState?.enabled||categoryStates.some(sessionRecorded323)||commonInfo().activeWave29||courtRoutes325(categoryStates)||legacyDraw334();
+ reload341.onclick=()=>{if(locked341()){msg.textContent='開催計画の変更はできません。大会本部で進行状況を確認してください。 / Plan is locked; check HQ.';return}if(!confirm('編集中の開催順を破棄し、保存済みの最新開催計画を開きますか？ / Discard this draft and open latest saved plan?'))return;dismiss();openNewPlan330(onDone,inlineHost)};
+ saveBtn.onclick=()=>{
+  if(saveBtn.disabled||step!==2||!ack.checked)return;
+  reload341.hidden=true;msg.textContent='';
+  try{
+   if(locked341())throw Error('配信・試合記録・進行開始後は開催計画を上書きできません。大会本部で確認してください。 / Plan locked; check HQ.');
+   cleanState();const currentIdentity=window.kendoPlanIdentity341?.()||null;
+   const {next,changed}=planCommit341(snapshot,categoryStates,items,identity341,currentIdentity);
+   if(changed&&!confirm('別の端末等で開催計画が変更されています。今表示中の開催順・形式・コートで確定しますか？ 登録済み選手と抽選結果は保持します。 / The saved plan changed. Confirm the plan on this screen? Registered entries and draws will be preserved.')){msg.textContent='編集中の計画は保持しています。再度確定するか、最新の開催計画を開いてください。 / Draft kept. Confirm again or open latest plan.';reload341.hidden=false;return}
+   const old=categoryStates,oldS=S;categoryStates=next;S=categoryStates[categoryIndex];persist();
+   if(window.kendoLocalPersistOK===false){categoryStates=old;S=oldS;fill();render();throw Error('端末保存に失敗しました。空き容量を確認し、もう一度確定してください。 / Local save failed; check storage and confirm again.')}
+   fill();categoryUI();window.cloudSave?.();render();const first=items.slice().sort((a,b)=>a.wave-b.wave||a.i-b.i)[0].i;dismiss();onDone(first);
+  }catch(e){
+   const updated=JSON.stringify(cleanState())!==fingerprint||(window.kendoPlanIdentity341?.()||null)!==identity341;
+   reload341.hidden=!updated||!!locked341();
+   msg.textContent=e.message+(updated&&!reload341.hidden?' 最新の開催計画を開くか、開催条件を修正して再度確定してください。 / Open latest plan or revise conditions and confirm again.':'');
+  }
+ };
  try{paint();if(!inlineHost){try{d.showModal()}catch(e){const host=document.getElementById('categoryplanhost333');if(!host||!host.getClientRects().length)throw e;d.classList.add('sb326-inline333');host.append(d);d.setAttribute('open','')}}}catch(e){dismiss();throw e}
  return true;
 }
@@ -5626,6 +5660,7 @@ async function fixedConfig283(href,fetcher=fetch){
  if(ask)rotationTarget='';el('cloudnames').checked=showNames;link();dirty=false;blocked=false;ready=true;status(enabled?'LIVE / 配信中':'READY / 配信停止中');display();if(!ask&&saved?.pending&&saved.project===config.databaseURL&&saved.revision===revision)queue();else remember();}catch(e){ready=false;blocked=true;status('取得失敗: '+e.message);display()}}
  function queue(){if(station||!ready||blocked||!user)return;dirty=true;remember();display();clearTimeout(timer);timer=setTimeout(flush,150)}
  window.cloudSave=queue;
+ window.kendoPlanIdentity341=()=>JSON.stringify([user?.uid||'',token||'',epoch||'']);
  window.cloudRecord=(kind,key,m)=>{
   if((cloudSnapshot?.val()?.private?.revision||0)>revision&&!recordBusy&&!dirty&&!busy){receiveLatest();alert('最新版に更新しました。試合を開き直してください / Select the match again');return null}
   if(!user||!ready||blocked||busy||passwordBusy276||dirty||!lastPayload||boxError||window.kendoPendingMatch(categoryIndex,kind,key)){alert('最新情報・未同期記録を確認してください / Check sync and pending record');return null}
@@ -6999,7 +7034,7 @@ async function fixedConfig283(href,fetcher=fetch){
  function apply(next){
   mode=next;for(const x of ['home','setup','hq','record','cloud','complete'])document.body.classList.toggle('ux-'+x,x===next);
   g('uxhome').hidden=next!=='home';g('v26completion').hidden=next!=='complete';g('v26courttools').hidden=next!=='record'||!station;if(next!=='record'){courtPanelMode='';courtPanelSignature='';g('v26courtpanel').hidden=true}g('uxbar').hidden=next!=='record';g('uxhomebtn').hidden=next==='home';g('uxbackbtn').hidden=next!=='cloud'||previous==='home';
-  g('uxmode').textContent={home:'Ver.32.6-r10',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STEP 12 / 大会終了'}[next];
+  g('uxmode').textContent={home:'Ver.32.6-r11',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STEP 12 / 大会終了'}[next];
   g('uxhomeevent').textContent=commonInfo().title||'剣道大会管理';
   const pdf=g('pdfbar'),main=document.querySelector('main');main.append(pdf);if(next!=='record')pdf.open=false;
   update();
