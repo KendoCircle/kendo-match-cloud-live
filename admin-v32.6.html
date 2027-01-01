@@ -711,6 +711,28 @@ body.ux-record .next33 .record-match-head strong{font-size:18px}body.ux-record .
 #callerQr33 .row button{flex:1} #callerQr33 #cloudqr canvas{max-width:min(100%,320px);height:auto}
 @media print{body.ux-record.simple-record33 .recorditem33{display:block!important}}
 </style>
+<style>
+#courtRecording349[hidden]{display:none!important}
+body.hq-session-record350 main,body.hq-session-record350 header #categorypanel,body.hq-session-record350 header #stepnav,body.hq-session-record350 header #ttl{display:none!important}
+.sessiongrid350{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px}
+.sessioncourt350{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;background:var(--card)}
+.sessionhead350{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.sessionhead350 strong{font-size:17px;color:var(--ai)}.sessionhead350 span{color:var(--sub);font-size:12px}
+.sessionhead350 .sessiondone350{color:#167447;font-weight:750}.sessioncategory350{font-weight:700;margin-top:5px;overflow-wrap:anywhere}
+#courtRecording349 .sessionmatch350{width:100%;margin-top:10px;min-height:72px;background:#e8f5ee;border:2px solid #167447;color:#173b2b;gap:6px;font-weight:700}
+.sessionmatch350 span{display:block;overflow-wrap:anywhere}.sessionmatch350 span span{display:inline}.sessionred350{color:#a92832}
+#courtRecording349 .sessiondetail350{min-height:40px;width:100%;margin-top:7px;text-align:center;align-items:center;justify-content:center;font-size:13px}
+#courtRecording349 [data-session-enable350]{width:100%;margin-top:10px}
+
+#courtRecording349{margin:8px auto;max-width:1076px;padding:10px 12px}
+#courtRecording349 .courtgrid349{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#courtRecording349 button{min-height:76px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600}
+#courtRecording349 button[aria-pressed="true"]{border:2px solid #19385e;background:#e8f1fa;color:#19385e}
+#courtRecording349 button:disabled{opacity:.65}
+#courtRecording349 small{font-size:12px;color:var(--sub);font-weight:500;line-height:1.3}
+#courtRecording349 button[aria-pressed="true"] small{color:#395573}
+#hqcourts .courtjump349{border:0;text-align:left;padding:2px 0;background:transparent;color:inherit;font-weight:700;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+</style>
 </head>
 <style>
 #guidesteps{display:flex;align-items:center;gap:6px;margin:7px 0}
@@ -920,7 +942,7 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
 
 <body class="ux-home">
 <header>
-<div id="uxhead" class="noprint" data-raw><button id="uxhomebtn" type="button" hidden>⌂ ホーム / Home</button><button id="uxbackbtn" type="button" hidden>← 戻る / Back</button><span id="uxmode">Ver.33.0-r8</span><button type="button" id="uxlogout" hidden>ログアウト / Sign out</button></div>
+<div id="uxhead" class="noprint" data-raw><button id="uxhomebtn" type="button" hidden>⌂ ホーム / Home</button><button id="uxbackbtn" type="button" hidden>← 戻る / Back</button><span id="uxmode">Ver.33.0-r11</span><button type="button" id="uxlogout" hidden>ログアウト / Sign out</button></div>
 <button type="button" id="guideopen" class="noprint" hidden data-raw>Setup guide / 操作ガイド</button>
 <div id="guidepanel" class="noprint" data-raw>
  <div id="guidehead"><strong id="guidetitle">Setup guide / 操作ガイド</strong><div class="guide-head-buttons"><button type="button" id="guidefirst">STAGE 1-A / 最初へ</button><button type="button" id="guidehide">Hide / 非表示</button></div></div>
@@ -1028,6 +1050,7 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
  </div>
  <div class="card"><p class="note">終了確認はこの端末の運営チェックです。配信は停止せず、結果を閲覧できます。訂正・新大会の操作も引き続き可能です。 / Completion is a local checklist; live results stay available and corrections are allowed.</p><button type="button" id="v26new">新大会を開始 / Start new event</button></div>
 </section>
+<section id="courtRecording349" class="card noprint" data-raw hidden></section>
 <div id="v26courttools" data-raw hidden><div class="row"><button type="button" id="v26hold" hidden>保留試合 / Held</button><button type="button" id="v26edit">記録修正 / Edit results</button></div><div id="v26courtpanel" class="card" hidden></div></div>
 <div id="uxbar" class="noprint" data-raw hidden><button type="button" id="uxlist">試合一覧 / Matches</button><button type="button" id="uxnext">次の試合 / Next</button></div>
 <section id="hqdashboard" class="noprint" data-raw hidden>
@@ -1114,7 +1137,7 @@ body.publish-workflow #cloudpanel #receptionstep292{display:block}
 <section id="ko"></section>
 <section id="ord"></section>
 </main>
-<div class="cloudpanel noprint" id="cloudpanel"><h2 id="v24cloudtitle" data-raw>係員招待・LIVE配信 / Staff invites &amp; live <small>v33.0-r8</small></h2><h2 id="publishheading" data-raw hidden>STAGE 5 · Check-in & live / 受付名簿・ライブ配信</h2><div class="reception-export noprint" id="receptionstep292" data-raw><button type="button" data-reception-pdf="all" disabled>大会案内・選手一覧PDF / Schedule &amp; check-in lists</button><p class="note" data-reception-gate>STAGE 4-Dで全カテゴリーを確認・確定してください。 / Confirm all categories in STAGE 4-D.</p><p class="note" data-reception-status role="status" hidden></p></div><p class="note" id="v25cloudhelp" data-raw>本部は初回のみ接続設定。記録係にはコート別招待URL、呼び出し係には閲覧専用URL・QRを共有します。 / HQ: one-time setup. Invite recorders by court; share the viewer link or QR with callers.</p><div id="cloudstatus" class="cloudstatus" role="status">ローカルモード・未接続 / Offline mode</div><div id="v24recoveryanchor"></div><div id="cloudhealth" class="note" data-raw role="status">速報：未配信 / Not published</div><details id="cloudsetup"><summary>Initial setup / 初期設定</summary><label>Firebase Web config（JSON または firebaseConfig のコード）<textarea id="cloudcfg" rows="4" placeholder='{"apiKey":"...","projectId":"...","databaseURL":"https://..."}'></textarea></label><button id="cloudconnect">Connect / 接続設定</button></details><p id="setupnotice282" class="note" data-raw role="status" hidden></p><div id="adminLoginCloud320"><form id="cloudlogin" data-raw hidden><h3>管理者ログイン / Administrator sign in</h3><label>メール / Email<input id="cloudemail" type="email" autocomplete="username" required></label><label>パスワード / Password<input id="cloudpass" type="password" autocomplete="current-password" required></label><button type="submit" class="pri" id="cloudsignin">ログイン / Sign in</button><p id="adminLoginMsg320" class="note" role="status" hidden></p></form></div><div id="cloudcontrols" hidden><div class="cloud-account-row" data-raw><span>✓ 管理者ログイン済み / Administrator signed in</span><button type="button" id="cloudlogout">ログアウト / Sign out</button></div><label class="cloudprivacy300"><input type="checkbox" id="cloudnames" style="width:auto"> 氏名・所属も公開（要同意） / Publish names and clubs</label><div class="row"><button class="pri" id="cloudstart">LIVE配信開始 / Start live</button><button id="cloudstop">LIVE配信停止 / Stop live</button></div><p class="note">公開URLは誰でも閲覧可能です。通常は選手番号のみ公開します。 / Public link; numbers only by default.</p><button id="inviteOpen31" type="button" class="pri" data-raw><span>記録係を招待・接続</span><span>Invite recorders</span></button><details id="invite31" class="card noprint" data-raw hidden><summary>コート別の招待・接続状況 / Court invitations</summary><p id="inviteMsg31" class="note" role="status"></p><div id="inviteList31"></div><div id="inviteShare31" hidden><h3 id="inviteCourt316"></h3><label>招待URL<input id="inviteURL31" readonly></label><div class="row"><button id="inviteCopy31">コピー / Copy</button><button id="inviteSend31">共有 / Share</button></div><div id="inviteQR31"></div><p id="inviteQRNote316" class="note" hidden></p><button type="button" id="invitePlain316" hidden>読み取れない場合 / Plain QR</button></div><button id="inviteEnd31">全記録係の接続を解除 / Revoke all</button></details><div id="cloudlinkbox" hidden><details id="cloudqrdetails" data-raw><summary><span>呼び出し係を招待（QRコード）</span><span>Invite callers (QR)</span></summary><h3>担当コート別 / Calling station</h3><div id="callerQr33"><label>担当コート / Court<select id="callerCourt33"></select></label><p class="note">QRを読み取ると、担当コートの次の試合を表示します。 / Scan for your court. No login required.</p><input id="callerLink33" readonly aria-label="Caller URL"><div class="row"><button type="button" id="callerCopy33">コピー / Copy</button><button type="button" id="callerShare33">共有 / Share</button></div><a id="callerOpen33" target="_blank" rel="noopener">呼び出し画面を開く / Open calling station</a><div id="cloudqr" hidden></div></div><p id="cloudqrmsg322" class="note" role="status"></p><button type="button" id="cloudqrsave322" hidden>QR画像を保存 / Save QR image</button></details><label>一般閲覧用URL / Public viewer URL<input id="cloudlink" readonly></label><div class="row"><button id="cloudcopy">Copy URL / コピー</button><button id="cloudshare">Share / 共有</button></div><a id="cloudopen" target="_blank" rel="noopener">Open viewer / 閲覧画面を開く</a></div></div><div id="publishfinish" class="workflow-next" data-raw hidden><button type="button" class="pri" id="publishrecord">STAGE 記録 / Record 試合記録へ / Start recording</button><p class="note" id="publishmsg" role="status"></p><button type="button" id="publishback">← STAGE 4-D 全カテゴリー確認 / Back to review</button></div><div id="v24maintenance" data-raw><details class="v24detail noprint" id="backupcard" data-raw><summary>バックアップ・復元 / Backup &amp; restore</summary><p class="note">自動保存の設定は不要です。クラウド保存は接続・同期完了時。大会終了時はファイルも保存してください。 / Auto backup needs no setup. Save a file at the end.</p>
+<div class="cloudpanel noprint" id="cloudpanel"><h2 id="v24cloudtitle" data-raw>係員招待・LIVE配信 / Staff invites &amp; live <small>v33.0-r11</small></h2><h2 id="publishheading" data-raw hidden>STAGE 5 · Check-in & live / 受付名簿・ライブ配信</h2><div class="reception-export noprint" id="receptionstep292" data-raw><button type="button" data-reception-pdf="all" disabled>大会案内・選手一覧PDF / Schedule &amp; check-in lists</button><p class="note" data-reception-gate>STAGE 4-Dで全カテゴリーを確認・確定してください。 / Confirm all categories in STAGE 4-D.</p><p class="note" data-reception-status role="status" hidden></p></div><p class="note" id="v25cloudhelp" data-raw>本部は初回のみ接続設定。記録係にはコート別招待URL、呼び出し係には閲覧専用URL・QRを共有します。 / HQ: one-time setup. Invite recorders by court; share the viewer link or QR with callers.</p><div id="cloudstatus" class="cloudstatus" role="status">ローカルモード・未接続 / Offline mode</div><div id="v24recoveryanchor"></div><div id="cloudhealth" class="note" data-raw role="status">速報：未配信 / Not published</div><details id="cloudsetup"><summary>Initial setup / 初期設定</summary><label>Firebase Web config（JSON または firebaseConfig のコード）<textarea id="cloudcfg" rows="4" placeholder='{"apiKey":"...","projectId":"...","databaseURL":"https://..."}'></textarea></label><button id="cloudconnect">Connect / 接続設定</button></details><p id="setupnotice282" class="note" data-raw role="status" hidden></p><div id="adminLoginCloud320"><form id="cloudlogin" data-raw hidden><h3>管理者ログイン / Administrator sign in</h3><label>メール / Email<input id="cloudemail" type="email" autocomplete="username" required></label><label>パスワード / Password<input id="cloudpass" type="password" autocomplete="current-password" required></label><button type="submit" class="pri" id="cloudsignin">ログイン / Sign in</button><p id="adminLoginMsg320" class="note" role="status" hidden></p></form></div><div id="cloudcontrols" hidden><div class="cloud-account-row" data-raw><span>✓ 管理者ログイン済み / Administrator signed in</span><button type="button" id="cloudlogout">ログアウト / Sign out</button></div><label class="cloudprivacy300"><input type="checkbox" id="cloudnames" style="width:auto"> 氏名・所属も公開（要同意） / Publish names and clubs</label><div class="row"><button class="pri" id="cloudstart">LIVE配信開始 / Start live</button><button id="cloudstop">LIVE配信停止 / Stop live</button></div><p class="note">公開URLは誰でも閲覧可能です。通常は選手番号のみ公開します。 / Public link; numbers only by default.</p><button id="inviteOpen31" type="button" class="pri" data-raw><span>記録係を招待・接続</span><span>Invite recorders</span></button><details id="invite31" class="card noprint" data-raw hidden><summary>コート別の招待・接続状況 / Court invitations</summary><p id="inviteMsg31" class="note" role="status"></p><div id="inviteList31"></div><div id="inviteShare31" hidden><h3 id="inviteCourt316"></h3><label>招待URL<input id="inviteURL31" readonly></label><div class="row"><button id="inviteCopy31">コピー / Copy</button><button id="inviteSend31">共有 / Share</button></div><div id="inviteQR31"></div><p id="inviteQRNote316" class="note" hidden></p><button type="button" id="invitePlain316" hidden>読み取れない場合 / Plain QR</button></div><button id="inviteEnd31">全記録係の接続を解除 / Revoke all</button></details><div id="cloudlinkbox" hidden><details id="cloudqrdetails" data-raw><summary><span>呼び出し係を招待（QRコード）</span><span>Invite callers (QR)</span></summary><h3>担当コート別 / Calling station</h3><div id="callerQr33"><label>担当コート / Court<select id="callerCourt33"></select></label><p class="note">QRを読み取ると、担当コートの次の試合を表示します。 / Scan for your court. No login required.</p><input id="callerLink33" readonly aria-label="Caller URL"><div class="row"><button type="button" id="callerCopy33">コピー / Copy</button><button type="button" id="callerShare33">共有 / Share</button></div><a id="callerOpen33" target="_blank" rel="noopener">呼び出し画面を開く / Open calling station</a><div id="cloudqr" hidden></div></div><p id="cloudqrmsg322" class="note" role="status"></p><button type="button" id="cloudqrsave322" hidden>QR画像を保存 / Save QR image</button></details><label>一般閲覧用URL / Public viewer URL<input id="cloudlink" readonly></label><div class="row"><button id="cloudcopy">Copy URL / コピー</button><button id="cloudshare">Share / 共有</button></div><a id="cloudopen" target="_blank" rel="noopener">Open viewer / 閲覧画面を開く</a></div></div><div id="publishfinish" class="workflow-next" data-raw hidden><button type="button" class="pri" id="publishrecord">STAGE 記録 / Record 試合記録へ / Start recording</button><p class="note" id="publishmsg" role="status"></p><button type="button" id="publishback">← STAGE 4-D 全カテゴリー確認 / Back to review</button></div><div id="v24maintenance" data-raw><details class="v24detail noprint" id="backupcard" data-raw><summary>バックアップ・復元 / Backup &amp; restore</summary><p class="note">自動保存の設定は不要です。クラウド保存は接続・同期完了時。大会終了時はファイルも保存してください。 / Auto backup needs no setup. Save a file at the end.</p>
 
 <div class="row" style="margin:8px 0"><button type="button" id="backupdownload">Download backup / バックアップ保存</button><button type="button" id="backuprestore" class="pri">Restore from file / ファイルから復元</button></div>
 <p class="note">保存したJSONファイルを選択して復元できます。配信・全コートの記録を停止してから実行してください。 / Stop sharing and recording before restoring.</p>
@@ -1264,7 +1287,7 @@ function courtRoutes325(states){const r=states.find(c=>c.eventCommon)?.eventComm
 function courtRoute325(states,court){
  const map=courtRoutes325(states),v=map?.['c'+court];
  if(map)return v&&Number.isInteger(v.wave)&&['all','res','ko','idle'].includes(v.phase)?v:{wave:0,phase:'idle'};
- const wave=currentWave29(states),rrCat=states[courtCategory325(states,court,wave)];if(rrCat&&roundRobin337(rrCat))return {wave,phase:'res'};if(hasSplit327(states)){const i=courtCategory325(states,court,wave),c=states[i];if(!c)return {wave:0,phase:'idle'};if(categoryWaves327(c).length>1)return {wave,phase:phaseWave327(c,'res')===wave?'res':'ko'}}
+ const wave=currentWave29(states),rrCat=states[courtCategory325(states,court,wave)];if(hasPlan29(states)&&!rrCat)return {wave:0,phase:'idle'};if(rrCat&&roundRobin337(rrCat))return {wave,phase:'res'};if(hasSplit327(states)){const i=courtCategory325(states,court,wave),c=states[i];if(!c)return {wave:0,phase:'idle'};if(categoryWaves327(c).length>1)return {wave,phase:phaseWave327(c,'res')===wave?'res':'ko'}}
  return {wave,phase:'all'};
 }
 function courtCategory325(states,court,w){return states.findIndex(c=>c.made&&categoryWaves327(c).includes(w)&&courtIds29(c).includes(court))}
@@ -1278,6 +1301,14 @@ function courtRouteMatches325(states,i,court,kind,key=null){
 }
 function courtActive325(states,i,court,kind,key=null){return courtRouteMatches325(states,i,court,kind,key)&&(!(kind==='ko'&&hasPlan29(states))||groupReady293(states[i]))&&(!(kind==='ko'&&lateWave330(states[i])&&courtRoute325(states,court).wave===lateWave330(states[i]))||lateReady330(states[i]))}
 function anyCourtActive325(states,i,station=0,kind){return !!states[i]?.made&&(station?courtActive325(states,i,station,kind):courtIds29(states[i]).some(c=>courtActive325(states,i,c,kind)))}
+// On a different court/category, open the actually active stage (not the old category's tab).
+function recordTab349(states,i,court=0,previous='pool'){
+ const c=states[i];if(!c?.made)return 'set';
+ if(!hasPlan29(states)||!anyCourtActive325(states,i,court))return c.made.pre===false?'ko':roundRobin337(c)?'pool':previous==='ko'?'ko':'pool';
+ const res=anyCourtActive325(states,i,court,'res'),ko=anyCourtActive325(states,i,court,'ko');
+ if(!res&&!ko){const courts=court?[court]:courtIds29(c);return courts.some(x=>courtRouteMatches325(states,i,x,'ko'))&&!courts.some(x=>courtRouteMatches325(states,i,x,'res'))?'ko':'pool'}
+ return ko&&(!res||previous==='ko')?'ko':'pool';
+}
 function allowedCourtCategory29(states,i,court){return courtActive325(states,i,court)}
 function recordAllowed29(states,i,station,existing=false,kind=null,court=station,key=null){
  if(!hasPlan29(states))return true;
@@ -1295,16 +1326,21 @@ function courtTaskStats325(c,court,kind,wave=null){
  const held=m.some(x=>!!holdFor(c,kind,x));
  return {total:m.length,done,held};
 }
+// One HQ court owns the pending group ranking decision, for round robin AND Group+KO.
+function groupPlayoffCourt351(c,matches=recordMatches(c)){
+ if(!c?.made||!matches.res.length||matches.res.some(m=>!c.res[m.key]||holdFor(c,'res',m))||groupReady293(c))return 0;
+ return Math.min(...matches.res.map(m=>m.court));
+}
 function courtTaskOptions325(states,court){
  const options=[];
  for(const wave of waveOrder323(states)){
   const i=courtCategory325(states,court,wave);if(i<0)continue;
   const c=states[i];if(readiness(c).code!=='ready')continue;
   const zero={total:0,done:0,held:false},res=phaseWave327(c,'res')===wave?courtTaskStats325(c,court,'res'):zero,ko=kindWaves330(c,'ko').includes(wave)?courtTaskStats325(c,court,'ko',wave):zero;
-  const playoff=roundRobin337(c)&&phaseWave327(c,'res')===wave&&court===courtIds29(c)[0]&&res.total>0&&recordMatches(c).res.every(m=>!!c.res[m.key])&&!groupReady293(c);
+  const playoff=phaseWave327(c,'res')===wave&&res.total>0&&groupPlayoffCourt351(c)===court;
   if(res.total>res.done||playoff)options.push({wave,phase:'res',i,stats:res,...(playoff?{playoff:true}:{})});
   if(ko.total>ko.done)options.push({wave,phase:'ko',i,stats:ko,waiting:!groupReady293(c)||(lateWave330(c)===wave&&!lateReady330(c))});
-  if((res.total>res.done||ko.total>ko.done)&&categoryWaves327(c).length===1&&!roundRobin337(c))options.push({wave,phase:'all',i,stats:{total:res.total+ko.total,done:res.done+ko.done},waiting:res.total===res.done&&!groupReady293(c)});
+  if((res.total>res.done||ko.total>ko.done||playoff)&&categoryWaves327(c).length===1&&!roundRobin337(c))options.push({wave,phase:'all',i,stats:{total:res.total+ko.total,done:res.done+ko.done},waiting:!playoff&&res.total===res.done&&!groupReady293(c)});
  }
  return options;
 }
@@ -1327,6 +1363,18 @@ function courtBatchOptions325(states){
  return options;
 }
 // Automatic HQ advancement is only available after every earlier session is complete.
+function sessionBatch350(states,wave){
+ const options=courtBatchOptions325(states).filter(x=>x.wave===wave);
+ const batch=options.find(x=>x.phase==='all')||options[0];
+ if(!batch)return null;
+ const changes={...batch.changes};
+ // Keep already-completed routes in the same session visible; do not deactivate them.
+ for(const key of Object.keys(changes)){
+  const court=Number(key.slice(1)),old=courtRoute325(states,court);
+  if(changes[key].phase==='idle'&&old.wave===wave&&old.phase!=='idle'&&courtCategory325(states,court,wave)>=0)changes[key]={...old};
+ }
+ return {...batch,changes};
+}
 function nextSessionPlan337(states){
  if(!hasPlan29(states)||planError29(states)||states.some(c=>activeCategory(c)&&readiness(c).code!=='ready'))return null;
  const order=waveOrder323(states),n=Number(states.find(c=>c.eventCommon)?.eventCommon?.courts)||6;
@@ -1336,9 +1384,12 @@ function nextSessionPlan337(states){
  if(pos<0||!order.slice(0,pos+1).every(w=>waveComplete29(states,w)))return null;
  const to=order.slice(pos+1).find(w=>!waveComplete29(states,w));
  if(to===undefined)return null;
- const options=courtBatchOptions325(states).filter(x=>x.wave===to);
- const batch=options.find(x=>x.phase==='all')||options[0];
- if(!batch||batch.waiting)return null;
+ const batch=sessionBatch350(states,to);
+ if(!batch)return null;
+ // Some courts may be waiting for another court's groups in the SAME session. Reserve
+ // those stages without blocking the courts whose group matches can start immediately.
+ // Earlier sessions have already been checked and scoring of KO remains gated.
+ if(batch.waiting&&!Object.entries(batch.changes).some(([key,r])=>r.wave===to&&courtTaskOptions325(states,Number(key.slice(1))).some(x=>x.wave===to&&x.phase===r.phase&&!x.waiting)))return null;
  return {from,to,...batch};
 }
 function switchCourtRoutes325(states,changes){
@@ -1433,7 +1484,7 @@ function boardStats326(states){
   const m=recordMatches(c),rankReady=groupReady293(c),isReady=readiness(c).code==='ready';
   for(const court of courtIds29(c)){
    const count=kind=>{const a=m[kind].filter(x=>x.court===court);return {total:a.length,done:a.filter(x=>kind==='res'?!!c.res[x.key]:!!x.r).length}};
-   const koWave=w=>{const a=m.ko.filter(x=>x.court===court&&matchWave330(c,'ko',x.key)===w);return {total:a.length,done:a.filter(x=>!!x.r).length}};all.set(i+':'+court,{res:count('res'),ko:count('ko'),koEarly:koWave(phaseWave327(c,'ko')),koLate:koWave(lateWave330(c)),lateReady:!lateWave330(c)||m.ko.filter(x=>!isLate330(c,x.key)).every(x=>!!x.r&&!holdFor(c,'ko',x)),rankReady,isReady,rrPlayoff:roundRobin337(c)&&court===courtIds29(c)[0]&&m.res.length>0&&m.res.every(x=>!!c.res[x.key])&&!rankReady});
+   const koWave=w=>{const a=m.ko.filter(x=>x.court===court&&matchWave330(c,'ko',x.key)===w);return {total:a.length,done:a.filter(x=>!!x.r).length}};all.set(i+':'+court,{res:count('res'),ko:count('ko'),koEarly:koWave(phaseWave327(c,'ko')),koLate:koWave(lateWave330(c)),lateReady:!lateWave330(c)||m.ko.filter(x=>!isLate330(c,x.key)).every(x=>!!x.r&&!holdFor(c,'ko',x)),rankReady,isReady,rrPlayoff:groupPlayoffCourt351(c,m)===court});
   }
  });return all;
 }
@@ -1493,7 +1544,7 @@ function boardCell326(states,stats,court,wave){
  const i=states.findIndex(c=>activeCategory(c)&&categoryWaves327(c).includes(wave)&&planIds29(c).includes(court));
  if(i<0)return null;
  const c=states[i],r=courtRoute325(states,court),active=!!c.made&&r.wave===wave&&r.phase!=='idle',raw=stats.get(i+':'+court)||{res:{total:0,done:0},ko:{total:0,done:0}},zero={total:0,done:0},st={...raw,rankReady:lateWave330(c)===wave?raw.lateReady:raw.rankReady,res:phaseWave327(c,'res')===wave?raw.res:zero,ko:lateWave330(c)===wave?raw.koLate||zero:phaseWave327(c,'ko')===wave?(lateWave330(c)?raw.koEarly||zero:raw.ko):zero};
- const rr=roundRobin337(c),playoff=rr&&!!c.made&&!!raw.rrPlayoff;
+ const rr=roundRobin337(c),playoff=phaseWave327(c,'res')===wave&&!!c.made&&!!raw.rrPlayoff;
  const total=st.res.total+st.ko.total,done=total>0&&st.res.done===st.res.total&&st.ko.done===st.ko.total&&!playoff;
  const remain=!!c.made&&(total>st.res.done+st.ko.done||playoff);
  return {i,active,done,remain,st,rr,playoff,phase:r.phase,created:!!c.made,boutFactor:durationBoutFactor329(c),late:lateWave330(c)===wave,early:!!lateWave330(c)&&lateWave330(c)!==wave,planned:['res','ko'].filter(k=>kindWaves330(c,k).includes(wave))};
@@ -1642,7 +1693,7 @@ function openCourtRoute325(court,targetWave=null,targetPhase=null,swapPreview=fa
  if(station||ed||pdfBusy||holdBusy||$('#dlg').style.display==='flex'||!allReady()||document.querySelector('.sb326-dialog[open]'))return;
  const fingerprint=JSON.stringify(cleanState()),batch=!court,current=batch?null:courtRoute325(categoryStates,court);
  let opts=batch?courtBatchOptions325(categoryStates):[{wave:0,phase:'idle'},...courtTaskOptions325(categoryStates,court)];
- if(targetWave!==null)opts=opts.filter(o=>o.wave===targetWave);
+ if(targetWave!==null)opts=batch&&targetWave>0?[sessionBatch350(categoryStates,targetWave)].filter(Boolean):opts.filter(o=>o.wave===targetWave);
  if(targetPhase!==null){
   opts=opts.filter(o=>o.phase===targetPhase&&(!current||current.wave!==o.wave||current.phase!==o.phase));
   if(opts.length!==1)return alert('切替先が変更されました。最新情報を確認してください / Target is no longer available');
@@ -1650,8 +1701,8 @@ function openCourtRoute325(court,targetWave=null,targetPhase=null,swapPreview=fa
  const d=document.createElement('dialog');d.dataset.raw='';d.className='sb326-dialog';d.style.maxWidth='500px';
  const i=!batch&&targetWave?courtCategory325(categoryStates,court,targetWave):-1;
  const title=(batch?'全コート / All courts':'第'+court+'コート / Court '+court)+(targetWave?' · Session '+targetWave:'');
- d.innerHTML='<h2>'+esc(title)+'</h2>'+(i>=0?'<p>'+esc(CATEGORY_LABELS[i])+'</p>':'')+(batch?'<p class="note">このSessionの区分を対象コートに適用します。対象外は待機になります。 / Other courts become standby.</p>':'<p class="note">現在 / Current: '+esc(courtRouteLabel325(categoryStates,court,current))+'</p>')+'<div id="route325choices"></div><p class="note">試合中でないこと、対象コート・本部の未同期が0であることを確認してください。未終了試合は残ります。 / Confirm no match in progress and pending 0.</p><p class="msg" role="status"></p><div class="sb326-footer sb326-actions"><button class="pri" type="button" id="route325save" disabled>'+ (targetPhase!==null?'確認して切替 / Confirm switch':'切替を確定 / Confirm')+'</button><button type="button" id="route325cancel">戻る / Cancel</button></div>';
- document.body.append(d);const choices=d.querySelector('#route325choices'),save=d.querySelector('#route325save'),cancel=d.querySelector('#route325cancel'),msg=d.querySelector('.msg');let saving=false,selected=targetPhase!==null?0:-1;
+ d.innerHTML='<h2>'+esc(title)+'</h2>'+(i>=0?'<p>'+esc(CATEGORY_LABELS[i])+'</p>':'')+(batch?'<p class="note">このSessionに予定されたカテゴリーを全対象コートで同時に開始します。 / Start all scheduled courts together.</p>':'<p class="note">現在 / Current: '+esc(courtRouteLabel325(categoryStates,court,current))+'</p>')+'<div id="route325choices"></div><p class="note">試合中でないこと、対象コート・本部の未同期が0であることを確認してください。未終了試合は残ります。 / Confirm no match in progress and pending 0.</p><p class="msg" role="status"></p><div class="sb326-footer sb326-actions"><button class="pri" type="button" id="route325save" disabled>'+ (targetPhase!==null?'確認して切替 / Confirm switch':'切替を確定 / Confirm')+'</button><button type="button" id="route325cancel">戻る / Cancel</button></div>';
+ document.body.append(d);const choices=d.querySelector('#route325choices'),save=d.querySelector('#route325save'),cancel=d.querySelector('#route325cancel'),msg=d.querySelector('.msg');let saving=false,selected=targetPhase!==null||batch&&targetWave!==null&&opts.length===1?0:-1;
  function paint(){
   if(targetPhase!==null){
    if(swapPreview){
@@ -1664,14 +1715,14 @@ function openCourtRoute325(court,targetWave=null,targetPhase=null,swapPreview=fa
   }
   choices.innerHTML=opts.length?opts.map((o,k)=>{
    const same=!batch&&o.wave===current.wave&&o.phase===current.phase,detail=batch?(o.wave?'対象 / Courts '+o.courts.join(', '):'全コート待機 / All standby'):(o.stats?o.stats.done+'/'+o.stats.total+' 記録済 / Recorded':'');
-   return '<button type="button" class="sb326-phase" data-phase326="'+k+'" aria-pressed="'+(selected===k)+'" '+(saving||same?'disabled':'')+'><strong>'+esc((targetWave===null&&o.wave?'Session '+o.wave+' · ':'')+(batch&&o.phase==='all'?'予定どおり（全コート） / All scheduled stages':boardStage326(o.phase)))+'</strong><small>'+esc(detail+(o.waiting?' · 予選確定待ち（切替可能） / Can reserve before rankings':same?' · 選択済み / Current':''))+'</small></button>';
+   return '<button type="button" class="sb326-phase" data-phase326="'+k+'" aria-pressed="'+(selected===k)+'" '+(saving||same?'disabled':'')+'><strong>'+esc((targetWave===null&&o.wave?'Session '+o.wave+' · ':'')+(batch&&o.wave>0?'予定どおり（全コート） / All scheduled stages':boardStage326(o.phase)))+'</strong><small>'+esc(detail+(o.waiting?' · 予選確定待ち（切替可能） / Can reserve before rankings':same?' · 選択済み / Current':''))+'</small></button>';
   }).join(''):'<p class="note">切替可能な未終了試合はありません / No remaining matches</p>';
   if(opts[selected]?.waiting)choices.insertAdjacentHTML('beforeend','<p class="note">決勝枠を先に設定できます。全予選・順位確定まで決勝記録は不可です。対象コートに未終了の予選があれば、必要時に予選枠へ戻してください。 / Reserve KO now; scoring is locked until rankings are final.</p>');
   save.disabled=saving||selected<0;cancel.disabled=saving;
  }
  choices.onclick=e=>{const b=e.target.closest('[data-phase326]');if(!b||b.disabled||saving)return;selected=Number(b.dataset.phase326);paint()};
  cancel.onclick=()=>d.close();d.oncancel=e=>{if(saving)e.preventDefault()};d.onclose=()=>d.remove();
- save.onclick=async()=>{const o=opts[selected];if(!o||saving)return;if(targetPhase===null&&!confirm('現在試合中でなく、記録係・本部の未同期は0ですか？ / No match in progress and pending 0?'))return;saving=true;paint();msg.textContent='同期中 / Syncing';try{const changes=batch?o.changes:{['c'+court]:{wave:o.wave,phase:o.phase}};await window.kendoSwitchCourt325(changes,fingerprint);d.close()}catch(e){msg.textContent=e.message;saving=false;paint()}};
+ save.onclick=async()=>{const o=opts[selected];if(!o||saving)return;if(targetPhase===null&&!confirm('現在試合中でなく、記録係・本部の未同期は0ですか？ / No match in progress and pending 0?'))return;saving=true;paint();msg.textContent='同期中 / Syncing';try{const changes=batch?o.changes:{['c'+court]:{wave:o.wave,phase:o.phase}};await window.kendoSwitchCourt325(changes,fingerprint);d.close();if(batch&&o.wave>0)window.kendoOpenSessionRecording350?.()}catch(e){msg.textContent=e.message;saving=false;paint()}};
  paint();d.showModal();
 }
 
@@ -1985,7 +2036,7 @@ function openNewPlan330(onDone,inlineHost=null){
  const conditions=x=>JSON.stringify(x.map(z=>[z.i,z.fmt,z.courts]));let plannedKey=null,plannedItems=null;
  if(snapshot.some(c=>c.courtPlan29?.planned330)){try{const oldOrder=waveOrder323(snapshot),numeric=oldOrder.slice().sort((a,b)=>a-b);if(oldOrder.join()!==numeric.join()){const rank=new Map(oldOrder.map((w,j)=>[w,numeric[j]]));items=puzzleAssign331(items,puzzleTasks331(items).map(t=>({...t,w:rank.get(t.w)||t.w})));}applyNewPlan330(snapshot,items);plannedKey=conditions(items);plannedItems=structuredClone(items);generated=puzzleAuto331(items)}catch{generated=structuredClone(items)}}
  const d=document.createElement(inlineHost?'section':'dialog');d.className='sb326-dialog'+(inlineHost?' sb326-inline333':'');d.dataset.raw='';
- d.innerHTML='<h2>大会開催計画 / Tournament plan</h2><p id="planProgress334" class="note" role="status"></p><section id="select334"><h3>1. 全開催カテゴリー選択 / Select all categories</h3><p class="note">今回開催するカテゴリーをすべて選んでください。開催しないカテゴリーは選択不要です。 / Select every category to be held; leave unused categories unchecked.</p><div id="planChecklist334"></div></section><section id="config331" hidden><h3>2. 対戦方式・使用コート / Match format & courts</h3><p class="note">各カテゴリーの対戦方式を1つ選び、使用コートを指定してください。 / Choose one format and the courts for each category.</p><div id="planRows330"></div></section><section id="board331" hidden><h3>3. 全体の開催順 / Full schedule</h3><p class="note">使用コートは維持したまま開催順を変更できます。 / Change the schedule without changing courts.</p><div id="planPreview330"></div><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="reset331">自動配置に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">所要時間は抽選後に表示 / Estimates after draw</p><label class="plan-check334"><input type="checkbox" id="planAck334">全カテゴリーの開催順・コートを確認しました / I reviewed the full schedule and courts</label></section><p class="msg" role="status" aria-live="polite"></p><div id="planFix33" hidden><button type="button" id="planFixConditions33">開催条件を確認・修正 / Review conditions</button></div><button type="button" id="planReload341" hidden>最新の開催計画を開く / Open latest plan</button><div class="sb326-footer sb326-actions"><button type="button" id="back334" hidden>← カテゴリー選択 / Categories</button><button type="button" id="back331" hidden>← 開催条件 / Conditions</button><button type="button" class="pri" id="planSelect334">選択確定 → 詳細設定 / Confirm categories</button><button type="button" class="pri" id="planNext331" hidden>自動配置 → / Create schedule</button><button type="button" class="pri" id="planSave330" hidden>全体確定 → 選手登録 / Confirm all → Entries</button><button type="button" id="planCancel330">開催計画を中止 / Cancel planning</button></div>';
+ d.innerHTML='<h2>大会開催計画 / Tournament plan</h2><p id="planProgress334" class="note" role="status"></p><section id="select334"><h3>1. 全開催カテゴリー選択 / Select all categories</h3><p class="note">今回開催するカテゴリーをすべて選んでください。開催しないカテゴリーは選択不要です。 / Select every category to be held; leave unused categories unchecked.</p><div id="planChecklist334"></div></section><section id="config331" hidden><h3>2. 対戦方式・使用コート / Match format & courts</h3><p class="note">各カテゴリーの対戦方式を1つ選び、使用コートを指定してください。 / Choose one format and the courts for each category.</p><div id="planRows330"></div></section><section id="board331" hidden><h3>3. 全体の開催順 / Full schedule</h3><p class="note">使用コートは維持したまま開催順を変更できます。別コートのカテゴリーは同じSessionで同時開催・記録できます。 / Categories on different courts can run and record in the same session.</p><div id="planPreview330"></div><div class="sb326-actions"><button type="button" id="extra331">＋ Session</button><button type="button" id="reset331">自動配置に戻す / Reset</button><button type="button" id="clear331">選択解除 / Clear</button></div><p class="note">所要時間は抽選後に表示 / Estimates after draw</p><label class="plan-check334"><input type="checkbox" id="planAck334">全カテゴリーの開催順・コートを確認しました / I reviewed the full schedule and courts</label></section><p class="msg" role="status" aria-live="polite"></p><div id="planFix33" hidden><button type="button" id="planFixConditions33">開催条件を確認・修正 / Review conditions</button></div><button type="button" id="planReload341" hidden>最新の開催計画を開く / Open latest plan</button><div class="sb326-footer sb326-actions"><button type="button" id="back334" hidden>← カテゴリー選択 / Categories</button><button type="button" id="back331" hidden>← 開催条件 / Conditions</button><button type="button" class="pri" id="planSelect334">選択確定 → 詳細設定 / Confirm categories</button><button type="button" class="pri" id="planNext331" hidden>自動配置 → / Create schedule</button><button type="button" class="pri" id="planSave330" hidden>全体確定 → 選手登録 / Confirm all → Entries</button><button type="button" id="planCancel330">開催計画を中止 / Cancel planning</button></div>';
  if(inlineHost){inlineHost.append(d);d.setAttribute('open','');}else document.body.append(d);
  const dismiss=()=>{if(d.open&&typeof d.close==='function')d.close();d.remove();};d.dismissPlan333=dismiss;
  const q=s=>d.querySelector(s),rows=q('#planRows330'),preview=q('#planPreview330'),msg=q('.msg'),saveBtn=q('#planSave330'),checklist=q('#planChecklist334'),nextBtn=q('#planNext331'),ack=q('#planAck334');
@@ -2158,7 +2209,7 @@ function categoryChoices262(forceSelection=false){
 function reconcileRecording262(){
  if(!restrictedCategories262()||selectable29(categoryIndex)||ed||pdfBusy||holdBusy||$('#dlg').style.display==='flex')return;
  const i=categoryStates.findIndex((c,i)=>selectable29(i)&&(!hasPlan29(categoryStates)||anyCourtActive325(categoryStates,i,station)));if(i<0)return;
- const tab=S.tab;categoryIndex=i;S=categoryStates[i];S.tab=S.made.pre===false?'ko':'pool';poolSel=station?'all':0;armed=false;sure=false;undo=null;regNote='';pick=null;fill();persist();
+ categoryIndex=i;S=categoryStates[i];S.tab=recordTab349(categoryStates,i,station);poolSel=station?'all':0;armed=false;sure=false;undo=null;regNote='';pick=null;fill();persist();
 }
 function categoryUI(){categoryChoices262();const c=categoryStates.map((s,i)=>i===categoryIndex?S:s);reviewUI();$('#categorynote').textContent=c.map((s,i)=>CATEGORY_LABELS[i].split(' / ')[0]+': '+(s.made?s.entries.length+' ✓':s.cfg.list.trim()?s.cfg.list.trim().split(/\n/).filter(x=>x.trim()).length+' 登録':'—')).join(' ｜ ');}
 
@@ -2386,7 +2437,7 @@ function poolMatches(ids){
 function normalize(){
   schedule().forEach(m=>{const k=m.b+'-'+m.a;if(!S.res[m.key]&&S.res[k]){S.res[m.key]=flip(S.res[k]);delete S.res[k]}});
 }
-// Ver.33.0-r8: deterministic multi-court round robin for individual and team events. r10: display and backup consistency fixes.
+// Ver.33.0-r11: deterministic multi-court round robin for individual and team events. r10: display and backup consistency fixes.
 function roundRobinMulti339(c=S){return !!c.made&&roundRobin337(c)&&Number(c.made.courts)>1}
 function roundRobinSchedule339(c){
  const courts=courtIds29(c),nums=courts.map(()=>0),prev=new Map(),list=[];
@@ -2820,6 +2871,26 @@ function render(){
   if(roundRobin337(S))$('#pool').insertAdjacentHTML('beforeend',renderPodium(bracket(st)));
   renderKo(st);renderOrder(st);
 }
+function courtRecordingCards349(states,pending=()=>false){
+ if(!hasPlan29(states)||planError29(states))return [];
+ const count=Math.min(6,Number(states.find(c=>c.eventCommon)?.eventCommon?.courts)||0),cache=new Map(),cards=[];
+ const activeWaves=[...new Set(Array.from({length:count},(_,i)=>courtRoute325(states,i+1)).filter(r=>r.wave&&r.phase!=='idle').map(r=>r.wave))];
+ for(let court=1;court<=count;court++){
+  const r=courtRoute325(states,court),wave=r.wave|| (activeWaves.length===1?activeWaves[0]:0),i=courtCategory325(states,court,wave),c=states[i],assigned=!!r.wave&&r.phase!=='idle';
+  if(!c?.made||!wave){cards.push({court,wave:0,i:-1});continue}
+  if(!cache.has(i))cache.set(i,recordMatches(c));
+  const matches=cache.get(i),rows=['res','ko'].flatMap(kind=>matches[kind].filter(m=>m.court===court&&matchWave330(c,kind,m.key)===wave).map(m=>{
+   const ids=matchIdentity(kind,m),name=id=>id==null?'TBD / 未確定':((c.entries[id]?.no||'')+' '+(c.entries[id]?.name||'')).trim();
+   return {kind,key:m.key,no:m.no,done:!!(kind==='res'?c.res[m.key]:m.r),held:!!holdFor(c,kind,m),pending:!!pending(i,kind,m.key),routed:assigned&&courtRouteMatches325(states,i,court,kind,m.key),ready:assigned&&matchReady(kind,m)&&rrReady339(c,kind,m)&&courtActive325(states,i,court,kind,m.key),a:name(ids[ids[3]?1:0]),b:name(ids[ids[3]?0:1])};
+  }));
+  const next=rows.filter(m=>!m.done&&!m.held&&!m.pending&&m.ready).sort((a,b)=>a.no-b.no)[0];
+  const playoff=phaseWave327(c,'res')===wave&&groupPlayoffCourt351(c,matches)===court;
+  const needsActivation=rows.some(m=>!m.done&&!m.routed)||(playoff&&!courtRouteMatches325(states,i,court,'res'));
+  const tab=playoff?'pool':next?(next.kind==='res'?'pool':'ko'):recordTab349(states,i,court,rows.some(m=>m.kind==='res'&&!m.done)?'pool':'ko');
+  cards.push({court,wave,i,tab,next,assigned,playoff,needsActivation,total:rows.length,done:rows.filter(m=>m.done).length,held:rows.filter(m=>m.held&&!m.done).length,pending:rows.filter(m=>m.pending).length,available:assigned&&rows.length>0&&readiness(c).code==='ready'&&anyCourtActive325(states,i,court)});
+ }
+ return cards;
+}
 function hqFixtures(){
  const rows=[],ties=[];
  categoryStates.forEach((c,i)=>{
@@ -2867,14 +2938,16 @@ function renderHQ(){
  $('#hqsummary').innerHTML=held.length||c.pendingRecords||ties.length||drawPending||c.blocked||c.failedRecords||c.user&&(!c.online||!c.ready)?`<div class="card hq-compact" data-raw><p class="hq-status295 ${held.length||c.pendingRecords||ties.length?'warn':''}" style="margin:0">${alerts}</p>${c.blocked||c.failedRecords||c.user&&(!c.online||!c.ready)?'<p class="note">同期確認が必要です。下の「係員招待・LIVE配信・同期確認」を開いてください。 / Open Staff & live to check sync.</p>':''}${drawPending?'<p class="note">未抽選 '+drawPending+' カテゴリー / Undrawn categories</p>':''}</div>`:'';
  const jump=x=>`<button type="button" data-hq-cat="${x.i}" data-hq-kind="${x.kind}" data-hq-key="${esc(x.key)}">Go / 表示</button>`;
  const detail=x=>`<div><b>${esc(CATEGORY_LABELS[x.i])} · ${x.kind==='res'?'Group / 予選':'KO / 決勝'} · #${x.no}</b><div>${esc(x.a)} — ${esc(x.b)}</div></div>`;
- const currentLabel=courtRoutes325(categoryStates)?'コート別の進行中区分 / Active court stages':p.planned?'開催枠 '+p.wave+' / Session '+p.wave:'全コート / All courts';
+ const activeWaves349=[...new Set(p.current.map(x=>courtRoute325(categoryStates,x.court).wave).filter(Boolean))];
+ const currentLabel=courtRoutes325(categoryStates)?activeWaves349.length===1?'開催枠 '+activeWaves349[0]+' / Session '+activeWaves349[0]:'コート別の進行中区分 / Active court stages':p.planned?'開催枠 '+p.wave+' / Session '+p.wave:'全コート / All courts';
  $('#hqholds').innerHTML=(held.length?`<div class="card hq-hold-list"><h2>Held matches / 保留試合 (${held.length})</h2>${held.slice().sort((a,b)=>a.court-b.court||a.i-b.i||a.no-b.no).map(x=>`<div class="hq-line"><div><b>Court ${x.court} / 第${x.court}コート</b>${detail(x)}<div class="hold-reason">${esc(x.held.reason||'理由未入力 / No reason')}</div></div>${jump(x)}</div>`).join('')}</div>`:'')+(ties.length?`<div class="card hq-hold-list"><b>Playoffs pending / 順位決定戦待ち</b><p class="note">${ties.map(esc).join(' / ')}</p></div>`:'');
  const tableHead=label=>`<thead><tr><th scope="col">${label}</th><th scope="col">予選<small>Group</small></th><th scope="col">決勝<small>KO</small></th></tr></thead>`;
  const cell=hqCell297;
  const cells=r=>cell(r.filter(x=>x.kind==='res'))+cell(r.filter(x=>x.kind==='ko'));
  const courtBox=$('#hqcourts');
  const activeCourts=p.courts.filter(x=>x.stats.total),inactive=p.courts.filter(x=>!x.stats.total);
- const courtRows=activeCourts.map(({court,active:r})=>`<tr class=""><th scope="row">Court ${court}<small>第${court}コート</small>${courtRoutes325(categoryStates)?'<small>Session '+courtRoute325(categoryStates,court).wave+' · '+({res:'予選',ko:'決勝',all:'予選＋決勝'}[courtRoute325(categoryStates,court).phase]||'待機')+'</small>':''}</th>${cells(r)}</tr>`).join('');
+ const courtCards349=new Map(courtRecordingCards349(categoryStates).map(x=>[x.court,x]));
+ const courtRows=activeCourts.map(({court,active:r})=>`<tr class=""><th scope="row">${courtCards349.get(court)?.available?'<button type="button" class="courtjump349" data-parallel-court349="'+court+'">Court '+court+' / 記録</button>':'Court '+court}<small>第${court}コート</small>${courtCards349.get(court)?.i>=0?'<small>'+esc(CATEGORY_LABELS[courtCards349.get(court).i])+'</small>':''}${courtRoutes325(categoryStates)?'<small>Session '+courtRoute325(categoryStates,court).wave+' · '+({res:'予選',ko:'決勝',all:'予選＋決勝'}[courtRoute325(categoryStates,court).phase]||'待機')+'</small>':''}</th>${cells(r)}</tr>`).join('');
  courtBox.innerHTML=rows.length?`<div class="card hq-compact"><p class="note">${currentLabel}</p>${activeCourts.length?`<table class="hq-compact-table hq-court-table315">${tableHead('Court / コート')}<tbody>${courtRows}</tbody></table>`:'<p class="note">開催中の試合なし / No active fixtures</p>'}${inactive.length?`<p class="hq-status295">未使用 / Inactive: ${inactive.map(x=>x.court).join(', ')}</p>`:''}</div>`:'<p class="note">開催中の試合なし / No active fixtures</p>';
  const next337=nextSessionPlan337(categoryStates);
  if(next337){
@@ -3381,7 +3454,7 @@ $('#sample').onclick=()=>{if(station||!entryPlanReady334()||window.kendoEntryDra
 $('#copy').onclick=async()=>{$('#io').value=JSON.stringify(cleanState());try{await navigator.clipboard.writeText($('#io').value);$('#iomsg').textContent='Copied.'}catch(e){$('#io').select();$('#iomsg').textContent='Please copy the selected text manually.'}};
 $('#load').onclick=()=>window.kendoRestoreText?.($('#io').value);
 // Commit immediately on input, with change as a fallback (including programmatic navigation).
-$('#category').oninput=$('#category').onchange=()=>{const val=$('#category').value;if(val==='')return;const next=Number(val),tab=S.tab;if(!categoryStates[next]||next===categoryIndex)return;if(document.querySelector('#categoryplanhost333 .sb326-inline333')){categoryChoices262(true);$('#categoryplanmsg333').textContent='開催条件の追加欄からカテゴリーを選択してください / Add categories in the planner below';return}if(pdfBusy||holdBusy||$('#dlg').style.display==='flex'||ed){categoryChoices262(true);alert('Close or save the current edit first / 編集を先に終了してください');return}if(restrictedCategories262()&&!selectable29(next)){categoryChoices262(true);alert('このカテゴリーは準備未完了です / Category not ready');return;}readCfg();persist();categoryIndex=next;S=categoryStates[categoryIndex];S.tab=!S.made?'set':tab==='pool'&&S.made.pre===false?'ko':tab;poolSel=0;armed=false;sure=false;undo=null;regNote='';pick=null;$('#err').textContent='';fill();render();persist()};
+$('#category').oninput=$('#category').onchange=()=>{const val=$('#category').value;if(val==='')return;const next=Number(val),tab=S.tab;if(!categoryStates[next]||next===categoryIndex)return;if(document.querySelector('#categoryplanhost333 .sb326-inline333')){categoryChoices262(true);$('#categoryplanmsg333').textContent='開催条件の追加欄からカテゴリーを選択してください / Add categories in the planner below';return}if(pdfBusy||holdBusy||$('#dlg').style.display==='flex'||ed){categoryChoices262(true);alert('Close or save the current edit first / 編集を先に終了してください');return}if(restrictedCategories262()&&!selectable29(next)){categoryChoices262(true);alert('このカテゴリーは準備未完了です / Category not ready');return;}readCfg();persist();categoryIndex=next;S=categoryStates[categoryIndex];S.tab=!S.made?'set':restrictedCategories262()&&anyCourtActive325(categoryStates,next,station)?recordTab349(categoryStates,next,station):tab==='pool'&&S.made.pre===false?'ko':tab;poolSel=0;armed=false;sure=false;undo=null;regNote='';pick=null;$('#err').textContent='';fill();render();persist()};
 if(migratedLegacy) { const note=document.createElement('p');note.className='note';note.textContent='旧版の大会は一般男子の個人戦または団体戦に引き継ぎました。';$('#categorynote').after(note); }
 
 /* 以前の版で作った表：予選の組と結果はそのままに、決勝の配置だけ作り直す */
@@ -7307,12 +7380,65 @@ async function fixedConfig283(href,fetcher=fetch){
  function apply(next){
   const entering=mode!==next;mode=next;if(next==='record'){if(entering){document.body.classList.add('simple-record33');g('uxlist').textContent='全試合 / All matches'}}else document.body.classList.remove('simple-record33');for(const x of ['home','setup','hq','record','cloud','complete'])document.body.classList.toggle('ux-'+x,x===next);
   g('uxhome').hidden=next!=='home';g('v26completion').hidden=next!=='complete';g('v26courttools').hidden=next!=='record'||!station;if(next!=='record'){courtPanelMode='';courtPanelSignature='';g('v26courtpanel').hidden=true}g('uxbar').hidden=next!=='record';g('uxhomebtn').hidden=next==='home';g('uxbackbtn').hidden=next!=='cloud'||previous==='home';
-  g('uxmode').textContent={home:'Ver.33.0-r8',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STAGE 終了 / Finish / 大会終了'}[next];
+  g('uxmode').textContent={home:'Ver.33.0-r11',setup:'Setup / 大会設定',hq:'HQ / 大会本部',record:'Recording / 試合記録',cloud:'係員招待・LIVE配信 / Staff & live',complete:'STAGE 終了 / Finish / 大会終了'}[next];
   g('uxhomeevent').textContent=commonInfo().title||'剣道大会管理';
   const pdf=g('pdfbar'),main=document.querySelector('main');main.append(pdf);if(next!=='record')pdf.open=false;
   update();
  }
  let preferred276=null;
+ function sessionView350(){return mode==='record'&&!station&&hasPlan29(categoryStates)&&!planError29(categoryStates)&&document.body.classList.contains('simple-record33')&&S.tab!=='ord'&&!ed}
+ function currentCourtCards350(){return courtRecordingCards349(categoryStates,(i,k,key)=>window.kendoPendingMatch?.(i,k,key))}
+ function paintCourtRecording349(){
+  const box=g('courtRecording349'),unified=sessionView350();document.body.classList.toggle('hq-session-record350',unified);if(mode!=='record'||station||!hasPlan29(categoryStates)){box.hidden=true;return}
+  const cards=currentCourtCards350();
+  box.hidden=!cards.length;if(!cards.length)return;
+  const signature=JSON.stringify([cards,categoryIndex,S.tab,preferred276?.court,unified]);
+  if(box.dataset.signature===signature)return;box.dataset.signature=signature;
+  const waves=[...new Set(cards.filter(x=>x.wave).map(x=>x.wave))];
+  if(unified){
+   box.innerHTML='<h2 style="margin:0 0 10px;font-size:17px">'+(waves.length===1?'Session '+waves[0]+' · ':'')+'コート別試合記録 / Court recording</h2><div class="sessiongrid350">'+cards.map(x=>{
+    const n=x.next,complete=x.total>0&&x.total===x.done&&!x.playoff&&!x.pending,stage=x.i<0?'':roundRobin337(categoryStates[x.i])?'総当たり / RR':x.tab==='ko'?'決勝 / KO':'予選 / Group';
+    const status=x.i<0?'待機 / Standby':!x.total?'試合なし / No matches':complete?'✓ 完了 / Complete':x.playoff?'順位決定戦 / Playoff':!x.assigned?'未開始 / Not active':x.pending?'同期中 / Syncing':x.needsActivation&&!n?'開催枠の再開が必要 / Start stage':x.held?'保留 '+x.held+' / Held':!n?'対戦確定待ち / Waiting':'記録可能 / Ready';
+    return '<article class="sessioncourt350" data-session-card350="'+x.court+'"><div class="sessionhead350"><strong>Court '+x.court+(waves.length>1&&x.wave?' · S'+x.wave:'')+'</strong><span class="'+(complete?'sessiondone350':'')+'">'+esc(status)+'</span></div>'+(x.i<0?'':'<div class="sessioncategory350">'+esc(CATEGORY_LABELS[x.i])+'</div><small>'+esc(stage+' · '+x.done+'/'+x.total+' 記録済 / Recorded')+'</small>')+(n&&x.available?'<button type="button" class="sessionmatch350" data-session-match350="'+x.court+'"><span>第'+n.no+'試合 / Match '+n.no+' · 記録 / Record</span><span><b class="sessionred350">'+esc(n.a)+'</b><span> — </span><b>'+esc(n.b)+'</b></span></button>':'')+(x.available?'<button type="button" class="sessiondetail350" data-parallel-court349="'+x.court+'">'+(x.playoff?'順位を確定 / Confirm ranking':'試合一覧・保留・訂正 / Matches')+'</button>':'')+'</article>';
+   }).join('')+'</div>';
+   if(waves.length===1&&cards.some(x=>x.i>=0&&x.needsActivation))box.insertAdjacentHTML('beforeend','<button type="button" class="pri" data-session-enable350="'+waves[0]+'">Session '+waves[0]+' の全コートを開始 / Start all scheduled courts</button>');
+   return;
+  }
+  box.innerHTML='<h2 style="margin:0 0 8px;font-size:16px">開催中のコート / Active courts</h2><div class="courtgrid349">'+cards.map(x=>{
+   const selected=x.i===categoryIndex&&x.tab===S.tab&&(preferred276?.court===x.court||!preferred276?.court&&cards.filter(y=>y.i===x.i).length===1);
+   const status=x.i<0?'待機 / Standby':!x.total?'試合なし / No matches':x.playoff?'順位決定戦 / Playoff':x.done===x.total&&!x.pending?'✓ 完了 / Complete':(x.done+'/'+x.total+' 記録済 / Recorded'+(x.held?' · Hold '+x.held:''));
+   const stage=x.i<0?'':(roundRobin337(categoryStates[x.i])?'総当たり / RR':x.tab==='ko'?'決勝 / KO':'予選 / Group');
+   return '<button type="button" data-parallel-court349="'+x.court+'" aria-pressed="'+selected+'" '+(!x.available?'disabled':'')+'><strong>Court '+x.court+(x.wave?' · S'+x.wave:'')+'</strong><span>'+esc(x.i>=0?CATEGORY_LABELS[x.i]:'待機 / Standby')+'</span><small>'+esc(stage+(stage?' · ':'')+status)+'</small></button>';
+  }).join('')+'</div>';
+ }
+ function openCourtRecording349(court){
+  if(station||!guarded())return;
+  const card=courtRecordingCards349(categoryStates).find(x=>x.court===court);
+  if(!card?.available){alert('担当コートの開催枠を確認してください / Check active court');return}
+  if(!changeCategory25(card.i))return;
+  if(!window.kendoStep22?.(card.tab==='ko'?11:10)){alert('大会設定・試合順を確認してください / Check tournament setup and order');return}
+  preferred276={category:card.i,tab:card.tab,station:0,court};
+  document.body.classList.remove('simple-record33');g('uxlist').textContent='全コート / All courts';
+  render();update();
+  requestAnimationFrame(()=>{if(mode!=='record'||categoryIndex!==card.i||S.tab!==card.tab)return;const rank=card.playoff?g('pool').querySelector('.league-playoff'):null;if(rank?.closest('details'))rank.closest('details').open=true;const node=rank||g(card.tab).querySelector('.record-list[data-court="'+court+'"]');if(node){const header=document.querySelector('header'),offset=getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().height:0;window.scrollTo({top:Math.max(0,node.getBoundingClientRect().top+window.scrollY-offset-12),behavior:'auto'})}});
+ }
+ function openSessionMatch350(court){
+  if(station||!guarded())return;
+  const card=currentCourtCards350().find(x=>x.court===court),x=card?.next;
+  if(!card?.available||!x){update();return}
+  if(!changeCategory25(card.i))return;
+  if(!window.kendoStep22?.(x.kind==='res'?10:11))return;
+  const tab=x.kind==='res'?'pool':'ko';preferred276={category:card.i,tab,station:0,court};
+  document.body.classList.add('simple-record33');update();
+  const b=[...g(tab).querySelectorAll('.record-list[data-court="'+court+'"] button[data-'+(x.kind==='res'?'m':'k')+']')].find(b=>b.dataset[x.kind==='res'?'m':'k']===x.key&&!b.disabled);
+  if(b)b.click();else{alert('試合が更新されました。最新情報を確認してください / Match updated; check list');update()}
+ }
+ document.addEventListener('click',e=>{
+  const direct=e.target.closest('[data-session-match350]');if(direct&&!direct.disabled){openSessionMatch350(Number(direct.dataset.sessionMatch350));return}
+  const enable=e.target.closest('[data-session-enable350]');if(enable&&!enable.disabled&&guarded()){openCourtRoute325(0,Number(enable.dataset.sessionEnable350));return}
+  const b=e.target.closest('[data-parallel-court349]');if(b&&!b.disabled)openCourtRecording349(Number(b.dataset.parallelCourt349));
+ });
+
  function nextButton276(root){
   const same=preferred276&&preferred276.category===categoryIndex&&preferred276.tab===S.tab&&preferred276.station===station;
   return (same&&root?.querySelector('.record-list[data-court="'+preferred276.court+'"] button.next-match:not(:disabled)'))||root?.querySelector('button.next-match:not(:disabled)')||null;
@@ -7323,6 +7449,7 @@ async function fixedConfig283(href,fetcher=fetch){
   preferred276={category:cat,tab,station:currentStation,court:done.court276};update();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(mode!=='record'||S.tab!==tab||categoryIndex!==cat||station!==currentStation||g('dlg').style.display==='flex')return;
+   if(sessionView350()){g('courtRecording349').querySelector('[data-session-card350="'+done.court276+'"]')?.scrollIntoView({block:'nearest',behavior:'auto'});return}
    const root=g(tab),court=root.querySelector('.record-list[data-court="'+done.court276+'"]');
    const target=court?.querySelector('button.next-match:not(:disabled)')||court;
    if(!target)return;
@@ -7379,6 +7506,7 @@ async function fixedConfig283(href,fetcher=fetch){
  }
  function update(){
   categoryChoices262();
+  paintCourtRecording349();
   if(mode==='home')updateHome();
   if(mode==='complete'){updateCompletion26();return}
   if(mode!=='record')return;
@@ -7389,6 +7517,12 @@ async function fixedConfig283(href,fetcher=fetch){
   holdButton.textContent=heldRows.length?'保留試合 / Held · '+heldRows.length:'保留試合 / Held';
   if(!station||(courtPanelMode==='hold'&&!heldRows.length))courtPanelMode='';
   renderCourtPanel26(heldRows);
+  if(sessionView350()){
+   const cards=currentCourtCards350(),next=cards.find(x=>x.court===preferred276?.court&&x.available&&x.next)||cards.find(x=>x.available&&x.next),plan=nextSessionPlan337(categoryStates);
+   g('uxlist').textContent='全試合・訂正 / All matches';
+   g('uxnext').disabled=false;g('uxnext').textContent=next?'C'+next.court+' · 次の試合 / Next':plan?'Session '+plan.to+' を開始 / Next session':completion26().complete?'大会終了 / Finish':'大会本部 / Check HQ';
+   return;
+  }
   if(!categoryReady262(categoryIndex)){g('uxnext').disabled=!!station;g('uxnext').textContent=station?'担当カテゴリーの開催待ち / Waiting for session':'大会本部で確認 / HQ dashboard';return}
   const root=g(S.tab),candidate=nextButton276(root);if(S.tab==='ord'){g('uxnext').disabled=!S.made;g('uxnext').textContent='記録画面へ / Record';return}
   const label=candidate?.querySelector('.record-match-head strong')?.textContent||'',court=candidate?.closest('.record-list')?.dataset.court||'';
@@ -7414,7 +7548,7 @@ async function fixedConfig283(href,fetcher=fetch){
   const action=recordNextAction293();if(action==='playoff'){const e=g('pool').querySelector('.league-playoff');if(e){const detail=e.closest('details');if(detail)detail.open=true;const header=document.querySelector('header');window.scrollTo({top:Math.max(0,e.getBoundingClientRect().top+scrollY-(getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().height:0)-12),behavior:'auto'})}return}if(action==='knockout'){if(station){S.tab='ko';render();persist();window.scrollTo(0,0)}else window.kendoStep22?.(11);return}if(action==='complete'){choose('complete');return}if(action==='session'){startNextSession337();return}if(action==='hq'){choose('hq');return}if(action==='wait'){update();return}
   const x=alternatives25()[0];if(!x&&station){const heldRows=heldRows267();if(heldRows.length){courtPanelMode='hold';renderCourtPanel26(heldRows);g('v26courtpanel').scrollIntoView({block:'center',behavior:'auto'});return}}
   if(!x){alert('記録可能な試合はありません。保留・対戦未確定・未同期を本部で確認してください / Check pending or held matches with HQ');update();return}
-  if(!confirm('次の記録候補 / Next available match\n'+CATEGORY_LABELS[x.i]+' · Court '+x.court+' · #'+x.no+'\n'+x.a+' — '+x.b+'\n本部の試合順を確認して開きますか？ / Confirm order with HQ and open?'))return;
+  if(!(hasPlan29(categoryStates)&&courtActive325(categoryStates,x.i,x.court,x.kind,x.key))&&!confirm('次の記録候補 / Next available match\n'+CATEGORY_LABELS[x.i]+' · Court '+x.court+' · #'+x.no+'\n'+x.a+' — '+x.b+'\n本部の試合順を確認して開きますか？ / Confirm order with HQ and open?'))return;
   if(!changeCategory25(x.i))return;
   const tab=x.kind==='res'?'pool':'ko';
   if(station){S.tab=tab;render();persist()}else if(!window.kendoStep22?.(tab==='pool'?10:11))return;
@@ -7447,6 +7581,7 @@ async function fixedConfig283(href,fetcher=fetch){
  }
  window.kendoMode22=(next)=>{if(['home','setup','hq','record','cloud','complete'].includes(next))apply(next)};
  window.kendoMode22Get=()=>mode;
+ window.kendoOpenSessionRecording350=()=>{if(!station){choose('record');if(mode==='record'){document.body.classList.add('simple-record33');render();update();window.scrollTo(0,0)}}};
  window.kendoMode22Update=update;
  g('uxhome').addEventListener('click',e=>{const b=e.target.closest('[data-ux]');if(b&&!b.hidden)choose(b.dataset.ux)});
  g('hqactions33').addEventListener('click',e=>{const b=e.target.closest('[data-hq-nav33]');if(b&&!station)choose(b.dataset.hqNav33)});
@@ -7457,9 +7592,9 @@ async function fixedConfig283(href,fetcher=fetch){
   startupAnswered=true;setHQ(false);apply('setup');window.kendoStep22?.(1);window.kendoOpenNewEvent?.();
  };
  g('uxhomebtn').onclick=()=>choose('home');g('uxbackbtn').onclick=()=>{if(!guarded())return;if(previous==='complete'&&!station){apply('complete')}else if(previous==='hq'&&!station){apply('hq');setHQ(true)}else if(previous==='record'&&categoryStates.some((_,i)=>categoryReady262(i))){apply('record');render()}else if(previous==='setup'&&!station){apply('setup');render()}else choose('home');window.scrollTo(0,0)};
- g('uxlist').onclick=()=>{const simple=document.body.classList.toggle('simple-record33');g('uxlist').textContent=simple?'全試合 / All matches':'次の試合のみ / Next only';const root=g(S.tab),h=root?.querySelector(simple?'.next33':'.record-list')||root;if(h){h.scrollIntoView({block:'center',behavior:'auto'})}};
+ g('uxlist').onclick=()=>{if(!guarded())return;const simple=document.body.classList.toggle('simple-record33');g('uxlist').textContent=simple?'全試合 / All matches':!station&&hasPlan29(categoryStates)?'全コート / All courts':'次の試合のみ / Next only';update();if(sessionView350()){window.scrollTo(0,0);return}const root=g(S.tab),h=root?.querySelector(simple?'.next33':'.record-list')||root;if(h){h.scrollIntoView({block:'center',behavior:'auto'})}};
  document.addEventListener('click',e=>{const b=e.target.closest('.recorditem33 button.match');if(!b||b.disabled||!station||mode!=='record'||b.classList.contains('recorded')||b.classList.contains('next-match'))return;if(!confirm('次の試合ではありません。本部と試合順を確認済みですか？ / Not the next match. Confirm the order with HQ.')){e.stopImmediatePropagation();e.preventDefault()}},true);
- g('uxnext').onclick=()=>{if(!categoryReady262(categoryIndex)){if(!station)choose('hq');return}if(S.tab==='ord'){const t=S.made?.pre===false?'ko':'pool';if(station){S.tab=t;render();persist()}else window.kendoStep22?.(t==='ko'?11:10);return}const b=nextButton276(g(S.tab));if(b)b.click();else if(guarded())alternateNext25()};
+ g('uxnext').onclick=()=>{if(sessionView350()){if(switching337||!guarded())return;const cards=currentCourtCards350(),next=cards.find(x=>x.court===preferred276?.court&&x.available&&x.next)||cards.find(x=>x.available&&x.next);if(next)openSessionMatch350(next.court);else if(nextSessionPlan337(categoryStates))startNextSession337();else if(completion26().complete)choose('complete');else choose('hq');return}if(!categoryReady262(categoryIndex)){if(!station)choose('hq');return}if(S.tab==='ord'){const t=S.made?.pre===false?'ko':'pool';if(station){S.tab=t;render();persist()}else window.kendoStep22?.(t==='ko'?11:10);return}const b=nextButton276(g(S.tab));if(b)b.click();else if(guarded())alternateNext25()};
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='cloudquick'||b.id==='syncquick'){if(!guarded()){e.stopImmediatePropagation();e.preventDefault();return}if(mode!=='cloud')previous=mode;setHQ(false);apply('cloud')}
